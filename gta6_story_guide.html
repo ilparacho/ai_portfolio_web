@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GTA 6 스토리 · 분기 · 핵심 미션 · 실전 팁 종합 공략</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
+    body {
+      font-family: 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+      background-color: #060b13;
+      color: #e2e8f0;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(8, 16, 30, 0.96));
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.75);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#060b13] text-slate-200">
+  <!-- 상단 헤더 -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#08101c]/95 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-rose-200 text-[10px] font-mono font-bold tracking-wider">STORY &amp; TIPS GUIDE</span>
+            <span class="text-[11px] text-slate-400 font-mono">CH.1 ~ CH.5 + MECHANICS</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-black tracking-tight text-white mt-0.5">GTA 6 스토리 분기 · 핵심 미션 · 실전 팁 가이드</h1>
+        </div>
+
+        <!-- 네비게이션 -->
+        <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <a href="gta6_story_guide.html" aria-current="page" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-extrabold bg-rose-500/25 text-rose-200 border border-rose-400/60 shadow-sm shrink-0">📖 스토리·팁</a>
+          <a href="gta6_ch1_map.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-800/70 hover:bg-teal-500/15 text-slate-300 hover:text-teal-200 border border-slate-700/80 hover:border-teal-400/40 transition shrink-0">Ch.1 마리아나/키스</a>
+          <a href="gta6_ch2_map.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-800/70 hover:bg-teal-500/15 text-slate-300 hover:text-teal-200 border border-slate-700/80 hover:border-teal-400/40 transition shrink-0">Ch.2 포트 겔혼</a>
+          <a href="gta6_ch3_map.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-800/70 hover:bg-teal-500/15 text-slate-300 hover:text-teal-200 border border-slate-700/80 hover:border-teal-400/40 transition shrink-0">Ch.3 바이스 시티</a>
+          <a href="gta6_ch4_map.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-800/70 hover:bg-teal-500/15 text-slate-300 hover:text-teal-200 border border-slate-700/80 hover:border-teal-400/40 transition shrink-0">Ch.4 비치/레너드</a>
+          <a href="gta6_ch5_map.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-800/70 hover:bg-teal-500/15 text-slate-300 hover:text-teal-200 border border-slate-700/80 hover:border-teal-400/40 transition shrink-0">Ch.5 북부/엔딩</a>
+          <a href="index.html#guides" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition shrink-0">🏠 허브</a>
+        </nav>
+      </div>
+
+      <!-- 탭 & 검색 -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="section-tabs">
+          <button type="button" data-tab="all" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-teal-400/60 bg-teal-500/20 text-teal-200 shrink-0">전체 보기</button>
+          <button type="button" data-tab="ponr" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-rose-400/50 shrink-0">⛔ 전환점 요약</button>
+          <button type="button" data-tab="ch1" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-teal-400/50 shrink-0">Ch.1</button>
+          <button type="button" data-tab="ch2" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-teal-400/50 shrink-0">Ch.2</button>
+          <button type="button" data-tab="ch3" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-teal-400/50 shrink-0">Ch.3</button>
+          <button type="button" data-tab="ch4" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-teal-400/50 shrink-0">Ch.4</button>
+          <button type="button" data-tab="ch5" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-teal-400/50 shrink-0">Ch.5</button>
+          <button type="button" data-tab="tips" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-amber-400/50 shrink-0">💡 돈·차량·실전 팁</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="guide-search" type="search" placeholder="미션명 / 선택지 / 팁 검색..." class="w-full sm:w-60 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-400" />
+          <span id="missable-progress" class="shrink-0 text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-teal-300">체크 0/0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto w-full px-4 py-6 space-y-6 flex-1">
+    <!-- 0. 한눈에 보는 돌이킬 수 없는 전환점(Point of No Return) 요약 -->
+    <section data-section="ponr" class="guide-section glass-card rounded-2xl p-5 border-rose-500/30">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-wider text-rose-400 font-bold">POINT OF NO RETURN MASTER</span>
+          <h2 class="text-lg sm:text-xl font-black text-white">⛔ 챕터별 돌이킬 수 없는 전환점 &amp; 세이브 타이밍</h2>
+        </div>
+        <span class="text-xs text-slate-400">각 전환 미션 시작 전 반드시 <strong class="text-rose-300">별도 수동 세이브</strong> 권장</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs sm:text-sm">
+        <div class="rounded-xl bg-slate-900/80 border border-rose-500/30 p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-rose-300">Ch.1 → Ch.2</span>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-200">Tourist Trap</span>
+          </div>
+          <p class="text-slate-300"><strong>컷오프:</strong> 칼(Cal)의 집 방문 후 <code class="text-amber-300">Tourist Trap</code> 시작 시 연속 진행으로 Ch.2 진입.</p>
+          <p class="text-slate-400 text-xs"><strong>사라지는 것:</strong> 제이슨 키 렌토 은신처·미등록 차량·현금 지갑/바닥 스태시·체킹 잔고·얼티밋 오토바이/카약/가나도 업글. (단, <strong>Family Savings·고유 무기·의상 구매분은 유지</strong>)</p>
+        </div>
+
+        <div class="rounded-xl bg-slate-900/80 border border-rose-500/30 p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-rose-300">Ch.2 → Ch.3</span>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-200">Checking Out</span>
+          </div>
+          <p class="text-slate-300"><strong>컷오프:</strong> $15,000 달성 후 모텔 화장실 문 상호작용(<code class="text-amber-300">Checking Out</code>).</p>
+          <p class="text-slate-400 text-xs"><strong>사라지는 것:</strong> 스탈렛 모텔 거점 및 모텔 내부 잡지 2종(Wizard Wang / Help Me)·수집 카드(Vicki, Victor Maravilla) 영구 소실. (<strong>현금·개인 차량·빌리 퀘스트는 유지</strong>)</p>
+        </div>
+
+        <div class="rounded-xl bg-slate-900/80 border border-rose-500/30 p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-rose-300">Ch.3 → Ch.4</span>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-200">The Cartel Heist</span>
+          </div>
+          <p class="text-slate-300"><strong>컷오프:</strong> 라울 계획실 <code class="text-amber-300">The Cartel Heist</code> 완료 후 아파트 복귀 시 Ch.4 직행.</p>
+          <p class="text-slate-400 text-xs"><strong>사라지는 것:</strong> 베이사이드 201호 아파트 및 내부 잡지 2종(Two Pricks / Passion B.C.)·바네사 노트북 무료 핑크 그라울러·시간제한 <code class="text-amber-200">Race Against Yago</code>.</p>
+        </div>
+
+        <div class="rounded-xl bg-slate-900/80 border border-rose-500/30 p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-rose-300">Ch.4 → Ch.5</span>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-200">Sunset</span>
+          </div>
+          <p class="text-slate-300"><strong>컷오프:</strong> <code class="text-amber-300">VCIA Takedown</code> 이후 Y 호텔 프론트 메모(<code class="text-amber-300">Sunset</code>) 확인 시 Ch.5 초반 잠금 구간 진입.</p>
+          <p class="text-slate-400 text-xs"><strong>사라지는 것:</strong> <code class="text-amber-200">Bad Driver!</code>(Power Play 전 컷오프), <code class="text-amber-200">This Is a Free Call From...</code>(모래시계), <code class="text-amber-200">Headliners</code> VIP $50k, 얼티밋 타이푼 스쿠알로 보트, 공항 프란시스코 LMG-6.</p>
+        </div>
+
+        <div class="rounded-xl bg-slate-900/80 border border-rose-500/30 p-3.5 space-y-1.5 md:col-span-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-rose-300">Ch.5 → 엔딩 분기</span>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-200">Unfinished Business / Honest Abe</span>
+          </div>
+          <p class="text-slate-300"><strong>컷오프:</strong> 변호사 비용 $150,000 준비 후 다운타운 아베 사무실 문 앞 <strong>Proceed</strong> 선택 시 <code class="text-amber-300">Protective Custody</code> → <code class="text-amber-300">The End of the Road</code>까지 논스톱 진행.</p>
+          <p class="text-slate-400 text-xs"><strong>엔딩 주의:</strong> 엔딩 직전으로 자동 복귀해 100% 마무리 자유 탐험은 가능하지만, 제이슨·루시아의 범죄 성향(Criminal Profile)이 <strong>Irredeemable</strong>에 도달하면 영구 고정되어 해피 엔딩 분기가 막힐 수 있습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. 챕터 1 상세 -->
+    <section data-section="ch1" class="guide-section glass-card rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-[11px] font-mono text-teal-400 font-bold">CHAPTER 1 · JUST LIKE PARADISE (약 22개 메인 미션)</span>
+          <h2 class="text-lg sm:text-xl font-black text-white">🏝️ 챕터 1: 마리아나 카운티 / 리오나이다 키스</h2>
+        </div>
+        <a href="gta6_ch1_map.html" class="px-3 py-1.5 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/50 text-teal-200 text-xs font-bold transition">🗺️ Ch.1 전술 지도 열기 →</a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <div class="space-y-2">
+          <h3 class="font-bold text-teal-300">🔑 핵심 해금 &amp; 분기 미션 제목</h3>
+          <ul class="space-y-1.5 text-slate-300 list-disc pl-4">
+            <li><strong class="text-white">Just a Scratch</strong>: 키 렌토 Coastal Auto Care 완료 후 연락처 <strong class="text-teal-300">Joey</strong> 해금 (제이슨 기본 트럭 무료 수리·호출).</li>
+            <li><strong class="text-white">Pipework</strong>: 맨디가 집 앞 마당에 던진 <strong class="text-amber-300">Macizo 시가 3개</strong> 놓치면 불가.</li>
+            <li><strong class="text-white">Hey Arnold!</strong>: 아놀드 <strong>살려두기</strong> 선택 시 성향 절제 유지 + 챕터 4에서 <strong class="text-emerald-300">$10,000</strong> 송금.</li>
+            <li><strong class="text-white">Coming Home (사전 심부름 4종)</strong>: 루시아 출소 픽업 전 옷·식료품·꽃·목걸이 심부름 완료 시 초기 호감도 상승.</li>
+            <li><strong class="text-white">Day Release</strong>: 요트 중층 커플에게서 루시아용 선글라스(놓치면 불가) + 브라이언 은퇴 사실을 루시아에게 솔직히 말하면 호감도 상승.</li>
+            <li><strong class="text-white">Swamped &amp; Don Gone</strong>: <code class="text-rose-300">Swamped</code> 완료 시 <strong>도니(고액 마약 매입상) 거래 종료</strong> + 칼의 문자 <code class="text-amber-300">Ring the Bell!</code>(더 러스티 앵커 밤 방문) 놓침 주의! <code class="text-rose-300">Don Gone</code> 중 도니 트레일러 화장실 선글라스·차량 트렁크 <strong class="text-amber-300">Donnie's H&amp;L .38</strong> 필수 회수.</li>
+            <li><strong class="text-white">Island Dreams / Lab Fees</strong>: 켄튼 수중 난파선 6종 해금 / 키 렌토 문스톤 부티크 금고(코드 현장 메모).</li>
+            <li><strong class="text-rose-300">Tourist Trap → Home Sweet Home → Discharge Time</strong>: <strong>챕터 1 종료 전환점</strong> (홈 스윗 홈에서 앤디 재킷 스텔스 획득 가능).</li>
+          </ul>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="font-bold text-amber-300">⚠️ Ch.1 필수 체크리스트 (넘어가기 전 확인)</h3>
+          <div class="space-y-1.5" data-checklist="ch1">
+            <label class="flex items-start gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 cursor-pointer hover:border-teal-500/40">
+              <input type="checkbox" data-check-id="ch1_mag5" class="mt-0.5 accent-teal-400" />
+              <span><strong>제이슨 집 한정 잡지 5종</strong> (침실·거실·창가·아래 창고·뒷데크)</span>
+            </label>
+            <label class="flex items-start gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 cursor-pointer hover:border-teal-500/40">
+              <input type="checkbox" data-check-id="ch1_meditate" class="mt-0.5 accent-teal-400" />
+              <span><strong>루시아 발코니 첫 명상</strong> (Down to Earth 이후 부엌 대화 → 트로피 안전 확보)</span>
+            </label>
+            <label class="flex items-start gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 cursor-pointer hover:border-teal-500/40">
+              <input type="checkbox" data-check-id="ch1_shirley" class="mt-0.5 accent-teal-400" />
+              <span><strong>셜리 퀘스트 2종</strong> (Get Shirley's Rum → 하루 뒤 Steal the Scooter) + <strong>Ring the Bell!</strong></span>
+            </label>
+            <label class="flex items-start gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 cursor-pointer hover:border-teal-500/40">
+              <input type="checkbox" data-check-id="ch1_spend" class="mt-0.5 accent-teal-400" />
+              <span><strong>소지 현금 전부 무기·파츠·의상 구매에 소진</strong> (지갑/스태시 현금은 Ch.2로 못 가져감 — 단, M7 폐차장 차량은 Ch.2에서 회수!)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 챕터 2 상세 -->
+    <section data-section="ch2" class="guide-section glass-card rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-[11px] font-mono text-teal-400 font-bold">CHAPTER 2 · PARADISE LOST (약 18개 메인 미션)</span>
+          <h2 class="text-lg sm:text-xl font-black text-white">🏚️ 챕터 2: 포트 겔혼 / 켈리 카운티 / 암브로시아</h2>
+        </div>
+        <a href="gta6_ch2_map.html" class="px-3 py-1.5 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/50 text-teal-200 text-xs font-bold transition">🗺️ Ch.2 전술 지도 열기 →</a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <div class="space-y-2">
+          <h3 class="font-bold text-teal-300">🔑 핵심 해금 &amp; 분기 미션 제목</h3>
+          <ul class="space-y-1.5 text-slate-300 list-disc pl-4">
+            <li><strong class="text-white">What's in the Bag?</strong>: Ch.2 시작. 방세 부족 시 어차피 목걸이를 맡기므로 린다 선택은 결과 동일.</li>
+            <li><strong class="text-white">Girls' Trip</strong>: 완료 직후 딜라이츠 클럽 비키의 무대 댄스를 바로 감상 가능(후반부 퇴장).</li>
+            <li><strong class="text-white">Moses</strong>: <strong class="text-emerald-300">무트래커 차량 등록 기능 + Scooter Bros 차량 소환 앱</strong> 해금! (첫 등록 무료)</li>
+            <li><strong class="text-white">Daily Driver</strong>: 크롤러 절도 후 <strong class="text-teal-300">포트 겔혼 무료 차고(1칸) + Vice City Real Estate 앱</strong>(추가 차고 구매) 해금.</li>
+            <li><strong class="text-white">Breakfast Run → Coffee Break</strong>: 비로소 <strong class="text-emerald-300">제이슨↔루시아 자유 전환</strong> 재개.</li>
+            <li><strong class="text-white">Afternoon Delight</strong>: 프랭키를 도와 제이슨이 춤을 추면 경보·수배 없이 깔끔하게 강도 성공!</li>
+            <li><strong class="text-white">Check Out McKittrick Farm (카일 퀘스트)</strong>: 카일이 사망하거나 비행기가 추락하면 후속 미션·Strangers 트로피·Red Hulk 이스터에그 소멸 주의!</li>
+            <li><strong class="text-rose-300">Prepare for Vice City ($15,000) → Checking Out</strong>: <strong>챕터 2 종료 전환점</strong> (스탈렛 모텔 화장실 문).</li>
+          </ul>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="font-bold text-amber-300">⚠️ Ch.2 필수 체크리스트 (모텔 떠나기 전)</h3>
+          <div class="space-y-1.5" data-checklist="ch2">
+            <label class="flex items-start gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 cursor-pointer hover:border-teal-500/40">
+              <input type="checkbox" data-check-id="ch2_starlet" class="mt-0.5 accent-teal-400" />
+              <span><strong>스탈렛 모텔 내부 수집 4종</strong>: 잡지 2종(리셉션 Help Me · 식당 Wizard Wang) + 카드 2종(주방 냉장고 Victor · 화장실 변기 옆 Vicki)</span>
+            </label>
+            <label class="flex items-start gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 cursor-pointer hover:border-teal-500/40">
+              <input type="checkbox" data-check-id="ch2_m7car" class="mt-0.5 accent-teal-400" />
+              <span><strong>M7 노바 폐차장 'Albany Teniente Manana' 등록</strong> (모세 해금 후 무트래커 무료 첫 등록 추천!)</span>
+            </label>
+            <label class="flex items-start gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 cursor-pointer hover:border-teal-500/40">
+              <input type="checkbox" data-check-id="ch2_wyman" class="mt-0.5 accent-teal-400" />
+              <span><strong>와이먼 Mamba GT 수리 &amp; UFO 이스터에그</strong> (모텔 서쪽 도로 심야)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 챕터 3 상세 -->
+    <section data-section="ch3" class="guide-section glass-card rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-[11px] font-mono text-teal-400 font-bold">CHAPTER 3 · TADM / WELCOME TO VICE CITY (약 26개 메인 미션)</span>
+          <h2 class="text-lg sm:text-xl font-black text-white">🌆 챕터 3: 바이스 시티 / 베이사이드 / 라 페를</h2>
+        </div>
+        <a href="gta6_ch3_map.html" class="px-3 py-1.5 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/50 text-teal-200 text-xs font-bold transition">🗺️ Ch.3 전술 지도 열기 →</a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <div class="space-y-2">
+          <h3 class="font-bold text-teal-300">🔑 핵심 해금 &amp; 분기 미션 제목</h3>
+          <ul class="space-y-1.5 text-slate-300 list-disc pl-4">
+            <li><strong class="text-white">Welcome to Vice City → Dubious Provenance</strong>: 베이사이드 201호 입주. 핼리팩스(Halifax) 처치 여부가 범죄 성향에 반영되며, 처치 시 사우스사이드 락업 놓침 주의.</li>
+            <li><strong class="text-white">Tyrone / Here, Kitty Kitty → Spin on This</strong>: <strong class="text-emerald-300">Pay 'n' Spray 표준 트래커 차량 등록</strong> 및 타이론 마약 장물 거래·14개 키티 랩 연쇄 해금.</li>
+            <li><strong class="text-white">Clonin' Keys, Makin' G's (Credit Check 후)</strong>: <strong class="text-emerald-300">Key Cloner 폰 앱</strong> 해금 + 랜디의 고급차 위시리스트(Supply &amp; Demand 트로피) 시작!</li>
+            <li><strong class="text-white">Bricked Up</strong>: 다른 모든 Ch.3 미션 완료 후 열림. 벤처 아파트 레드존 바깥에 주차해야 차량 압류 방지 + 첫 방 빨간 가방 챙겨야 프로페셔널 보너스($3,500).</li>
+            <li><strong class="text-white">Hidden Charges</strong>: 다운타운 송전탑 3곳에 폭약 모두 설치해야 결전 제한시간 ~11분 확보.</li>
+            <li><strong class="text-rose-300">The Cartel Heist ($120,000+)</strong>: <strong>챕터 3 종료 전환점</strong> (완료 후 Hang Out 선택 시 남은 바이스 시티 정비 가능, 아파트 복귀 시 Ch.4 시작).</li>
+          </ul>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="font-bold text-amber-300">⚠️ Ch.3 필수 체크리스트</h3>
+          <div class="space-y-1.5" data-checklist="ch3">
+            <label class="flex items-start gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 cursor-pointer hover:border-teal-500/40">
+              <input type="checkbox" data-check-id="ch3_bayside" class="mt-0.5 accent-teal-400" />
+              <span><strong>베이사이드 201호 한정 잡지 2종 &amp; 바네사 노트북 해킹</strong> (라 페를 무료 차고 + 핑크 그라울러)</span>
+            </label>
+            <label class="flex items-start gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 cursor-pointer hover:border-teal-500/40">
+              <input type="checkbox" data-check-id="ch3_yago" class="mt-0.5 accent-teal-400" />
+              <span><strong>야고와의 레이스 (Race Against Yago)</strong> — 모래시계 아이콘 뜨자마자 즉시 완료 ($3,800)</span>
+            </label>
+            <label class="flex items-start gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 cursor-pointer hover:border-teal-500/40">
+              <input type="checkbox" data-check-id="ch3_monty" class="mt-0.5 accent-teal-400" />
+              <span><strong>몬티의 1992 권총 &amp; 길스 칼링가 .50</strong> (미션 중 현장 즉시 습득 필수)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 챕터 4 상세 -->
+    <section data-section="ch4" class="guide-section glass-card rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-[11px] font-mono text-teal-400 font-bold">CHAPTER 4 · VICE CITY, BABY (약 33개 메인 미션)</span>
+          <h2 class="text-lg sm:text-xl font-black text-white">🏖️ 챕터 4: 바이스 비치(Y 호텔) / 선다운 / VCIA 공항</h2>
+        </div>
+        <a href="gta6_ch4_map.html" class="px-3 py-1.5 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/50 text-teal-200 text-xs font-bold transition">🗺️ Ch.4 전술 지도 열기 →</a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <div class="space-y-2">
+          <h3 class="font-bold text-teal-300">🔑 핵심 해금 &amp; 분기 미션 제목</h3>
+          <ul class="space-y-1.5 text-slate-300 list-disc pl-4">
+            <li><strong class="text-white">Ocean Beach → Company Cars</strong>: Y 호텔 701호 입주. 베이사이드 Status Auto Imports에서 제이슨·루시아 각각 무료 차량 1대씩 선택 수령.</li>
+            <li><strong class="text-white">Making Gainz</strong>: 네이트의 스테로이드 수락 시 훈련 QTE가 쉬워지지만, <strong class="text-rose-300">루시아의 근육질 체형이 영구 변경</strong>됨 (거절 권장·저장 후 확인).</li>
+            <li><strong class="text-white">Headliners (클럽 VYB)</strong>: VIP 테이블에 게임 개발자 배정 시 선금 <strong class="text-emerald-300">$50,000</strong> + 2층 격투로 <strong class="text-amber-300">브래스 너클</strong> 획득.</li>
+            <li><strong class="text-white">Bad Driver! (Power Play 이전 놓치면 불가)</strong>: 밀포트 술집 펠리페 제압 후 처치($20,000) vs 살려주기(추후 <strong>'80 Declasse Impaler</strong> 차량 보상).</li>
+            <li><strong class="text-white">This Is a Free Call From... (샤이나)</strong>: 루시아 전용 모래시계 시간제한 미션 (햄릿 부근 드라이브 시 발생).</li>
+            <li><strong class="text-white">VCIA Takedown ($250,000)</strong>: 활주로 안드레아 엄호 구간에서 바닥의 <strong class="text-amber-300">프란시스코 LMG-6(100발)</strong> 반드시 직접 줍기! 이후 야스마니의 대형 금고 강도(<code class="text-teal-300">That's Where The Money Is...</code> $80k+) 해금.</li>
+            <li><strong class="text-rose-300">Tie Up Loose Ends → Sunset → Starting From Zero</strong>: <strong>챕터 4 종료 전환점</strong> (Y 호텔 프론트 메모 확인).</li>
+          </ul>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="font-bold text-amber-300">⚠️ Ch.4 필수 체크리스트 (Sunset 진입 전)</h3>
+          <div class="space-y-1.5" data-checklist="ch4">
+            <label class="flex items-start gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 cursor-pointer hover:border-teal-500/40">
+              <input type="checkbox" data-check-id="ch4_squalo" class="mt-0.5 accent-teal-400" />
+              <span><strong>얼티밋 에디션 타이푼 스쿠알로 보트</strong> (Y 호텔 옆 운하 부두, 챕터 4 한정 수령)</span>
+            </label>
+            <label class="flex items-start gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 cursor-pointer hover:border-teal-500/40">
+              <input type="checkbox" data-check-id="ch4_badd" class="mt-0.5 accent-teal-400" />
+              <span><strong>Bad Driver! &amp; 샤이나 픽업 &amp; 에디 아코스타 파티</strong> (Sunset 전 완료)</span>
+            </label>
+            <label class="flex items-start gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 cursor-pointer hover:border-teal-500/40">
+              <input type="checkbox" data-check-id="ch4_lmg" class="mt-0.5 accent-teal-400" />
+              <span><strong>VCIA Takedown 활주로 '프란시스코 LMG-6'</strong> 회수 확인</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 챕터 5 상세 -->
+    <section data-section="ch5" class="guide-section glass-card rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-[11px] font-mono text-teal-400 font-bold">CHAPTER 5 · TOP OF THE WORLD, MA (~10개 메인 미션 + 엔딩)</span>
+          <h2 class="text-lg sm:text-xl font-black text-white">🏔️ 챕터 5: 테퀘스타 펜트하우스 / 마운트 칼라가 / 최종 결전</h2>
+        </div>
+        <a href="gta6_ch5_map.html" class="px-3 py-1.5 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/50 text-teal-200 text-xs font-bold transition">🗺️ Ch.5 전술 지도 열기 →</a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <div class="space-y-2">
+          <h3 class="font-bold text-teal-300">🔑 핵심 미션 순서 &amp; 엔딩 분기</h3>
+          <ul class="space-y-1.5 text-slate-300 list-disc pl-4">
+            <li><strong class="text-white">Bird in the Hand → Taking Liberties</strong>: 테퀘스타 페가시 펜트하우스 입주(초반 무기 잠금 구간·지붕 해치 무탐지 보너스).</li>
+            <li><strong class="text-white">Doggie Bag</strong>: 포트 바이스 크루즈선 파란 창고 문(스냅 건 필요) 비밀 현금은 <strong>이 미션에서만 회수 가능</strong>.</li>
+            <li><strong class="text-white">VC Baby</strong>: 마티아 부탁 수락·시간 내 병원 도착 시 제이슨과 마티아의 유일한 화해 이벤트(거절 시 소멸).</li>
+            <li><strong class="text-white">Operation Savage Glory</strong>: 완료 시 기존 무기·장비 전면 복구 및 자유 탐험 완전 재개.</li>
+            <li><strong class="text-white">Honest Abe → Unfinished Business</strong>: 변호사 비용 <strong class="text-emerald-300">$150,000</strong> 지불 후 아베 사무실 앞 <strong>Proceed</strong>가 <strong class="text-rose-300">최종 포인트 오브 노 리턴</strong>.</li>
+            <li><strong class="text-rose-300">Protective Custody → The End of the Road</strong>: 다리 선택(<code class="text-amber-300">Swim for It</code> vs <code class="text-amber-300">No Surrender</code>)과 누적 범죄 성향(<code class="text-rose-300">Irredeemable</code> 여부)에 따라 메네즈 히든 배드 엔딩 등 결말 분기.</li>
+          </ul>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="font-bold text-amber-300">⚠️ Ch.5 &amp; 엔딩 후 100% 마무리 체크</h3>
+          <div class="space-y-1.5" data-checklist="ch5">
+            <label class="flex items-start gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 cursor-pointer hover:border-teal-500/40">
+              <input type="checkbox" data-check-id="ch5_save" class="mt-0.5 accent-teal-400" />
+              <span><strong>아베 사무실 진입 전 수동 세이브 &amp; $150,000 확보</strong> (성향 Irredeemable 경고 확인)</span>
+            </label>
+            <label class="flex items-start gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 cursor-pointer hover:border-teal-500/40">
+              <input type="checkbox" data-check-id="ch5_cheetah" class="mt-0.5 accent-teal-400" />
+              <span><strong>Honest Abe 이후 페가시 지하주차장 '95 Grotti Cheetah</strong> &amp; 3층 잡지 수령</span>
+            </label>
+            <label class="flex items-start gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 cursor-pointer hover:border-teal-500/40">
+              <input type="checkbox" data-check-id="ch5_100" class="mt-0.5 accent-teal-400" />
+              <span><strong>100% 마무리:</strong> 브렛 보겔 사냥 15연작 · 킬텔리전스 · 명상 15곳 · 수중 33종 · BURG 5곳</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 실전 팁 모음 -->
+    <section data-section="tips" class="guide-section glass-card rounded-2xl p-5 space-y-4 border-amber-500/30">
+      <div>
+        <span class="text-[11px] font-mono text-amber-400 font-bold">PRO TIPS &amp; GAME MECHANICS</span>
+        <h2 class="text-lg sm:text-xl font-black text-white">💡 꼭 알아두면 손해 안 보는 실전 공략 팁</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-4 space-y-2">
+          <h3 class="font-bold text-emerald-300">💰 돈벌이 · 장물아비(Fence) 핵심 규칙</h3>
+          <ul class="space-y-1.5 text-slate-300 list-disc pl-4">
+            <li><strong>Ch.1 자금 관리</strong>: Ch.1이 끝날 때 지갑 현금·바닥 스태시·일반 통장은 사라지지만 <strong>고유 무기·총기 파츠·의상·Family Savings</strong>는 남습니다. Ch.1에서 번 돈은 미리 무기·탄약·옷에 투자하세요.</li>
+            <li><strong>5대 장물아비 분업</strong>: 도니/브라이언(Ch.1 한정), 덩크(Ch.2 포트 겔혼), <strong>타이론(Ch.3~ 마약 최고가)</strong>, <strong>야스마니(Ch.3~ 보석·지폐 최고가 + 8대 대형 금고 루트)</strong>, <strong>킬텔리전스(북부 사냥품 최고가)</strong>.</li>
+            <li><strong>가장 빠른 목돈</strong>: Ch.3 <code class="text-amber-200">랜디 위시리스트</code>(차당 $15k~$30k), Ch.4 <code class="text-amber-200">야스마니 대형 금고 8곳</code>(첫 금고 ~$80k), 각 지역 <code class="text-amber-200">Lombank/Shorefront 금고</code>.</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-4 space-y-2">
+          <h3 class="font-bold text-sky-300">🏎️ 차량 소유 · 트래커 · 차고 보존 규칙</h3>
+          <ul class="space-y-1.5 text-slate-300 list-disc pl-4">
+            <li><strong>Ch.1은 등록 불가</strong>: 제이슨의 <code class="text-amber-200">'70 Ganado</code> 외 차량은 Ch.1에서 등록·영구 저장 불가(M7 폐차장 <strong>Teniente Manana</strong> 같은 희귀차는 <strong>Ch.2 모세 해금 후</strong> 다시 털어 등록하세요 — 첫 등록 무료!).</li>
+            <li><strong>WAiNK 스캔 필수</strong>: 십자키 위 → R1 스캔으로 <strong>트래커 없음(모세 등록) / 표준 트래커(Ch.3+ Pay 'n' Spray 등록) / 등록비·매각가</strong>를 먼저 확인하세요.</li>
+            <li><strong>차고 슬롯 (최대 20대)</strong>: 게임 내 차고 14곳(구매 8 + 스토리 4 + 보상 2: 사우스사이드 1010/랜디)으로 18칸 + 외부 개인차 2대까지 보관 가능.</li>
+            <li><strong>압류 차량 되찾기</strong>: <code class="text-amber-200">Scooter Bros</code> 앱 소환(프리미엄 $12,500 가입 시 하루 3회 무료) 또는 압류장 담장 넘어 직접 탈출(트렁크 장물 보존).</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-4 space-y-2">
+          <h3 class="font-bold text-purple-300">🕵️ 경찰 수배 해제 &amp; 은신 테크닉</h3>
+          <ul class="space-y-1.5 text-slate-300 list-disc pl-4">
+            <li><strong>차량 트렁크 여벌 옷</strong>: 범죄 후 차량 트렁크에서 옷을 갈아입으면 <strong>목격자·경찰의 외모 인식(Description)이 즉시 초기화</strong>되어 수배 해제 속도가 2배 이상 빨라집니다.</li>
+            <li><strong>차량 갈아타기 &amp; 도색</strong>: 추격전 중 시야가 끊겼을 때 차량을 바꾸거나 페이 앤 스프레이 도색 시 차량 인식을 지울 수 있습니다.</li>
+            <li><strong>성향(Criminal Profile) 주의</strong>: 민간인/비적대 NPC 살해를 남발하면 성향이 <strong>Irredeemable(구제 불능)</strong>로 굳어져 엔딩 분기에 악영향을 줍니다. 강도 시 위협(Disarm) 위주 플레이 권장!</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-4 space-y-2">
+          <h3 class="font-bold text-cyan-300">🎯 탐험 · 100% 효율 루틴</h3>
+          <ul class="space-y-1.5 text-slate-300 list-disc pl-4">
+            <li><strong>집중(Focus, L3+R3) 습관화</strong>: 단서·수집품·금고 메모·나무 인형이 주황색으로 빛나고, 총기광 집(`Gun Nut`)처럼 스폰 여부가 갈리는 실내 적도 문 밖에서 미리 확인할 수 있습니다.</li>
+            <li><strong>트렁크 무기·약탈 가방 보관</strong>: 미션 전 개인 차량 트렁크에 여유 무기와 장물을 담아두면 어디서든 Scooter Bros로 호출해 보급 기지처럼 활용 가능합니다.</li>
+            <li><strong>수중 보물·BURG</strong>: 키 렌토 켄튼 상점(또는 선박)에서 스쿠버 장비를 챙긴 뒤 Ch.1 6대 난파선 + BURG 5개 시설을 묶어 돌면 운석·유물·고유 무기를 한 번에 정리할 수 있습니다.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/80 py-4 text-center text-xs text-slate-500">
+    GTA 6 전술 지도 &amp; 스토리 공략 허브 · 진행도 체크박스는 브라우저(localStorage)에 자동 저장됩니다.
+  </footer>
+
+  <script>
+    const CHECK_STORAGE_KEY = "gta6_story_guide_checklist_v1";
+    let checkedMap = {};
+    try { checkedMap = JSON.parse(localStorage.getItem(CHECK_STORAGE_KEY) || "{}"); } catch (_) {}
+
+    const checkboxes = document.querySelectorAll('input[data-check-id]');
+    const progressEl = document.getElementById('missable-progress');
+
+    function updateProgress() {
+      const done = Array.from(checkboxes).filter(cb => cb.checked).length;
+      progressEl.textContent = `체크 ${done}/${checkboxes.length}`;
+    }
+
+    checkboxes.forEach(cb => {
+      const id = cb.dataset.checkId;
+      if (checkedMap[id]) cb.checked = true;
+      cb.addEventListener('change', () => {
+        checkedMap[id] = cb.checked;
+        localStorage.setItem(CHECK_STORAGE_KEY, JSON.stringify(checkedMap));
+        updateProgress();
+      });
+    });
+    updateProgress();
+
+    // Tab filtering + search
+    let activeTab = 'all';
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const sections = document.querySelectorAll('.guide-section');
+    const searchInput = document.getElementById('guide-search');
+
+    function applyFilter() {
+      const q = (searchInput.value || '').trim().toLowerCase();
+      sections.forEach(sec => {
+        const key = sec.dataset.section;
+        const tabOk = activeTab === 'all' || activeTab === key;
+        const textOk = !q || sec.textContent.toLowerCase().includes(q);
+        sec.classList.toggle('hidden', !(tabOk && textOk));
+      });
+    }
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        tabBtns.forEach(b => {
+          const isAct = b === btn;
+          b.className = isAct
+            ? 'tab-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-teal-400/60 bg-teal-500/20 text-teal-200 shrink-0'
+            : 'tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-teal-400/50 shrink-0';
+        });
+        applyFilter();
+      });
+    });
+
+    searchInput.addEventListener('input', applyFilter);
+  </script>
+</body>
+</html>
