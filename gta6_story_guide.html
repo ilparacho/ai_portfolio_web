@@ -57,6 +57,7 @@
           <button type="button" data-tab="ch4" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-teal-400/50 shrink-0">Ch.4</button>
           <button type="button" data-tab="ch5" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-teal-400/50 shrink-0">Ch.5</button>
           <button type="button" data-tab="tips" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-amber-400/50 shrink-0">💡 돈·차량·실전 팁</button>
+          <button type="button" data-tab="melee" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-orange-400/50 shrink-0">🥊 근접 기술</button>
         </div>
         <div class="flex items-center gap-2">
           <input id="guide-search" type="search" placeholder="미션명 / 선택지 / 팁 검색..." class="w-full sm:w-60 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-400" />
@@ -391,6 +392,76 @@
             <li><strong>트렁크 무기·약탈 가방 보관</strong>: 미션 전 개인 차량 트렁크에 여유 무기와 장물을 담아두면 어디서든 Scooter Bros로 호출해 보급 기지처럼 활용 가능합니다.</li>
             <li><strong>수중 보물·BURG</strong>: 키 렌토 켄튼 상점(또는 선박)에서 스쿠버 장비를 챙긴 뒤 Ch.1 6대 난파선 + BURG 5개 시설을 묶어 돌면 운석·유물·고유 무기를 한 번에 정리할 수 있습니다.</li>
           </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. 근접 격투 · 그래플 · 레슬링 커맨드 -->
+    <section data-section="melee" class="guide-section glass-card rounded-2xl p-5 space-y-4 border-orange-500/30">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-[11px] font-mono text-orange-400 font-bold">MELEE COMBAT &amp; GRAPPLE COMMANDS</span>
+          <h2 class="text-lg sm:text-xl font-black text-white">🥊 GTA 6 근접 격투 · 그래플 · 레슬링 기술 커맨드</h2>
+        </div>
+        <span class="text-[11px] text-slate-400">기본(Default) 조작 기준 · <strong>Classic 조작</strong>은 <code class="text-amber-300">□/X → ○/B</code>, <code class="text-amber-300">✕/A → □/X</code></span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <!-- 기본 타격 · 방어 · 회피 -->
+        <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-4 space-y-2">
+          <h3 class="font-bold text-orange-300">⚡ 기본 격투 · 방어 · 반격</h3>
+          <ul class="space-y-1.5 text-slate-300">
+            <li><strong>록온 / 스텝 유지</strong>: <code class="text-sky-300">L2</code> (Xbox <code class="text-emerald-300">LT</code>) 홀드 — 1:1 격투 시 필수</li>
+            <li><strong>일반 타격 (펀치 / 킥)</strong>: <code class="text-sky-300">□</code> (<code class="text-emerald-300">X</code>) — 거리/속도에 따라 펀치·발차기 자동 전환</li>
+            <li><strong>강공격 (Heavy Attack)</strong>: <code class="text-sky-300">□</code> (<code class="text-emerald-300">X</code>) 길게 누르기</li>
+            <li><strong>가드 (방어)</strong>: 록온 중 <code class="text-sky-300">✕</code> (<code class="text-emerald-300">A</code>) 홀드</li>
+            <li><strong>회피 (Dodge)</strong>: 상대가 때리기 직전 <code class="text-sky-300">✕</code> (<code class="text-emerald-300">A</code>) 탭</li>
+            <li><strong>카운터 (반격)</strong>: 회피 성공 직후 바로 <code class="text-sky-300">□</code> (<code class="text-emerald-300">X</code>) 입력</li>
+            <li><strong>총기 무장 해제 (Disarm)</strong>: 총 든 적에게 초근접해 <code class="text-sky-300">□</code> (<code class="text-emerald-300">X</code>)</li>
+            <li><strong>무기 집어넣기 / 맨손 전환</strong>: <code class="text-sky-300">L1</code> (<code class="text-emerald-300">LB</code>) 탭 또는 무기 휠 맨손 선택</li>
+          </ul>
+        </div>
+
+        <!-- 은신 · 그라운드 · 실전 팁 -->
+        <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-4 space-y-2">
+          <h3 class="font-bold text-purple-300">🥷 은신 제압 · 그라운드 반격 · 실전 팁</h3>
+          <ul class="space-y-1.5 text-slate-300">
+            <li><strong>은신 제압 (Stealth Takedown)</strong>: <code class="text-sky-300">○</code> (<code class="text-emerald-300">B</code>) 숙여서 뒤로 접근 → <code class="text-sky-300">R2</code> (<code class="text-emerald-300">RT</code>) 홀드 → <code class="text-sky-300">□</code> (<code class="text-emerald-300">X</code>) 연타</li>
+            <li><strong>그라운드 몸싸움 탈출</strong>: 바닥에 깔렸을 때 <code class="text-sky-300">○</code> (<code class="text-emerald-300">B</code>) 빠르게 연타</li>
+            <li><strong>그라운드 반격 / 무장 해제</strong>: 몸싸움 중 순간 뜨는 <code class="text-sky-300">△</code> (<code class="text-emerald-300">Y</code>) 타이밍 입력</li>
+            <li><strong>차량 문으로 치기</strong>: 운전 중 접근 시 <code class="text-sky-300">□</code> (<code class="text-emerald-300">X</code>)</li>
+            <li class="text-amber-200/90 pt-1">💡 <strong>핵심 팁</strong>: 근접 KO는 비살상 판정이라 범죄 성향(Criminal Profile)을 낮게 유지할 수 있습니다. (단, 물·절벽으로 던지면 살상 판정!) 강한 적은 몇 대 때려 체력을 깎은 뒤 잡기를 거는 게 잘 먹힙니다.</li>
+          </ul>
+        </div>
+
+        <!-- 그래플(잡기) 기본 & 레슬링 커맨드 -->
+        <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-4 space-y-2 md:col-span-2">
+          <h3 class="font-bold text-rose-300">🤼 잡기(Grapple) &amp; 레슬링 특수 기술 (기본: <code class="text-sky-300">R2</code> / <code class="text-emerald-300">RT</code> 홀드로 잡기)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-slate-300">
+            <div><strong>기본 잡기 타격 / 무방비 전환</strong>: 잡은 뒤 <code class="text-sky-300">□</code> (<code class="text-emerald-300">X</code>) 탭 / 홀드</div>
+            <div><strong>방향 던지기 (Throw)</strong>: 잡은 뒤 L스틱 방향 튕기고 <code class="text-sky-300">R2</code> (<code class="text-emerald-300">RT</code>) 재입력</div>
+            <div><strong>초크홀드 / 슬리퍼 (기절)</strong>: 앞·뒤 잡기 → <code class="text-sky-300">□</code> (<code class="text-emerald-300">X</code>) 홀드 후 연타</div>
+            <div><strong>헤드락 / 길로틴 초크</strong>: 정면·측면 잡기 → <code class="text-sky-300">□</code> (<code class="text-emerald-300">X</code>) 홀드</div>
+            <div><strong>밀쳐내기 (Shove)</strong>: 정면 잡기 + L스틱 <code class="text-amber-300">↑</code> + <code class="text-sky-300">□</code> (<code class="text-emerald-300">X</code>)</div>
+            <div><strong>락 바텀 / 스파인버스터 / STO</strong>: 정면·측면 잡기 + L스틱 <code class="text-amber-300">기울이기</code> + <code class="text-sky-300">□</code> (<code class="text-emerald-300">X</code>)</div>
+            <div><strong>바디 슬램 / AA (어깨 메치기)</strong>: 잡기 → <code class="text-sky-300">□</code> (<code class="text-emerald-300">X</code>) 잠깐 홀드 후 떼고 L스틱 <code class="text-amber-300">↓</code>(또는 방향) + <code class="text-sky-300">□</code> (<code class="text-emerald-300">X</code>)</div>
+            <div><strong>스쿱 슬램 (Scoop Slam)</strong>: 잡기 → <code class="text-sky-300">L2</code> (<code class="text-emerald-300">LT</code>) + L스틱 <code class="text-amber-300">↘</code> + <code class="text-sky-300">□</code> → <code class="text-sky-300">□</code></div>
+            <div><strong>싱글 레그 테이크다운</strong>: 잡기 → L스틱 <code class="text-amber-300">↙</code> + <code class="text-sky-300">□</code> (<code class="text-emerald-300">X</code>) 홀드</div>
+            <div><strong>팔 꺾기 (Arm Break)</strong>: 잡기 → L스틱 <code class="text-amber-300">↓</code>(또는 <code class="text-amber-300">↙→↓</code>) + <code class="text-sky-300">R2</code> (<code class="text-emerald-300">RT</code>) 2연타</div>
+            <div class="text-teal-200"><strong>[제이슨 전용] 저먼 수플렉스</strong>: 뒤에서 잡기 → <code class="text-sky-300">□</code> 잠깐 홀드 후 떼고 L스틱 <code class="text-amber-300">↓</code> + <code class="text-sky-300">□</code></div>
+            <div class="text-pink-200"><strong>[루시아 전용] 플라잉 트라이앵글 초크</strong>: 정면 잡기 → L스틱 <code class="text-amber-300">↓</code> + <code class="text-sky-300">□</code> 탭 후 <code class="text-sky-300">□</code> 연타</div>
+            <div><strong>[뒤 잡기] 마스터락 / 맷 리턴</strong>: 뒤 잡기 → <code class="text-sky-300">□</code> 홀드·연타 / L스틱 <code class="text-amber-300">측면·↓</code> + <code class="text-sky-300">□</code></div>
+          </div>
+        </div>
+
+        <!-- 질주(대시) 특수 공격 -->
+        <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-4 space-y-2 md:col-span-2">
+          <h3 class="font-bold text-amber-300">💨 질주(Sprint) 중 특수 타격 (<code class="text-sky-300">L3</code> / <code class="text-emerald-300">LS</code> 달리기 중 적 도달 시)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-slate-300">
+            <div><strong>스피어 (공통 태클)</strong>: <code class="text-sky-300">L3</code> 질주 중 <code class="text-sky-300">□</code> (<code class="text-emerald-300">X</code>) <strong>홀드</strong></div>
+            <div><strong>드롭킥 (제이슨) / 플라잉 킥 (루시아)</strong>: 달리기 중 <code class="text-sky-300">□</code> (<code class="text-emerald-300">X</code>) <strong>탭</strong></div>
+            <div><strong>클로스라인 / 러닝 니</strong>: <code class="text-sky-300">L3</code> 질주 중 거리별 <code class="text-sky-300">□</code> (<code class="text-emerald-300">X</code>)</div>
+          </div>
         </div>
       </div>
     </section>
