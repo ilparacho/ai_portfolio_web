@@ -58,6 +58,7 @@
           <button type="button" data-tab="ch5" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-teal-400/50 shrink-0">Ch.5</button>
           <button type="button" data-tab="tips" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-amber-400/50 shrink-0">💡 돈·차량·실전 팁</button>
           <button type="button" data-tab="melee" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-orange-400/50 shrink-0">🥊 근접 기술</button>
+          <button type="button" data-tab="glitches" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-fuchsia-400/50 shrink-0">🧪 글리치·복사</button>
         </div>
         <div class="flex items-center gap-2">
           <input id="guide-search" type="search" placeholder="미션명 / 선택지 / 팁 검색..." class="w-full sm:w-60 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-400" />
@@ -465,11 +466,171 @@
         </div>
       </div>
     </section>
+
+    <!-- 8. 돈 복사 · 차량 복사 · 주요 글리치 모음 -->
+    <section data-section="glitches" class="guide-section glass-card rounded-2xl p-5 space-y-4 border-fuchsia-500/30">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-[11px] font-mono text-fuchsia-400 font-bold">GLITCHES &amp; EXPLOITS ARCHIVE (PATCH 1.003 기준)</span>
+          <h2 class="text-lg sm:text-xl font-black text-white">🧪 GTA 6 돈 복사 · 차량 복사 · 주요 글리치 총정리</h2>
+        </div>
+        <span class="text-xs text-rose-300 font-semibold">⚠️ 시도 전 반드시 <strong>별도 수동 세이브</strong> 권장 (무통보 핫픽스 가능)</span>
+      </div>
+
+      <!-- 잠금 안내 박스 (확인 전 기본 표시) -->
+      <div id="glitch-locked-box" class="rounded-xl bg-slate-900/80 border border-rose-500/40 p-5 text-center space-y-3">
+        <div class="text-2xl">⚠️</div>
+        <div class="space-y-1">
+          <h3 class="text-sm sm:text-base font-bold text-rose-200">글리치는 게임의 재미를 떨어뜨릴 수 있습니다.</h3>
+          <p class="text-xs text-slate-400">돈 복사·차량 복사·무한 루프 등 밸런스에 영향을 주는 항목이 포함되어 있습니다. 확인을 누르면 리스트를 볼 수 있습니다.</p>
+        </div>
+        <button type="button" id="glitch-unlock-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-500/20 hover:bg-rose-500/35 text-rose-100 border border-rose-400/50 transition">
+          확인하고 글리치 리스트 보기
+        </button>
+      </div>
+
+      <div id="glitch-list-wrap" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <!-- 1. 장물 가방 앉아서 버리고 줍기 -->
+        <div class="rounded-xl bg-slate-900/75 border border-emerald-500/35 p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <h3 class="font-bold text-emerald-300">💰 1. 장물 가방 앉아 버리기/줍기 무한 돈 복사</h3>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">✅ 1.003 현역</span>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            마약·보석·표시 지폐가 든 장물 가방(1~2개)을 멘 채 <strong>앉기(Crouch)</strong> 후 <strong>왼쪽 스틱을 절대 건드리지 않고</strong> 아이템 휠에서 버렸다가(<code class="text-amber-300">○/B</code> 홀드), <strong>오른쪽 카메라 스틱만 돌려</strong> 다시 줍기(<code class="text-amber-300">△/Y</code>)를 반복하면 가방 가치가 회당 중첩됩니다.
+          </p>
+          <div class="text-xs text-slate-400 space-y-1 bg-slate-950/60 rounded-lg p-2.5 border border-slate-800">
+            <div><strong class="text-slate-200">📍 장물 수급 좌표:</strong> 리알토 제도 <strong class="text-teal-300">베스푸치 저택 무기고 (1309, 1081)</strong> <a href="gta6_ch3_map.html" class="text-teal-400 underline hover:text-teal-200">[Ch.3 지도 #19/#45]</a> — 마약 브릭 $13k~$23k</div>
+            <div><strong class="text-slate-200">📍 매각 장물아비:</strong> Ch.2 덩크 <code class="text-sky-300">(452, 791)</code> <a href="gta6_ch2_map.html" class="text-teal-400 underline">[Ch.2 #48]</a> · Ch.3~ 타이론 <code class="text-sky-300">(1157, 1058)</code> / 야스마니 <code class="text-sky-300">(1100, 1222)</code> <a href="gta6_ch3_map.html" class="text-teal-400 underline">[Ch.3 #64]</a></div>
+            <div><strong class="text-amber-200">⚠️ 주의:</strong> 1.003 기준 약 <strong>$200k 선에서 컷오프</strong> 권장(과도 반복 시 $0 초기화 주의). 줍기 먹통 시 캐릭터 교대 후 복귀.</div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-0.5">
+            <a href="https://www.youtube.com/watch?v=C3K_gexFoUw" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/40 transition">▶ 패치 후 베스푸치 2가방 공략</a>
+            <a href="https://www.youtube.com/watch?v=njxq9ThMMcA" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">▶ 1.003 스텝 해설</a>
+            <a href="https://www.youtube.com/watch?v=PtjBkhUyzC0" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">▶ 1.0.3.0 가방 증식</a>
+          </div>
+        </div>
+
+        <!-- 2. Scooter Bros 차량 무한 복사 -->
+        <div class="rounded-xl bg-slate-900/75 border border-sky-500/35 p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <h3 class="font-bold text-sky-300">🏎️ 2. Scooter Bros 2개 차고 차량 무한 복사</h3>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">⚠️ 1.003 미확인</span>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            제이슨·루시아 동행 상태에서 복사할 차량을 <strong>차고 1</strong>에, 다른 등록 차량을 <strong>차고 2</strong>에 보관 → 차고 1에서 복사할 차량을 몰고 나와 셔터가 닫힌 뒤 <strong>내리지 않고</strong> <code class="text-amber-200">Scooter Bros</code> 앱으로 차고 2 차량 호출 → 공중 스폰 후 차고 1에 개조 유지 복제차 생성(쓰랙스 매각 시 약 $53k).
+          </p>
+          <div class="text-xs text-slate-400 space-y-1 bg-slate-950/60 rounded-lg p-2.5 border border-slate-800">
+            <div><strong class="text-slate-200">📍 실행 좌표:</strong> Ch.2 이후 소유 차고 2곳+ — 포트 겔혼 무료 차고 <code class="text-sky-300">(451, 841)</code> <a href="gta6_ch2_map.html" class="text-teal-400 underline">[Ch.2]</a> · Ch.3 라 페를 무료 차고 <code class="text-sky-300">(1190, 1083)</code> <a href="gta6_ch3_map.html" class="text-teal-400 underline">[Ch.3 #1]</a> · Ch.5 NE 15th/페가시 <code class="text-sky-300">(1248, 1356)</code> <a href="gta6_ch5_map.html" class="text-teal-400 underline">[Ch.5 #1]</a></div>
+            <div><strong class="text-amber-200">⚠️ 주의:</strong> 도중 하차 시 실패. 페이 앤 스프레이는 하루 3대 매각 제한(초과 시 랜디 <code class="text-sky-300">(923, 1130)</code> 이용). 세이브·로드 후 유지 여부는 사전 테스트 권장.</div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-0.5">
+            <a href="https://www.youtube.com/watch?v=lCI1eUKfEMo" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/40 transition">▶ Scooter Bros 차량 복제 실기</a>
+            <a href="https://www.youtube.com/watch?v=PIrBxZYwmWc" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">▶ 쓰랙스 복제·매각 공략</a>
+          </div>
+        </div>
+
+        <!-- 3. 스타피시 섬 쓰랙스 차고 문 투과 & 무한 매각 -->
+        <div class="rounded-xl bg-slate-900/75 border border-purple-500/35 p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <h3 class="font-bold text-purple-300">🔓 3. 스타피시 섬 ‘쓰랙스’ 차고 투과 &amp; 무한 리스폰</h3>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">⚠️ Ch.2 조기 해금</span>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            No Flusher 태그 10개 없이도, 저택 두 차고 문 사이 기둥에 차량을 <strong>V자로 바짝 주차</strong>한 뒤 앉아서(<code class="text-amber-300">○/B</code>) 틈에 끼어 스마트폰을 열면 문을 투과해 최고속 하이퍼카 <strong>앤드류 노드의 쓰랙스</strong>(무트래커)를 탈취할 수 있습니다. 매각/등록 후 <strong>저장→불러오기</strong> 시 차고에 다시 리스폰됩니다.
+          </p>
+          <div class="text-xs text-slate-400 space-y-1 bg-slate-950/60 rounded-lg p-2.5 border border-slate-800">
+            <div><strong class="text-slate-200">📍 저택 차고 좌표:</strong> 스타피시 섬 남부 <strong class="text-teal-300">앤드류 노드 저택 (1345, 1190)</strong> <a href="gta6_ch3_map.html" class="text-teal-400 underline">[Ch.3 지도 #65]</a></div>
+            <div><strong class="text-slate-200">📍 매각처:</strong> 인근 페이 앤 스프레이 (첫 회 ~$21k, 당일 이후 반감 / 1일 3대 제한) · 랜디 <code class="text-sky-300">(923, 1130)</code></div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-0.5">
+            <a href="https://www.youtube.com/watch?v=PIrBxZYwmWc" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/40 transition">▶ 쓰랙스 차고 투과 &amp; 리스폰 매각</a>
+          </div>
+        </div>
+
+        <!-- 4. 라 카스카라 모텔 사망·리셋 무한 루프 -->
+        <div class="rounded-xl bg-slate-900/75 border border-amber-500/35 p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <h3 class="font-bold text-amber-300">🏨 4. 라 카스카라 모텔 ‘사망·배달’ 무한 루프</h3>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">⚠️ Ch.2+ · 세이브 필수</span>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            제이슨·루시아 2인이 모텔 거점을 소탕하며 <strong>한 명은 현금+최상층 금고(코드 <code class="text-purple-300">6969</code>)</strong>, 나머지 한 명은 마약 약탈을 분담해 개인 차량 트렁크에 실은 뒤, 현금을 든 캐릭터가 차를 몰고 장물아비에게 배달 → 모텔에 남은 빈손 캐릭터가 적에게 사망(Wasted)하면 배달 완료 후 전리품이 리셋됩니다.
+          </p>
+          <div class="text-xs text-slate-400 space-y-1 bg-slate-950/60 rounded-lg p-2.5 border border-slate-800">
+            <div><strong class="text-slate-200">📍 모텔 좌표:</strong> 서부 포트 겔혼 <strong class="text-teal-300">라 카스카라 모텔 (388, 749)</strong> <a href="gta6_ch2_map.html" class="text-teal-400 underline">[Ch.2 지도 #10/#27]</a> — 금고 6969</div>
+            <div><strong class="text-amber-200">⚠️ 주의:</strong> 반드시 현금을 든 캐릭터가 배달 후 사망하지 않는 쪽이어야 현금 손실이 없습니다.</div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-0.5">
+            <a href="https://www.youtube.com/watch?v=-zRXQrJVKBY" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/40 transition">▶ 라 카스카라 모텔 무한 루프</a>
+          </div>
+        </div>
+
+        <!-- 5. 차량 트렁크 무한 가방 & RydeMe 무손상 차량 텔레포트 -->
+        <div class="rounded-xl bg-slate-900/75 border border-cyan-500/35 p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <h3 class="font-bold text-cyan-300">🧳 5. 트렁크 무한 가방 버그 &amp; RydeMe 차량 텔레포트</h3>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">RNG / 이동 테크닉</span>
+          </div>
+          <ul class="space-y-2 text-slate-300 list-disc pl-4">
+            <li>
+              <strong>트렁크 3/4 고정 버그 (RNG):</strong> 미등록 10칸 밴(10/10)과 개인차(4/4)를 채운 뒤, 미등록 밴으로 덩크 트레일러 <code class="text-sky-300">(452, 791)</code> <a href="gta6_ch2_map.html" class="text-teal-400 underline">[Ch.2 #48]</a>에 10개를 전부 납품하고 Scooter Bros로 개인차를 부르면 가방 2개를 꺼내도 <code class="text-amber-200">3/4</code>로 남아 계속 납품되는 버그(금액 반영은 확률적).
+            </li>
+            <li>
+              <strong>RydeMe 무손상 차량 이동 ($100):</strong> 랜디 위시리스트 등 고가 도난차의 키를 복제한 뒤 시동을 걸지 말고 파트너에게 <em>차에서 대기</em> 명령 → <code class="text-amber-200">RydeMe</code> 탑승 후 파트너 <em>따라오기</em> + <code class="text-amber-300">L2 + △($100)</code> 여정 건너뛰기 시 차량이 무손상으로 목적지 인근까지 동반 이동됨(수배 시 불가).
+            </li>
+          </ul>
+          <div class="flex flex-wrap gap-2 pt-0.5">
+            <a href="https://www.youtube.com/watch?v=PIrBxZYwmWc" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">▶ 트렁크 무한 가방 (5:38~)</a>
+            <a href="https://www.youtube.com/watch?v=6iolU7j29Ug" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">▶ RydeMe 스킵 이동 공략</a>
+          </div>
+        </div>
+
+        <!-- 6. 아폴로 골재 창고 테디베어 밴 (패치됨 기록) -->
+        <div class="rounded-xl bg-slate-900/75 border border-rose-500/35 p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <h3 class="font-bold text-rose-300">🧸 6. 햄릿 아폴로 창고 ‘테디베어 밴(4밴)’ 돈 복사</h3>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-500/25 text-rose-200 border border-rose-400/50">⛔ 1.003 패치됨</span>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            햄릿 동쪽 빨간 창고의 곰인형 밴 2대에서 코카인을 털고, 지정 위치에 밴을 주차한 뒤 파트너 분리→캐릭터 전환 복귀(또는 포트 겔혼 차고 저장)로 밴 4대를 무한 리스폰시키던 초기 최고 효율 루트입니다. <strong>11/30 패치 1.003.000 이후 밴·금고 리스폰이 막혀</strong> 미패치/디스크 구버전에서만 작동합니다.
+          </p>
+          <div class="text-xs text-slate-400 space-y-1 bg-slate-950/60 rounded-lg p-2.5 border border-slate-800">
+            <div><strong class="text-slate-200">📍 창고 좌표:</strong> 남부 바이스-데일 햄릿 동쪽 <strong class="text-teal-300">아폴로 골재 창고 (957, 1612)</strong> <a href="gta6_ch5_map.html" class="text-teal-400 underline">[Ch.5 지도 #20]</a></div>
+            <div><strong class="text-slate-200">📍 매각처:</strong> 덩크 <code class="text-sky-300">(452, 791)</code> · 타이론 <code class="text-sky-300">(1157, 1058)</code></div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-0.5">
+            <a href="https://www.youtube.com/watch?v=3kCczFnNcLI" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">▶ 4밴 &amp; 차고 리스폰(구버전)</a>
+            <a href="https://www.youtube.com/watch?v=UG8HohNJt2s" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">▶ 4밴 + 단일 가방 증식</a>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="border-t border-slate-800/80 py-4 text-center text-xs text-slate-500">
     GTA 6 전술 지도 &amp; 스토리 공략 허브 · 진행도 체크박스는 브라우저(localStorage)에 자동 저장됩니다.
   </footer>
+
+  <!-- 글리치 열람 경고 모달 -->
+  <div id="glitch-warning-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="glitch-modal-title">
+    <div class="w-full max-w-md rounded-2xl border border-rose-500/45 bg-slate-900 p-6 shadow-2xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-xl shrink-0">⚠️</div>
+        <div class="space-y-1">
+          <span class="text-[11px] font-mono text-rose-400 font-bold">SPOILER &amp; BALANCE WARNING</span>
+          <h3 id="glitch-modal-title" class="text-base sm:text-lg font-black text-white">글리치는 게임의 재미를 떨어뜨릴 수 있습니다.</h3>
+        </div>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        돈 복사, 차량 복사, 무한 루프 등 글리치를 사용하면 정상적인 스토리 진행과 성장의 재미가 반감될 수 있습니다. 그래도 글리치 리스트를 확인하시겠습니까?
+      </p>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" id="glitch-modal-cancel" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300 transition">취소</button>
+        <button type="button" id="glitch-modal-confirm" class="px-4 py-2 rounded-xl text-xs font-bold border border-rose-400/50 bg-rose-500/25 hover:bg-rose-500/40 text-rose-100 transition">확인 (리스트 보기)</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const CHECK_STORAGE_KEY = "gta6_story_guide_checklist_v1";
@@ -495,16 +656,50 @@
     });
     updateProgress();
 
-    // Tab filtering + search
+    // Tab filtering + search + glitch warning gate
     let activeTab = 'all';
+    let glitchUnlocked = false;
+    let pendingGlitchTab = false;
     const tabBtns = document.querySelectorAll('.tab-btn');
     const sections = document.querySelectorAll('.guide-section');
     const searchInput = document.getElementById('guide-search');
+    const glitchModal = document.getElementById('glitch-warning-modal');
+    const glitchLockedBox = document.getElementById('glitch-locked-box');
+    const glitchListWrap = document.getElementById('glitch-list-wrap');
+    const glitchUnlockBtn = document.getElementById('glitch-unlock-btn');
+    const glitchModalCancel = document.getElementById('glitch-modal-cancel');
+    const glitchModalConfirm = document.getElementById('glitch-modal-confirm');
+
+    function setActiveTabUI(tabName) {
+      activeTab = tabName;
+      tabBtns.forEach(b => {
+        const isAct = b.dataset.tab === tabName;
+        b.className = isAct
+          ? 'tab-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-teal-400/60 bg-teal-500/20 text-teal-200 shrink-0'
+          : 'tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-teal-400/50 shrink-0';
+      });
+    }
+
+    function openGlitchWarning(switchToTab) {
+      pendingGlitchTab = switchToTab;
+      glitchModal.classList.remove('hidden');
+      glitchModal.classList.add('flex');
+    }
+
+    function closeGlitchWarning() {
+      glitchModal.classList.add('hidden');
+      glitchModal.classList.remove('flex');
+      pendingGlitchTab = false;
+    }
 
     function applyFilter() {
       const q = (searchInput.value || '').trim().toLowerCase();
       sections.forEach(sec => {
         const key = sec.dataset.section;
+        if (key === 'glitches' && !glitchUnlocked && q) {
+          sec.classList.add('hidden');
+          return;
+        }
         const tabOk = activeTab === 'all' || activeTab === key;
         const textOk = !q || sec.textContent.toLowerCase().includes(q);
         sec.classList.toggle('hidden', !(tabOk && textOk));
@@ -513,15 +708,33 @@
 
     tabBtns.forEach(btn => {
       btn.addEventListener('click', () => {
-        activeTab = btn.dataset.tab;
-        tabBtns.forEach(b => {
-          const isAct = b === btn;
-          b.className = isAct
-            ? 'tab-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-teal-400/60 bg-teal-500/20 text-teal-200 shrink-0'
-            : 'tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-teal-400/50 shrink-0';
-        });
+        const nextTab = btn.dataset.tab;
+        if (nextTab === 'glitches' && !glitchUnlocked) {
+          openGlitchWarning(true);
+          return;
+        }
+        setActiveTabUI(nextTab);
         applyFilter();
       });
+    });
+
+    glitchUnlockBtn.addEventListener('click', () => openGlitchWarning(false));
+    glitchModalCancel.addEventListener('click', closeGlitchWarning);
+    glitchModal.addEventListener('click', (e) => {
+      if (e.target === glitchModal) closeGlitchWarning();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !glitchModal.classList.contains('hidden')) closeGlitchWarning();
+    });
+
+    glitchModalConfirm.addEventListener('click', () => {
+      glitchUnlocked = true;
+      glitchLockedBox.classList.add('hidden');
+      glitchListWrap.classList.remove('hidden');
+      const shouldSwitch = pendingGlitchTab;
+      closeGlitchWarning();
+      if (shouldSwitch) setActiveTabUI('glitches');
+      applyFilter();
     });
 
     searchInput.addEventListener('input', applyFilter);
