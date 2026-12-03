@@ -378,7 +378,7 @@
     <div class="bg-[#0d1c2e] border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
       <h3 class="text-base font-bold text-white mb-1.5">수집 진행도를 초기화할까요?</h3>
       <p class="text-xs text-slate-300 leading-relaxed mb-4">
-        브라우저에 저장된 챕터 3 수집 완료 체크 기록(46개 항목)이 모두 미획득 상태로 되돌아갑니다.
+        브라우저에 저장된 챕터 5 수집 완료 체크 기록(34개 항목)이 모두 미획득 상태로 되돌아갑니다.
       </p>
       <div class="flex items-center justify-end gap-2">
         <button id="btn-cancel-reset" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
@@ -478,16 +478,16 @@
       {
             "id": 6,
             "category": "missable",
-            "nameKo": "엔딩 분기 · 다리 선택 & 메네즈 히든 배드 엔딩 주의",
-            "nameEn": "Endings: Bridge Choice & Méndez Hidden Bad Ending",
+            "nameKo": "엔딩 분기 · 관계·저축 $2M·성향 & 멘데스 선택",
+            "nameEn": "Endings: Méndez Choice, Savings $2M & Bridge/Tower Routes",
             "region": "바이스 시티 최종 결전 구역 (1195, 1265)",
-            "mission": "The End of the Road (멀티 엔딩 분기)",
+            "mission": "Protective Custody → The End of the Road (8개 멀티 엔딩)",
             "missable": true,
             "safeCode": null,
             "x": 1195,
             "y": 1265,
-            "summary": "최종 미션 다리에서의 선택('Swim for It' vs 'No Surrender')과 누적 범죄 성향('Irredeemable' 도달 여부)에 따라 메네즈 히든 배드 엔딩 등 결말이 갈립니다.",
-            "guide": "좋은 엔딩을 원한다면 아베 사무실 진입 전 제이슨·루시아의 범죄 성향이 'Irredeemable(구제 불능)'으로 떨어지지 않도록 관리하세요. 엔딩 후에는 자유 탐험이 계속됩니다."
+            "summary": "엔딩 8개 루트는 ① 두 사람 관계, ② Family Savings 입금 잔액(최종 기준 $2,000,000 — 엔딩 7·8 분기), ③ 범죄 성향(Irredeemable 주의)과 1차 선택(멘데스 Shoot vs Take Deal)·2차 다리/타워 선택에 따라 갈립니다.",
+            "guide": "피날레 시작 시 체킹 잔액은 사라지고 Family Savings 입금분만 인정됩니다. 최선의 결말을 원한다면 아베 사무실 진입 전 관계도 상승, $2,000,000 입금, 'Irredeemable' 회피를 모두 확인한 뒤 수동 세이브하세요."
       },
       {
             "id": 7,
@@ -605,16 +605,16 @@
       {
             "id": 15,
             "category": "safe",
-            "nameKo": "외계인 연구소 비밀 벙커 (코드 2314) + 운석",
-            "nameEn": "Alien Lab Bunker (Code 2314) + Meteorite",
+            "nameKo": "외계인 연구소 비밀 벙커 (무작위 코드) + 운석",
+            "nameEn": "Alien Lab Bunker (Random Code) + Meteorite",
             "region": "마운트 칼라가 동부 콘크리트 폐공장 인근 (807, 444)",
-            "mission": "비밀 키패드 엘리베이터 & 운석",
+            "mission": "비밀 키패드 엘리베이터 & 운석 (꿈 시퀀스 코드 확인)",
             "missable": false,
-            "safeCode": "2314",
+            "safeCode": null,
             "x": 799,
             "y": 434,
-            "summary": "키패드 2314를 입력하면 버려진 외계인 연구소로 내려가는 비밀 리프트가 열리며 운석 파편을 얻습니다.",
-            "guide": "오프로드 차량으로 마운트 칼라가 산길을 따라 진입하세요."
+            "summary": "South Point 비행장 인근 외계인 벙커 키패드 코드는 플레이마다 무작위입니다(2314·2134 등은 예시). 외계인 꿈 시퀀스 중 키패드 위 선 묶음 개수를 왼쪽부터 세어 입력하세요.",
+            "guide": "회차마다 코드가 다르므로 꿈 시퀀스 단서(선 묶음 수)를 확인해 입력하면 버려진 외계인 연구소 리프트가 열리며 운석 파편을 얻습니다."
       },
       {
             "id": 16,
@@ -633,16 +633,16 @@
       {
             "id": 17,
             "category": "safe",
-            "nameKo": "카터 마이닝 보트하우스 금고 (코드 9842 / 0886)",
-            "nameEn": "Carter Mining Boathouse Safe (9842 / 0886)",
+            "nameKo": "카터 마이닝 보트하우스 금고 (코드 무작위 · 테이블 메모)",
+            "nameEn": "Carter Mining Boathouse Safe (Random Code)",
             "region": "최북단 본안자 동부 호숫가 (770, 186)",
-            "mission": "불법 작전 금고 (현장 노란 메모 확인)",
+            "mission": "불법 작전 금고 (회차별 무작위 · 노란 메모 확인)",
             "missable": false,
-            "safeCode": "9842",
+            "safeCode": null,
             "x": 770,
             "y": 186,
-            "summary": "본안자 호숫가 카터 마이닝 보트하우스 남동쪽 문 바로 왼쪽에 위치한 금고입니다.",
-            "guide": "기본 코드는 9842이나 일부 회차에서는 테이블 위 노란 메모(0886)가 다를 수 있으니 현장 메모를 함께 확인하세요."
+            "summary": "본안자 호숫가 카터 마이닝 보트하우스 남동쪽 문 바로 왼쪽에 위치한 금고입니다. 비밀번호는 회차마다 무작위로 생성됩니다.",
+            "guide": "고정 코드가 아니며 0886·9842·2168·2416·8440 등 플레이마다 다릅니다. 반드시 같은 공간 중앙 포장 테이블 위 노란 메모를 확인하세요."
       },
       {
             "id": 18,
@@ -652,13 +652,13 @@
             "region": "루목스 최북단 본안자 (766, 188)",
             "mission": "독립 범죄 조직 불법 작전 거점",
             "missable": false,
-            "safeCode": "9842",
+            "safeCode": null,
             "gang": "독립 범죄 조직 (Other Criminals)",
             "security": "높음 (High)",
             "x": 766,
             "y": 188,
-            "summary": "리오나이다 최북단 본안자 호수에 있는 광업 보트하우스 거점입니다.",
-            "guide": "남동쪽 문 진입 후 경비를 제압하고 테이블 메모와 왼쪽 금고를 터세요."
+            "summary": "리오나이다 최북단 본안자 호수에 있는 광업 보트하우스 거점입니다. 금고 코드는 회차마다 무작위입니다.",
+            "guide": "남동쪽 문 진입 후 경비를 제압하고 중앙 테이블 위 노란 메모에서 내 회차 코드를 확인한 뒤 왼쪽 금고를 터세요."
       },
       {
             "id": 19,
