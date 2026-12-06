@@ -231,6 +231,10 @@
           <span>⚠️ 챕터 4 놓치면 불가만 보기</span>
           <span id="missable-badge-count" class="px-1.5 py-0.2 rounded-md text-[11px] bg-rose-500/25 text-rose-100 font-mono">6</span>
         </button>
+        <button id="btn-hide-completed" type="button" aria-pressed="false"
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-emerald-500/35 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20 flex items-center justify-center gap-1.5 shrink-0">
+          <span>🙈 완료 핀 제외</span>
+        </button>
 
         <div class="relative flex-1 sm:w-64 md:w-72">
           <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1030,6 +1034,7 @@
       selectedId: 1,
       activeCategory: 'all',
       missableOnly: false,
+      hideCompleted: false,
       searchQuery: '',
       panX: VIEW_CX - DEFAULT_CAM.x * DEFAULT_CAM.scale,
       panY: VIEW_CY - DEFAULT_CAM.y * DEFAULT_CAM.scale,
@@ -1118,6 +1123,9 @@
         if (state.missableOnly && !item.missable) {
           return false;
         }
+        if (state.hideCompleted && state.completedIds.has(item.id)) {
+          return false;
+        }
         if (q) {
           const haystack = [
             item.nameKo,
@@ -1172,6 +1180,7 @@
         const isVisible = filteredIds.has(item.id);
         const isSelected = item.id === state.selectedId;
         const isDone = state.completedIds.has(item.id);
+        if (state.hideCompleted && isDone) return;
         const meta = CATEGORY_META[item.category];
 
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
@@ -1751,6 +1760,29 @@
         }
         renderItemsList();
         renderMapPins();
+      });
+      const hideCompletedBtn = document.getElementById('btn-hide-completed');
+      const HIDE_PREF_KEY = 'gta6_map_hide_completed_v1';
+      function syncHideCompletedBtnUI() {
+        hideCompletedBtn.setAttribute('aria-pressed', String(state.hideCompleted));
+        hideCompletedBtn.innerHTML = state.hideCompleted ? '<span>🙈 완료 핀 제외 ON</span>' : '<span>🙈 완료 핀 제외</span>';
+        hideCompletedBtn.className = state.hideCompleted
+          ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition border border-emerald-400 bg-emerald-600/35 text-white shadow-md shadow-emerald-950/50 flex items-center justify-center gap-1.5 shrink-0'
+          : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-emerald-500/35 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20 flex items-center justify-center gap-1.5 shrink-0';
+      }
+      try {
+        if (localStorage.getItem(HIDE_PREF_KEY) === '1') {
+          state.hideCompleted = true;
+        }
+      } catch (_) {}
+      syncHideCompletedBtnUI();
+      hideCompletedBtn.addEventListener('click', () => {
+        state.hideCompleted = !state.hideCompleted;
+        try { localStorage.setItem(HIDE_PREF_KEY, state.hideCompleted ? '1' : '0'); } catch (_) {}
+        syncHideCompletedBtnUI();
+        renderItemsList();
+        renderMapPins();
+        showToast(state.hideCompleted ? '🙈 완료된 핀을 지도에서 숨깁니다.' : '👁️ 완료된 핀도 지도에 다시 표시합니다.', state.hideCompleted ? 'teal' : 'amber');
       });
 
       const searchInput = document.getElementById('search-input');
