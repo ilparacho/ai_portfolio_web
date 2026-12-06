@@ -1,0 +1,4386 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GTA 6 전체 수집요소 통합 전술 지도 (Ch.1~Ch.5 무기 · 차량 · 금고 · 보물)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', '"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            ocean: {
+              950: '#040911',
+              900: '#08121e',
+              850: '#0c1929',
+              800: '#102236',
+              700: '#17314d',
+            },
+            radar: {
+              400: '#2dd4bf',
+              500: '#14b8a6',
+              600: '#0d9488',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-ocean: #08121e;
+      --accent-teal: #14b8a6;
+      --cat-weapon: #f59e0b;
+      --cat-vehicle: #38bdf8;
+      --cat-safe: #a855f7;
+      --cat-treasure: #06b6d4;
+      --cat-missable: #f43f5e;
+      --cat-outpost: #f97316;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #08121e;
+      color: #e2e8f0;
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .tactical-grid-bg {
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(20, 184, 166, 0.08) 0%, transparent 70%),
+        linear-gradient(to right, rgba(20, 184, 166, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 184, 166, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #08121e; }
+    ::-webkit-scrollbar-thumb { background: #1e3a5f; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #14b8a6; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes radarPulse {
+      0% { transform: scale(0.85); opacity: 0.95; }
+      70% { transform: scale(2.35); opacity: 0; }
+      100% { transform: scale(2.35); opacity: 0; }
+    }
+
+    .pin-pulse-ring {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: radarPulse 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    #map-viewport {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    #map-viewport.is-dragging {
+      cursor: grabbing;
+    }
+
+    .map-pin-group {
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+    .map-pin-group:hover .pin-core {
+      filter: brightness(1.25) drop-shadow(0 0 8px currentColor);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#08121e] text-slate-100 selection:bg-teal-500/30">
+
+  <!-- 상단 전술 헤더 & 진행도 바 -->
+  <header class="bg-[#07101b]/95 backdrop-blur-md border-b border-teal-500/20 px-3 sm:px-6 py-3 sticky top-0 z-30 shadow-lg">
+    <div class="max-w-[1800px] mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="flex flex-col gap-2">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(245,158,11,0.2)]">
+            <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                ALL CHAPTERS · COLLECTIBLES HUB
+              </span>
+              <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">
+                GTA 6 전체 수집요소 통합 지도 (Ch.1~Ch.5)
+              </h1>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">
+              챕터 무관 리오나이다 전도 수집품 186종 (무기 57 · 차량 53 · 금고 29 · 보물/잡지 25 · 한정 32 · 보상 거점 29) · 챕터별 체크 상태 자동 동기화
+            </p>
+          </div>
+        </div>
+
+        <!-- 네비게이션 -->
+        <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <a href="gta6_story_guide.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/50 transition shrink-0">📖 스토리·팁</a>
+          <a href="gta6_collectibles_map.html" aria-current="page" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-extrabold bg-amber-500/25 text-amber-200 border border-amber-400/60 shadow-sm shrink-0">🗂️ 수집 통합 맵</a>
+          <a href="gta6_ch1_map.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-800/70 hover:bg-teal-500/15 text-slate-300 hover:text-teal-200 border border-slate-700/80 hover:border-teal-400/40 transition shrink-0">Ch.1 마리아나/키스</a>
+          <a href="gta6_ch2_map.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-800/70 hover:bg-teal-500/15 text-slate-300 hover:text-teal-200 border border-slate-700/80 hover:border-teal-400/40 transition shrink-0">Ch.2 포트 겔혼</a>
+          <a href="gta6_ch3_map.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-800/70 hover:bg-teal-500/15 text-slate-300 hover:text-teal-200 border border-slate-700/80 hover:border-teal-400/40 transition shrink-0">Ch.3 바이스 시티</a>
+          <a href="gta6_ch4_map.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-800/70 hover:bg-teal-500/15 text-slate-300 hover:text-teal-200 border border-slate-700/80 hover:border-teal-400/40 transition shrink-0">Ch.4 비치/레너드</a>
+          <a href="gta6_ch5_map.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-800/70 hover:bg-teal-500/15 text-slate-300 hover:text-teal-200 border border-slate-700/80 hover:border-teal-400/40 transition shrink-0">Ch.5 북부/엔딩</a>
+          <a href="index.html#guides" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition shrink-0">🏠 허브</a>
+        </nav>
+      </div>
+
+      <!-- 우측 전체 수집 진행도 바 -->
+      <div class="flex items-center gap-3 bg-[#0c1a2b] border border-slate-700/70 rounded-xl px-3.5 py-2 shrink-0 self-start lg:self-center">
+        <div class="flex flex-col min-w-[180px] sm:min-w-[230px]">
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="font-semibold text-slate-300">통합 수집 진행률</span>
+            <span class="font-mono font-bold text-amber-400">
+              <span id="progress-count">0</span> / 186 (<span id="progress-percent">0%</span>)
+            </span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700/80">
+            <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-amber-400 via-sky-400 to-teal-400 transition-all duration-300 rounded-full" style="width: 0%;"></div>
+          </div>
+        </div>
+        <button id="btn-reset-progress" type="button" title="진행도 초기화"
+          class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-rose-300 hover:bg-rose-500/15 border border-slate-700/80 hover:border-rose-500/40 transition">
+          초기화
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 필터 및 실시간 검색 컨트롤 바 -->
+  <section class="bg-[#0a1625] border-b border-slate-800/90 px-3 sm:px-6 py-2.5 z-20 space-y-2">
+    <div class="max-w-[1800px] mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 no-scrollbar" id="category-filters">
+        <button type="button" data-category="all"
+          class="filter-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-teal-400/50 bg-teal-500/20 text-teal-200 shadow-sm">
+          전체 (186)
+        </button>
+        <button type="button" data-category="weapon"
+          class="filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-700/80 bg-slate-800/60 text-slate-300 hover:border-amber-400/50 hover:text-amber-200">
+          🟡 희귀 무기 (57)
+        </button>
+        <button type="button" data-category="vehicle"
+          class="filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-700/80 bg-slate-800/60 text-slate-300 hover:border-sky-400/50 hover:text-sky-200">
+          🏎️ 희귀 차량 (53)
+        </button>
+        <button type="button" data-category="safe"
+          class="filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-700/80 bg-slate-800/60 text-slate-300 hover:border-purple-400/50 hover:text-purple-200">
+          🔐 금고/키패드 (29)
+        </button>
+        <button type="button" data-category="treasure"
+          class="filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-700/80 bg-slate-800/60 text-slate-300 hover:border-cyan-400/50 hover:text-cyan-200">
+          📘 잡지·보물·라디오 (25)
+        </button>
+        <button type="button" data-category="missable"
+          class="filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-700/80 bg-slate-800/60 text-slate-300 hover:border-rose-400/50 hover:text-rose-200">
+          ⭐ 놓치면 불가/한정 (32)
+        </button>
+        <button type="button" data-category="outpost"
+          class="filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-700/80 bg-slate-800/60 text-slate-300 hover:border-orange-400/50 hover:text-orange-200">
+          🏴‍☠️ 보상 거점 (29)
+        </button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <!-- 챕터 빠른 필터 -->
+        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar" id="chapter-filters">
+          <button type="button" data-ch="all" class="ch-pill px-2.5 py-1.5 rounded-lg text-xs font-bold border border-teal-400/50 bg-teal-500/20 text-teal-200 shrink-0">전 챕터</button>
+          <button type="button" data-ch="1" class="ch-pill px-2 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/60 text-slate-300 hover:border-teal-400/40 shrink-0">Ch.1</button>
+          <button type="button" data-ch="2" class="ch-pill px-2 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/60 text-slate-300 hover:border-teal-400/40 shrink-0">Ch.2</button>
+          <button type="button" data-ch="3" class="ch-pill px-2 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/60 text-slate-300 hover:border-teal-400/40 shrink-0">Ch.3</button>
+          <button type="button" data-ch="4" class="ch-pill px-2 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/60 text-slate-300 hover:border-teal-400/40 shrink-0">Ch.4</button>
+          <button type="button" data-ch="5" class="ch-pill px-2 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/60 text-slate-300 hover:border-teal-400/40 shrink-0">Ch.5</button>
+        </div>
+
+        <button id="btn-missable-only" type="button" aria-pressed="false"
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-rose-500/35 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20 flex items-center justify-center gap-1.5 shrink-0">
+          <span>⚠️ 놓치면 불가만</span>
+          <span id="missable-badge-count" class="px-1.5 py-0.2 rounded-md text-[11px] bg-rose-500/25 text-rose-100 font-mono">27</span>
+        </button>
+
+        <div class="relative flex-1 sm:w-56 md:w-64">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input id="search-input" type="text" placeholder="무기명, 차량, 코드, 지역 검색..."
+            class="w-full pl-9 pr-8 py-1.5 rounded-xl text-xs sm:text-sm bg-[#0f1f33] border border-slate-700 text-slate-100 placeholder-slate-400 focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-400 transition" />
+          <button id="btn-clear-search" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
+            ✕
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 메인 분할 워크스페이스 (좌측 65% 전술 지도 / 우측 35% 인스펙터 & 목록) -->
+  <main class="flex-1 max-w-[1800px] w-full mx-auto flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- 좌측: 실제 리오나이다 지도 인터랙티브 팬/줌 SVG 뷰포트 (65%) -->
+    <section class="relative w-full lg:w-[65%] h-[52vh] sm:h-[58vh] lg:h-[calc(100vh-165px)] bg-[#061828] border-b lg:border-b-0 lg:border-r border-slate-800 overflow-hidden tactical-grid-bg">
+
+      <!-- 상단 구역 빠른 이동 칩 -->
+      <div class="absolute top-3 left-3 right-16 z-10 flex items-center gap-1.5 overflow-x-auto no-scrollbar pointer-events-auto">
+        <span class="text-[11px] font-mono uppercase tracking-wider text-teal-400/80 bg-[#08121e]/90 border border-teal-500/25 px-2 py-1 rounded-lg shrink-0">
+          섹터 이동:
+        </span>
+        <button type="button" onclick="focusSector(800, 1145, 0.9)" class="sector-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#08121e]/90 hover:bg-teal-500/20 text-slate-200 border border-slate-700/80 hover:border-teal-400/50 transition shrink-0">리오나이다 전체</button>
+        <button type="button" onclick="focusSector(720, 1840, 2.0)" class="sector-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#08121e]/90 hover:bg-teal-500/20 text-slate-200 border border-slate-700/80 hover:border-teal-400/50 transition shrink-0">키 렌토 · 마리아나</button>
+        <button type="button" onclick="focusSector(460, 810, 2.3)" class="sector-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#08121e]/90 hover:bg-teal-500/20 text-slate-200 border border-slate-700/80 hover:border-teal-400/50 transition shrink-0">포트 겔혼 · 켈리</button>
+        <button type="button" onclick="focusSector(1190, 1140, 2.4)" class="sector-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#08121e]/90 hover:bg-teal-500/20 text-slate-200 border border-slate-700/80 hover:border-teal-400/50 transition shrink-0">바이스 시티 · 해변</button>
+        <button type="button" onclick="focusSector(1240, 1440, 2.6)" class="sector-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#08121e]/90 hover:bg-teal-500/20 text-slate-200 border border-slate-700/80 hover:border-teal-400/50 transition shrink-0">VCIA · 오션 비치</button>
+        <button type="button" onclick="focusSector(860, 380, 2.0)" class="sector-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#08121e]/90 hover:bg-teal-500/20 text-slate-200 border border-slate-700/80 hover:border-teal-400/50 transition shrink-0">루목스 · 칼라가 북부</button>
+      </div>
+
+      <!-- 우측 상단 줌 인 / 줌 아웃 / 초기화 컨트롤 -->
+      <div class="absolute top-3 right-3 z-10 flex flex-col gap-1.5 bg-[#08121e]/90 backdrop-blur-md p-1.5 rounded-xl border border-slate-700/80 shadow-xl">
+        <button id="btn-zoom-in" type="button" title="확대 (+)"
+          class="w-9 h-9 rounded-lg bg-slate-800/90 hover:bg-teal-500/25 text-slate-100 hover:text-teal-300 border border-slate-700 flex items-center justify-center font-bold text-lg transition">
+          +
+        </button>
+        <div id="zoom-level-label" class="text-[10px] font-mono text-center text-teal-400 font-bold py-0.5">
+          90%
+        </div>
+        <button id="btn-zoom-out" type="button" title="축소 (-)"
+          class="w-9 h-9 rounded-lg bg-slate-800/90 hover:bg-teal-500/25 text-slate-100 hover:text-teal-300 border border-slate-700 flex items-center justify-center font-bold text-lg transition">
+          −
+        </button>
+        <button id="btn-zoom-reset" type="button" title="전도 초기화"
+          class="w-9 h-9 rounded-lg bg-slate-800/90 hover:bg-teal-500/25 text-slate-300 hover:text-teal-300 border border-slate-700 flex items-center justify-center text-[11px] font-semibold transition">
+          리셋
+        </button>
+      </div>
+
+      <!-- 좌측 하단 범례 및 조작 안내 -->
+      <div class="absolute bottom-3 left-3 z-10 bg-[#08121e]/90 backdrop-blur-md border border-slate-700/80 rounded-xl px-3 py-2 text-[11px] text-slate-300 shadow-lg pointer-events-none hidden sm:flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#f59e0b] inline-block"></span>고유 무기</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#38bdf8] inline-block"></span>희귀 차량</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#a855f7] inline-block"></span>금고/키패드</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#06b6d4] inline-block"></span>잡지·보물·라디오</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#f43f5e] inline-block"></span>놓치면 불가</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#f97316] inline-block"></span>보상 거점</span>
+        <span class="text-slate-500">|</span>
+        <span class="text-slate-400">드래그: 이동 · 휠/핀치: 확대·축소 · 핀 클릭: 상세보기</span>
+      </div>
+
+      <!-- 우측 하단 지도 출처 표기 -->
+      <div class="absolute bottom-3 right-3 z-10 bg-[#08121e]/80 backdrop-blur-sm border border-slate-700/70 rounded-lg px-2 py-1 text-[10px] font-mono text-slate-400 pointer-events-none">
+        Leonida Real Map (gta6map.city)
+      </div>
+
+      <!-- 마우스 호버 / 모바일 탭 툴팁 -->
+      <div id="map-tooltip" class="hidden fixed z-50 pointer-events-auto max-w-[calc(100vw-20px)] sm:max-w-xs bg-[#08121e]/95 border border-teal-400/50 rounded-xl px-3 py-2 shadow-2xl backdrop-blur-md">
+        <div class="flex items-start justify-between gap-2 mb-0.5">
+          <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+            <span id="tooltip-cat-dot" class="w-2 h-2 rounded-full shrink-0"></span>
+            <span id="tooltip-cat-text" class="text-[10px] font-bold uppercase tracking-wider"></span>
+            <span id="tooltip-missable" class="hidden text-[10px] font-bold px-1.5 py-0.2 rounded bg-rose-500/25 text-rose-300">놓치면 불가</span>
+            <span id="tooltip-done" class="hidden text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-500/25 text-emerald-300">완료</span>
+          </div>
+          <button id="btn-close-tooltip" type="button" aria-label="팝업 닫기"
+            class="-mr-1 -mt-0.5 w-6 h-6 rounded-lg bg-slate-800/90 hover:bg-rose-500/30 active:bg-rose-500/40 text-slate-300 hover:text-white border border-slate-700/80 flex items-center justify-center text-xs font-bold shrink-0 transition">
+            ✕
+          </button>
+        </div>
+        <div id="tooltip-title" class="text-xs font-bold text-white leading-snug pr-1"></div>
+        <div id="tooltip-sub" class="text-[11px] text-slate-400 font-mono"></div>
+      </div>
+
+      <!-- 인터랙티브 SVG 전술 지도 뷰포트 (1600 x 2291 실제 지도 기준) -->
+      <div id="map-viewport" class="w-full h-full flex items-center justify-center">
+        <svg id="tactical-svg" viewBox="0 0 1600 2291" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
+          <g id="map-camera-group">
+            <rect x="-1200" y="-1200" width="4000" height="4700" fill="#18607e" />
+            <image href="assets/gta6_leonida_map.webp" x="0" y="0" width="1600" height="2291" preserveAspectRatio="none" />
+            <g id="tactical-grid" stroke="#2dd4bf" stroke-opacity="0.10" stroke-width="1" pointer-events="none">
+              <line x1="200" y1="0" x2="200" y2="2291" />
+              <line x1="400" y1="0" x2="400" y2="2291" />
+              <line x1="600" y1="0" x2="600" y2="2291" />
+              <line x1="800" y1="0" x2="800" y2="2291" />
+              <line x1="1000" y1="0" x2="1000" y2="2291" />
+              <line x1="1200" y1="0" x2="1200" y2="2291" />
+              <line x1="1400" y1="0" x2="1400" y2="2291" />
+              <line x1="0" y1="300" x2="1600" y2="300" />
+              <line x1="0" y1="600" x2="1600" y2="600" />
+              <line x1="0" y1="900" x2="1600" y2="900" />
+              <line x1="0" y1="1200" x2="1600" y2="1200" />
+              <line x1="0" y1="1500" x2="1600" y2="1500" />
+              <line x1="0" y1="1800" x2="1600" y2="1800" />
+              <line x1="0" y1="2100" x2="1600" y2="2100" />
+            </g>
+            <g id="pins-layer"></g>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 우측: 선택된 항목 상세 인스펙터 & 필터링된 전체 목록 (35%) -->
+    <aside class="w-full lg:w-[35%] lg:h-[calc(100vh-165px)] flex flex-col bg-[#0a1523]">
+      <div id="inspector-panel" class="p-4 border-b border-slate-800 bg-gradient-to-b from-[#0e1e32] to-[#0a1523] shrink-0"></div>
+
+      <div class="px-4 py-2 bg-[#08111d] border-b border-slate-800/90 flex items-center justify-between text-xs shrink-0">
+        <span class="font-bold text-slate-300">
+          필터링된 수집품 목록 (<span id="filtered-count" class="text-amber-400 font-mono">186</span>건)
+        </span>
+        <span class="text-slate-400 text-[11px]">항목 클릭 시 지도 자동 포커스</span>
+      </div>
+
+      <div id="items-list" class="flex-1 overflow-y-auto divide-y divide-slate-800/70"></div>
+    </aside>
+  </main>
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0d1c2e] border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+      <h3 class="text-base font-bold text-white mb-1.5">수집 진행도를 초기화할까요?</h3>
+      <p class="text-xs text-slate-300 leading-relaxed mb-4">
+        브라우저에 저장된 챕터 1~5 통합 수집품(186개 항목)의 완료 체크 기록이 모두 미획득 상태로 되돌아갑니다.
+      </p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-cancel-reset" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+          취소
+        </button>
+        <button id="btn-confirm-reset" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition">
+          모두 초기화
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MAP_WIDTH = 1600;
+    const MAP_HEIGHT = 2291;
+    const VIEW_CX = MAP_WIDTH / 2;
+    const VIEW_CY = MAP_HEIGHT / 2;
+    const MIN_SCALE = 0.65;
+    const MAX_SCALE = 8.0;
+    const DEFAULT_CAM = { x: 800, y: 1145, scale: 0.9 };
+
+    const COLLECTIBLES = [
+      {
+            "id": 1,
+            "category": "weapon",
+            "nameKo": "어쌔신 니퍼 .38",
+            "nameEn": "Assassin Nipper .38",
+            "region": "퍼밋 키스 최남단 동쪽 끝 선박",
+            "mission": "자유 탐색 (극초반 무전투 가능)",
+            "missable": false,
+            "safeCode": null,
+            "x": 563,
+            "y": 2056,
+            "summary": "극초반 보트만으로 전투 없이 무료 획득 가능한 소음기 기본 장착 권총입니다.",
+            "guide": "퍼밋 키스(Permit Keys) 최남단 동쪽 끝(해군 기지 경계 인근)에 좌초된 선박에 보트로 접근하세요. 갑판의 열린 해치 내부로 내려가 포커스 모드로 상자를 수색하면 비싼 소음기가 달린 고유 권총을 즉시 얻을 수 있습니다.",
+            "origId": 1,
+            "ch": 1
+      },
+      {
+            "id": 2,
+            "category": "weapon",
+            "nameKo": "스머글러 고스 425",
+            "nameEn": "Smuggler Gorse 425",
+            "region": "퍼밋 키스 북쪽 작은 섬 해안",
+            "mission": "자유 탐색",
+            "missable": false,
+            "safeCode": null,
+            "x": 505,
+            "y": 1947,
+            "summary": "밀수업자들이 개조한 단축형 스터비 샷건으로 근거리 화력이 뛰어납니다.",
+            "guide": "마일 제로 비행장 바로 남쪽, 퍼밋 키스 군도 최북단의 작은 섬 해안가로 이동하세요. 모래사장에 버려진 밀수선 잔해 바로 옆에 놓인 총기 케이스에서 전투 없이 회수할 수 있습니다.",
+            "origId": 2,
+            "ch": 1
+      },
+      {
+            "id": 3,
+            "category": "weapon",
+            "nameKo": "건 너트 SMS-01",
+            "nameEn": "Gun Nut SMS-01",
+            "region": "키 렌토 남동부 서프사이드 드라이브(Surfside Dr) 해변 고상가옥 (912, 2033)",
+            "mission": "자유 탐색 (시간 조건: 새벽 2시경)",
+            "missable": false,
+            "safeCode": null,
+            "x": 912,
+            "y": 2033,
+            "summary": "키 렌토 남부 해변가(서프사이드 드라이브) 덱스터 킬룸 위 2층 고상가옥 주방 카운터 케이스에 있는 고유 저격총입니다. 무장한 총기광이 상주합니다.",
+            "guide": "외부 나무 계단으로 2층에 올라 문을 부수기 전 L3+R3(집중)로 집주인이 안에 있는지 확인하세요. 방탄복 착용 후 제압하고 주방 카운터의 Gun Nut SMS-01을 회수하세요(로켓 런처·방탄복도 함께 획득).",
+            "origId": 3,
+            "ch": 1
+      },
+      {
+            "id": 4,
+            "category": "weapon",
+            "nameKo": "언팩드 컴샷 12",
+            "nameEn": "Unpacked Comshot 12",
+            "region": "키 렌토 북서쪽 해안 건물",
+            "mission": "자유 탐색",
+            "missable": false,
+            "safeCode": null,
+            "x": 922,
+            "y": 1965,
+            "summary": "2층 화장실 문 뒤편에 숨겨져 있는 전술 컴뱃 샷건입니다.",
+            "guide": "키 렌토 본섬 북서쪽 끝(세븐 마일 브릿지 진입부 인근) 해안가 건물 내부로 들어가 2층으로 올라가세요. 2층 화장실 문을 활짝 열면 문 뒤쪽 구석에 세워져 있습니다.",
+            "origId": 4,
+            "ch": 1
+      },
+      {
+            "id": 5,
+            "category": "weapon",
+            "nameKo": "턴트 니퍼 .38",
+            "nameEn": "Turnt Nipper .38",
+            "region": "밥캣 바이트 / 케이프 로마노 해안 소나무 위 (추락 패러트라이크)",
+            "mission": "자유 탐색",
+            "missable": false,
+            "safeCode": null,
+            "x": 414,
+            "y": 1347,
+            "summary": "나무에 걸린 패러글라이더 조난 현장 근처에서 얻는 고유 권총입니다.",
+            "guide": "마리아나 카운티 서북부 케이프 로마노(밥캣 바이트) 해안가 소나무 위에 걸린 추락한 패러트라이크(동력 패러글라이더) 잔해에서 회수할 수 있습니다. (기존 마일 제로 표기 오류 수정)",
+            "origId": 5,
+            "ch": 1
+      },
+      {
+            "id": 6,
+            "category": "weapon",
+            "nameKo": "더블 크로스 바트라",
+            "nameEn": "Double Cross Vatra",
+            "region": "밥캣 키 서쪽 해저 (코카인 요트 난파 지점 아래)",
+            "mission": "자유 탐색 (잠수 필요)",
+            "missable": false,
+            "safeCode": null,
+            "x": 407,
+            "y": 1494,
+            "summary": "침몰 보트 잔해 아래 해저 바닥에서 건져 올리는 고유 자동권총입니다.",
+            "guide": "밥캣 키 서쪽 외해(밥캣 다이빙 구역 인근) 코카인 요트 아래 해저에서 회수하는 고유 중기관단총(Heavy SMG)입니다. 스쿠버 장비를 착용하고 다이빙하세요.",
+            "origId": 6,
+            "ch": 1
+      },
+      {
+            "id": 7,
+            "category": "weapon",
+            "nameKo": "군인의 전투 단검",
+            "nameEn": "Soldier's Combat Knife",
+            "region": "밥캣 키 북서쪽 ~ 밥캣 바이트 사이 반침수 탱크 해변",
+            "mission": "자유 탐색",
+            "missable": false,
+            "safeCode": null,
+            "x": 444,
+            "y": 1420,
+            "summary": "모래사장에 반쯤 잠긴 낡은 군용 탱크 잔해 옆에서 습득하는 근접 무기입니다.",
+            "guide": "밥캣 바이트와 밥캣 키 사이 해변 물가에 절반쯤 잠긴 구형 전차(탱크) 해치 안쪽에서 근접 고유 무기 '군인의 전투 단검'을 획득합니다.",
+            "origId": 7,
+            "ch": 1
+      },
+      {
+            "id": 8,
+            "category": "weapon",
+            "nameKo": "도니의 H&L .38",
+            "nameEn": "Donnie's H&L .38",
+            "region": "키 렌토 도니 트레일러 앞 빨간 Blista",
+            "mission": "미션 18: 사라진 도니 (Don Gone)",
+            "missable": true,
+            "safeCode": null,
+            "x": 922,
+            "y": 1971,
+            "summary": "[놓치면 불가] 미션 18 진행 중 차량에 불을 지르기 직전에만 회수 가능한 도니의 유품 리볼버입니다.",
+            "guide": "미션 18 \"사라진 도니(Don Gone)\"에서 도니의 도주를 위장하기 위해 트레일러 앞 빨간색 Blista 차량을 불태워야 합니다. 불을 붙이기 전에 반드시 차량 트렁크를 먼저 열어 회수하세요. 차량이 폭파되면 영구히 얻을 수 없습니다.",
+            "origId": 8,
+            "ch": 1
+      },
+      {
+            "id": 9,
+            "category": "weapon",
+            "nameKo": "도니의 단검",
+            "nameEn": "Donnie's Knife",
+            "region": "그래스리버스 북서부 빅 파인 (Richardson 사냥용품점 인근)",
+            "mission": "자유 탐색",
+            "missable": false,
+            "safeCode": null,
+            "x": 614,
+            "y": 1455,
+            "summary": "빅 파인 사냥터 인근 늪지대에서 발견되는 도니의 또 다른 고유 단검입니다.",
+            "guide": "그래스리버스 서북부 빅 파인(Big Pine) 사냥터 인근에서 획득하는 고유 단검입니다.",
+            "origId": 9,
+            "ch": 1
+      },
+      {
+            "id": 10,
+            "category": "weapon",
+            "nameKo": "호스타일 슈퍼400",
+            "nameEn": "Hostile Super400",
+            "region": "그래스리버스 왓슨 베이 북쪽 밀 스테이션 레이더 기지",
+            "mission": "불법 작전 거점 소탕",
+            "missable": false,
+            "safeCode": null,
+            "x": 641,
+            "y": 1542,
+            "summary": "밀 스테이션 레이더 기지 거점을 제압하면 얻는 고화력 전술 샷건입니다.",
+            "guide": "그래스리버스 북부의 밀 스테이션 레이더 기지(Mill Station Radar Base)에 주둔한 적 무장 세력을 모두 소탕한 뒤 중앙 레이더 관제동 내부 무기 보관함에서 획득하세요.",
+            "origId": 10,
+            "ch": 1
+      },
+      {
+            "id": 11,
+            "category": "weapon",
+            "nameKo": "크랩쉑 VF5",
+            "nameEn": "Crabshack VF5",
+            "region": "펠리칸 밸리 버려진 게 연구소 보트하우스 (키패드 0212, 764, 1734)",
+            "mission": "금고 & 키패드 연계 퍼즐",
+            "missable": false,
+            "safeCode": "0072 / 0212",
+            "x": 764,
+            "y": 1734,
+            "summary": "연구소 금고(0072) 개봉 후 핏자국을 추적해 보트하우스 키패드(0212)를 열면 얻는 기관단총입니다.",
+            "guide": "펠리컨 밸리 게 연구소 본관 금고에 비밀번호 0072(표본 0036의 2배)를 입력해 단서를 확인하세요. 이후 바닥의 핏자국을 따라 보트하우스 문으로 이동해 키패드에 0212를 입력하면 내부 작업대에서 획득할 수 있습니다.",
+            "origId": 11,
+            "ch": 1
+      },
+      {
+            "id": 12,
+            "category": "weapon",
+            "nameKo": "미스터 맹그로브 레어드 350",
+            "nameEn": "Mister Mangrove Laird 350",
+            "region": "남부 그래스리버스 맹그로브 늪지 (코튼마우스 호수 남동쪽)",
+            "mission": "습지대 돌발 이벤트 보상",
+            "missable": false,
+            "safeCode": null,
+            "x": 810,
+            "y": 1795,
+            "summary": "코튼마우스 호수 남쪽 맹그로브 습지대 인카운터 보상으로 받는 저격소총입니다.",
+            "guide": "그래스리버스 코튼마우스 호수(Cottonmouth Lake) 남쪽 맹그로브 수로를 보트나 도보로 이동할 때 발생하는 습지대 돌발 이벤트를 해결하면 보상으로 획득합니다.",
+            "origId": 12,
+            "ch": 1
+      },
+      {
+            "id": 13,
+            "category": "safe",
+            "nameKo": "코튼마우스 호수 트레일러 금고 (코드 44017) & 키 렌토 파티 하우스",
+            "nameEn": "Cottonmouth Lake Trailer Safe (44017)",
+            "region": "그래스리버스 코튼마우스 호수 남단 섬 (776, 1837)",
+            "mission": "자유 탐색 (비밀번호: 44017)",
+            "missable": false,
+            "safeCode": "44017",
+            "x": 776,
+            "y": 1837,
+            "summary": "코튼마우스 호수 남쪽 섬의 불탄 캠프 트레일러 전자레인지 아래 금고(코드 44017)입니다. 라키 마이비아 카드($1,350 매각)가 들어 있습니다.",
+            "guide": "벽 사진 5자리 숫자(44017)를 입력해 여세요. 참고로 남동쪽 키 렌토 파티 하우스 차고 키패드(0 선행 입력)는 (927, 1995)에 별도로 위치해 있습니다.",
+            "origId": 13,
+            "ch": 1
+      },
+      {
+            "id": 14,
+            "category": "safe",
+            "nameKo": "BURG 해저 연구 시설 #1 금고",
+            "nameEn": "BURG Underwater Research Facility #1 Safe",
+            "region": "마일 제로 공군기지 서쪽 해저 (리케자스 키스 남쪽, 225, 2038)",
+            "mission": "해저 시설 탐사 (비밀번호: 80085)",
+            "missable": false,
+            "safeCode": "80085",
+            "x": 225,
+            "y": 2038,
+            "summary": "해저 시설 내부 단말기 이메일에서 코드를 확인해 여는 금고로, 내부에 희귀 운석이 들어 있습니다.",
+            "guide": "마일 제로 비행장 서쪽 해상의 노란색 연구 플랫폼 아래로 잠수해 침수된 BURG 해저 시설에 진입하세요. 컴퓨터 단말기 이메일 확인 후 금고에 80085를 입력하면 현금과 해저 운석을 획득합니다.",
+            "origId": 14,
+            "ch": 1
+      },
+      {
+            "id": 15,
+            "category": "safe",
+            "nameKo": "브라이언의 창고 자물쇠",
+            "nameEn": "Brian's Marina Shed Padlock",
+            "region": "키 렌토 서쪽 부두 창고 (이슬라 트로피컬 클럽 옆, 865, 2036)",
+            "mission": "자유 탐색 (비밀번호: 7700)",
+            "missable": false,
+            "safeCode": "7700",
+            "x": 865,
+            "y": 2036,
+            "summary": "브라이언 헤더의 선착장 보급 창고 문을 잠그고 있는 4자리 다이얼 자물쇠입니다.",
+            "guide": "챕터 1 미션 'Lab Fees' 완료 후 브라이언이 전화로 알려주는 골목 철문 키패드(코드 7700)를 여세요. 브라이언의 락업 장물 금고로도 계속 사용합니다.",
+            "origId": 15,
+            "ch": 1
+      },
+      {
+            "id": 16,
+            "category": "safe",
+            "nameKo": "펠리컨 밸리 게 연구소 금고 & 키패드",
+            "nameEn": "Pelican Valley Crab Lab Safe & Keypad",
+            "region": "펠리칸 밸리 버려진 게 연구소 본관 (자이언트 크랩, 760, 1738)",
+            "mission": "자유 탐색 (금고: 0072 / 문: 0212)",
+            "missable": false,
+            "safeCode": "0072 / 0212",
+            "x": 760,
+            "y": 1738,
+            "summary": "연구소 사무실 금고(0072)와 보트하우스 전자 키패드(0212)로 이어지는 이중 보안 장치입니다.",
+            "guide": "연구소 본관 사무실 금고에 0072(표본 0036의 2배)를 입력해 현금과 연구 메모를 회수한 뒤, 이어지는 핏자국을 따라 보트하우스 키패드에 0212를 입력하면 고유 무기 크랩쉑 VF5 보관실이 열립니다.",
+            "origId": 16,
+            "ch": 1
+      },
+      {
+            "id": 17,
+            "category": "treasure",
+            "nameKo": "난파선: 누에스트라 세뇨라 델 오시오",
+            "nameEn": "Shipwreck: Nuestra Señora del Ocio",
+            "region": "키 렌토 동쪽 리오나이다 해협 (작은 섬 너머 외해)",
+            "mission": "미션 9: 아일랜드 드림즈 (Island Dreams)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1189,
+            "y": 1875,
+            "summary": "미션 9에서 보물 사냥꾼 켄튼과 함께 처음 탐사하는 난파선으로 금 더블룬 4점을 회수할 수 있습니다.",
+            "guide": "키 렌토 동쪽 리오나이다 해협 해저에 침몰해 있습니다. 미션 9 진행 중 또는 이후 자유 잠수로 선체 내부를 수색해 금 더블룬 4점을 모두 회수하고 켄튼에게 매각하세요.",
+            "origId": 17,
+            "ch": 1
+      },
+      {
+            "id": 18,
+            "category": "treasure",
+            "nameKo": "난파선: 누에스트라 세뇨라 데 라 에티카 락사",
+            "nameEn": "Shipwreck: Nuestra Señora de la Ética Laxa",
+            "region": "키 렌토 남동쪽 아비스모 키 가장자리",
+            "mission": "수중 유물 수집 (유물 5점)",
+            "missable": false,
+            "safeCode": null,
+            "x": 848,
+            "y": 2146,
+            "summary": "아비스모 키 동쪽 암초 절벽 가장자리에 가라앉은 난파선으로 고대 코담배 갑 등 유물 5점이 있습니다.",
+            "guide": "남동쪽 아비스모 키(Abismo Key) 동편 급경사 해저 가장자리에 위치합니다. 수심이 깊으므로 산소 게이지를 주시하며 고대 코담배 갑을 포함한 유물 5점을 모두 인양하세요.",
+            "origId": 18,
+            "ch": 1
+      },
+      {
+            "id": 19,
+            "category": "treasure",
+            "nameKo": "난파선: 우르카 데 싱코 토레스",
+            "nameEn": "Shipwreck: Urca de Cinco Torres",
+            "region": "키 렌토 남동쪽 작은 섬들 사이 해역",
+            "mission": "수중 유물 수집 (유물 6점)",
+            "missable": false,
+            "safeCode": null,
+            "x": 931,
+            "y": 2061,
+            "summary": "작은 모래섬과 암초 사이에 부서진 보물선으로 고대 의식용 가면 등 유물 6점을 얻을 수 있습니다.",
+            "guide": "키 렌토 남동쪽 작은 섬들 사이 해저 협곡에 선체 파편이 흩어져 있습니다. 포커스 모드를 활용해 고대 의식용 가면 등 유물 6점을 빠짐없이 회수하세요.",
+            "origId": 19,
+            "ch": 1
+      },
+      {
+            "id": 20,
+            "category": "treasure",
+            "nameKo": "난파선: 누에스트라 세뇨라 루후리오사",
+            "nameEn": "Shipwreck: Nuestra Señora Lujuriosa",
+            "region": "키 렌토 남동쪽 녹색 군도 인근",
+            "mission": "수중 유물 수집 (유물 6점)",
+            "missable": false,
+            "safeCode": null,
+            "x": 905,
+            "y": 2073,
+            "summary": "남동쪽 녹색 군도 인근 해초 지대 아래 침몰한 난파선으로 황금 라마 등 유물 6점이 있습니다.",
+            "guide": "아비스모 키 남서쪽 녹색 군도 인근 수중 해초 지대를 탐색하면 낡은 목선 잔해가 나타납니다. 선실 틈새에서 황금 라마 조각상을 포함한 유물 6점을 챙기세요.",
+            "origId": 20,
+            "ch": 1
+      },
+      {
+            "id": 21,
+            "category": "treasure",
+            "nameKo": "난파선: 우르카 데 산타 시에라",
+            "nameEn": "Shipwreck: Urca de Santa Sierra",
+            "region": "키 렌토 남동쪽 리오나이다 해협 가장자리",
+            "mission": "수중 유물 수집 (유물 6점)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1018,
+            "y": 2087,
+            "summary": "마리아나 카운티 최남동단 외해 경계에 침몰한 난파선으로 산타 시에라의 종 등 유물 6점이 있습니다.",
+            "guide": "리오나이다 해협(Leonida Straits) 남동쪽 외곽 심해 경계에 위치합니다. 주변 상어 출몰에 주의하면서 산타 시에라의 종을 비롯한 유물 6점을 회수하세요.",
+            "origId": 21,
+            "ch": 1
+      },
+      {
+            "id": 22,
+            "category": "treasure",
+            "nameKo": "밥캣 다이빙 구역",
+            "nameEn": "Bobcat Dive Site",
+            "region": "밥캣 키 서쪽 해저 다이빙 지점 (437, 1451)",
+            "mission": "수중 유물 수집 (유물 6점)",
+            "missable": false,
+            "safeCode": null,
+            "x": 437,
+            "y": 1451,
+            "summary": "서부 밥캣 키 앞바다의 다이빙 포인트로 항해용 아스트롤라베 등 유물 6점을 인양할 수 있습니다.",
+            "guide": "밥캣 키(Bobcat Key) 서쪽 해안에서 보트로 조금만 나가면 수면 위 기포와 표식이 있는 다이빙 포인트가 보입니다. 해저 암반 사이에서 아스트롤라베 등 유물 6점을 회수하세요.",
+            "origId": 22,
+            "ch": 1
+      },
+      {
+            "id": 23,
+            "category": "treasure",
+            "nameKo": "BURG 해저 시설 #1 해저 운석",
+            "nameEn": "BURG Facility #1 Underwater Meteorite",
+            "region": "마일 제로 서쪽 해저 BURG #1 (225, 2052)",
+            "mission": "희귀 수집품 (켄튼 고가 매각)",
+            "missable": false,
+            "safeCode": "80085",
+            "x": 225,
+            "y": 2052,
+            "summary": "보물 감정사 켄튼에게 매각 시 막대한 초반 자금을 확보할 수 있는 희귀 해저 운석입니다.",
+            "guide": "마일 제로 비행장 서쪽 노란 해상 플랫폼 아래 해저 바닥 균열과 침수된 시설 내부 금고(비밀번호 80085)에서 해저 운석을 회수할 수 있습니다. 켄튼에게 가져가면 최고가로 판매됩니다.",
+            "origId": 23,
+            "ch": 1
+      },
+      {
+            "id": 24,
+            "category": "missable",
+            "nameKo": "마시조 시가 상자 x3",
+            "nameEn": "Macizo Cigars Box x3",
+            "region": "키 렌토 맨디의 집 마당",
+            "mission": "미션 7: 배관 작업 (Pipework)",
+            "missable": true,
+            "safeCode": null,
+            "x": 928,
+            "y": 1955,
+            "summary": "[놓치면 불가] 미션 7 종료 시 맨디가 창밖으로 던져버린 한정 수집품 시가 상자 3개입니다.",
+            "guide": "미션 7 \"배관 작업(Pipework)\" 컷신에서 맨디(Mandy)가 마당으로 던진 마시조 시가 상자 3개를 미션이 끝나자마자 현장을 떠나기 전에 바닥에서 직접 주워야 합니다. 구역을 벗어나면 영구 소멸합니다.",
+            "origId": 24,
+            "ch": 1
+      },
+      {
+            "id": 25,
+            "category": "missable",
+            "nameKo": "도니가 잃어버린 마약 4개",
+            "nameEn": "Find the Lost Drugs x4",
+            "region": "키 렌토 해변 공원 농구장 (농구공) & 키 렌토 북부 일대",
+            "mission": "미션 12/14 이후 해금 (미션 20 전 마감)",
+            "missable": true,
+            "safeCode": null,
+            "x": 936,
+            "y": 1990,
+            "summary": "[놓치면 불가] 도니가 밀수 비행 중 떨어뜨린 방수 마약 가방 4개를 회수해 장물아비에게 판매하는 보조 활동입니다.",
+            "guide": "미션 12/14 이후 키 렌토 북부 수로와 가라앉은 보트 인근 등 마리아나 카운티 4곳에 마약 꾸러미가 스폰됩니다. 돌아올 수 없는 분기점인 미션 20 \"투어리스트 트랩\" 진입 전까지 회수해 타이론(Tyrone) 등 장물아비에게 매각하세요.",
+            "origId": 25,
+            "ch": 1
+      },
+      {
+            "id": 26,
+            "category": "missable",
+            "nameKo": "놓치면 불가 의상/액세서리 5종",
+            "nameEn": "5 Missable Outfits & Accessories",
+            "region": "키 렌토 일대 (마리나·요트·트레일러·병원)",
+            "mission": "미션 11 / 16 / 18 / 21 연동",
+            "missable": true,
+            "safeCode": null,
+            "x": 935,
+            "y": 1978,
+            "summary": "[놓치면 불가] 챕터 1 특정 미션 및 이벤트에서만 입수 가능한 고유 의상·장신구 5종입니다.",
+            "guide": "① 토마스 목걸이(미션 11 전 심부름), ② 루시아 선글라스(미션 16 \"데이 릴리즈\" 요트 중간 갑판 계단 커플 대화), ③ 도니 에비에이터 선글라스(미션 18 \"사라진 도니\" 트레일러 내부), ④ 앤디 재킷(미션 21 \"홈 스위트 홈\"), ⑤ 러스티 앵커 티셔츠/모자(챕터 1 바 이벤트). 미션 20 이후 복구 불가합니다.",
+            "origId": 26,
+            "ch": 1
+      },
+      {
+            "id": 27,
+            "category": "missable",
+            "nameKo": "코르세어 키 공중화장실 비밀 통로",
+            "nameEn": "Corsair Key Restroom Secret Passage",
+            "region": "페레그린 베이 / 코르세어 키 동쪽 해변 공중화장실 (NoFlushers QR)",
+            "mission": "비밀 탐색 (영구 스태미나 상승)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1099,
+            "y": 1733,
+            "summary": "비밀 통로 이벤트를 완료하면 캐릭터의 최대 스태미나 게이지가 영구적으로 증가합니다.",
+            "guide": "키 렌토 바로 북쪽의 작은 섬 코르세어 키(Corsair Key)에 있는 낡은 공중화장실 내부 칸막이 뒤 비밀 통로를 조사하세요. 짧은 탐색 이벤트를 완료하면 최대 스태미나 상한이 영구 상승합니다.",
+            "origId": 27,
+            "ch": 1
+      },
+      {
+            "id": 28,
+            "category": "missable",
+            "nameKo": "제트스키 타는 개 (Cool Dog 이스터에그)",
+            "nameEn": "Jet-Skiing Cool Dog Easter Egg",
+            "region": "남부 그래스리버스 ~ 갬빗 만 해역",
+            "mission": "비밀 이스터에그 (개들의 섬 해금)",
+            "missable": false,
+            "safeCode": null,
+            "x": 920,
+            "y": 1868,
+            "summary": "선글라스를 끼고 제트스키를 타는 개를 추적해 약 $1,200와 숨겨진 섬을 해금하는 이스터에그입니다.",
+            "guide": "키 렌토 남쪽 갬빗 만 인근 외해에서 물속에 뛰어들면 개 짖는 소리가 들립니다. 소리를 따라 선글라스를 쓴 \"쿨 독(Cool Dog)\"을 추적하면 현금 약 $1,200와 전용 선글라스, 그리고 비밀 구역 \"개들의 섬\"이 지도에 해금됩니다.",
+            "origId": 28,
+            "ch": 1
+      },
+      {
+            "id": 29,
+            "category": "missable",
+            "nameKo": "제이슨 은신처 이스터에그 (마이클 보트 & 파비앙 잡지)",
+            "nameEn": "Jason's Safehouse Easter Eggs (Michael's Boat & Fabien)",
+            "region": "키 렌토 제이슨 수상 가옥 (은신처)",
+            "mission": "전작 오마주 이스터에그",
+            "missable": false,
+            "safeCode": null,
+            "x": 959,
+            "y": 1903,
+            "summary": "GTA 5의 마이클 드 산타 요트 오마주 및 요가 강사 파비앙 잡지 3페이지를 볼 수 있는 이스터에그입니다.",
+            "guide": "제이슨의 수상 가옥 부두 앞바다에 정박된 요트에서 전작 GTA 5 마이클의 보트 오마주를 감상할 수 있으며, 은신처 테라스 테이블 위에서는 요가 강사 파비앙(Fabien)이 등장하는 잡지 3페이지를 직접 펼쳐볼 수 있습니다.",
+            "origId": 29,
+            "ch": 1
+      },
+      {
+            "id": 30,
+            "category": "outpost",
+            "nameKo": "킹피셔 거점: 매너티 모텔 (호랑이 모텔)",
+            "nameEn": "Manatee Motel (Kingfishers #3)",
+            "region": "펠리칸 밸리 동쪽 걸릿 마시 (햄릿 남쪽 · 코튼마우스 호수 북동쪽)",
+            "mission": "불법 작전 거점 #3 (Ch.1~2 초반 공략 가능 · 호랑이 주의)",
+            "missable": false,
+            "safeCode": null,
+            "gang": "킹피셔스 (Kingfishers)",
+            "security": "높음 (High)",
+            "weaponReward": "Kingfishers Laird 350 (고유 저격소총)",
+            "vehicleReward": null,
+            "x": 878,
+            "y": 1736,
+            "summary": "킹피셔스가 점거한 폐모텔로, 노란색 고유 저격소총 'Kingfishers Laird 350'과 강제 개방 금고·코카인을 얻는 핵심 거점입니다.",
+            "guide": "햄릿 남쪽 비포장도로의 낡은 모텔입니다. 내부에 풀린 호랑이 1마리가 갱단을 공격 중이므로 소음기 무기나 산탄총으로 호랑이와 들개, 증원 트럭(1대)을 먼저 정리하세요. 'SPEED LIVE' 벽화 왼쪽 방 총기 케이스에서 고유 저격소총(Kingfishers Laird 350)과 화염병·코카인을, 오른쪽 방 선반에서 무코드 강제 금고(~$1,000)를 회수하면 거점이 완료됩니다.",
+            "origId": 30,
+            "ch": 1
+      },
+      {
+            "id": 31,
+            "category": "outpost",
+            "nameKo": "킹피셔 거점: 피싱 섁스 (낚시 오두막)",
+            "nameEn": "Fishing Shacks (Kingfishers #1)",
+            "region": "마리아나 카운티 웻맨 베이 서쪽 모래섬 (키 렌토 북서쪽)",
+            "mission": "불법 작전 거점 #1 (Ch.1 시작 직후 도니 제보로 해금)",
+            "missable": false,
+            "safeCode": null,
+            "gang": "킹피셔스 (Kingfishers)",
+            "security": "높음 (High)",
+            "weaponReward": "Kingfishers W-22 (소음 고유 소총)",
+            "vehicleReward": null,
+            "x": 685,
+            "y": 1758,
+            "summary": "챕터 1 초반부터 보트로 공략 가능한 킹피셔스 첫 거점으로, 소음기가 달린 고유 소총 'Kingfishers W-22'를 획득합니다.",
+            "guide": "키 렌토 북서쪽 웻맨 베이(Wetman Bay) 모래섬에 위치해 보트나 제트스키 접근이 유리합니다. 부두의 큰 목조 가옥 주방으로 들어가 싱크대 왼쪽 카운터(나무 의자 옆)를 확인하면 고유 무기 'Kingfishers W-22 Small Game Rifle'을 회수할 수 있습니다. 일반 현금과 코카인($1,300~$1,900)도 함께 챙겨 장물아비에게 매각하세요.",
+            "origId": 31,
+            "ch": 1
+      },
+      {
+            "id": 32,
+            "category": "outpost",
+            "nameKo": "킹피셔 거점: 선라이즈 RV 파크",
+            "nameEn": "Sunrise RV Park (Kingfishers #2)",
+            "region": "펠리칸 밸리 코튼마우스 호수 북안 (매너티 모텔 남서쪽)",
+            "mission": "불법 작전 거점 #2 (Ch.1~ · 금고 코드 6769)",
+            "missable": false,
+            "safeCode": "6769",
+            "gang": "킹피셔스 (Kingfishers)",
+            "security": "높음 (High)",
+            "weaponReward": "Kingfishers Akulus (고유 리볼버)",
+            "vehicleReward": null,
+            "x": 834,
+            "y": 1777,
+            "summary": "킹피셔스 3대 거점 중 규모가 가장 크고 보상이 풍부하며, 고유 리볼버 'Kingfishers Akulus'와 금고 2개를 털 수 있습니다.",
+            "guide": "핵심 보상 3종: ① 정문 왼쪽 관리소 데스크 뒤 사무실 금고(무코드 강제 개방), ② 부두 'LIVE BAIT & TACKLE' 간판 옆 창고 금고(비밀번호 6769 — 현장 메모에 기록), ③ 부두 북쪽 주황·흰색 RV 캠핑카 침대 위 케이스에서 고유 리볼버 'Kingfishers Akulus' 획득. 평균 현금 $3,100~$3,700 + 대량 마약이 나옵니다.",
+            "origId": 32,
+            "ch": 1
+      },
+      {
+            "id": 33,
+            "category": "outpost",
+            "nameKo": "라 폴리야 네그라: 팔머 피싱 창고",
+            "nameEn": "Palmer Fishing Warehouse (La Polilla Negra #11)",
+            "region": "밥캣 키 남동쪽 끝 (왓슨 베이 서쪽 다리 연결 섬)",
+            "mission": "불법 작전 거점 #11 (금고 코드 1886 · 고유 돌격소총)",
+            "missable": false,
+            "safeCode": "1886",
+            "gang": "라 폴리야 네그라 (La Polilla Negra)",
+            "security": "높음 (High)",
+            "weaponReward": "La Polilla Negra KZ-59 (고유 돌격소총)",
+            "vehicleReward": null,
+            "x": 587,
+            "y": 1621,
+            "summary": "서쪽 끝 울타리 틈에서 소음 저격총을 얻어 잠입 공략이 가능하며, 금장 고유 소총 'La Polilla Negra KZ-59'와 명품 시계를 얻습니다.",
+            "guide": "서쪽 울타리 틈으로 잠입해 남쪽 컨테이너 뒤에서 소음 저격총을 먼저 주우면 은신 암살이 수월합니다. 북쪽 창고 건물 1층 모니터(코드 1886) 및 반대편 테이블(GLR 40 유탄발사기)을 확인한 뒤, 2층으로 올라가 ① 'La Polilla Negra KZ-59' 소총, ② 'Crowex Octane Elite' 명품 시계, ③ 코너 금고(1886, $3,000~$3,700)를 모두 회수하세요.",
+            "origId": 34,
+            "ch": 1
+      },
+      {
+            "id": 34,
+            "category": "outpost",
+            "nameKo": "라 폴리야 네그라: 왓슨 베이 은신처",
+            "nameEn": "Watson Bay Safehouse (La Polilla Negra #12)",
+            "region": "왓슨 베이 동쪽 끝 해안 도로 막다른 주택",
+            "mission": "불법 작전 거점 #12 (금고 코드 1819 · 소음 돌격소총)",
+            "missable": false,
+            "safeCode": "1819",
+            "gang": "라 폴리야 네그라 (La Polilla Negra)",
+            "security": "높음 (High)",
+            "weaponReward": "La Polilla Negra VF-G1 (소음 고유 돌격소총)",
+            "vehicleReward": "Canis Black Moth Kamacho",
+            "x": 697,
+            "y": 1591,
+            "summary": "기본 소음기가 장착된 고성능 고유 돌격소총 'La Polilla Negra VF-G1'과 명품 시계·특수 오프로드 차량까지 얻는 알짜 거점입니다.",
+            "guide": "해안가 울타리에 걸린 파란 방수포를 밟고 잠입하세요. ① 주방 옆방 창가 테이블 하드케이스에서 'La Polilla Negra VF-G1' 획득, ② 전자레인지 아래 금고에 1819(주방 PC 이메일 확인) 입력해 약 $2,981 회수, ③ 모니터 책상 위 'B&G Ark Royal Quantum' 시계 획득, ④ 두 번째 차고에서 로켓 런처와 고유 차량 'Canis Black Moth Kamacho'를 챙기세요.",
+            "origId": 35,
+            "ch": 1
+      },
+      {
+            "id": 35,
+            "category": "outpost",
+            "nameKo": "북부 마리아나 대규모 대마 재배지",
+            "nameEn": "Industrial Weed Grow (Other Criminals #29)",
+            "region": "북부 마리아나 카운티 (톨라 베이 북동쪽 · 빅 파인 북쪽)",
+            "mission": "불법 작전 거점 #29 (고유 기관단총 + $16,170 트럭)",
+            "missable": false,
+            "safeCode": null,
+            "gang": "독립 범죄 조직 (Other Criminals)",
+            "security": "높음 (High)",
+            "weaponReward": "Chronic Vatra (고유 중기관단총)",
+            "vehicleReward": "Vapid Cultivator Sandking ($16,170)",
+            "x": 587,
+            "y": 1367,
+            "summary": "대마 20봉지 이상과 고유 SMG 'Chronic Vatra', 초고가 차량 'Vapid Cultivator Sandking'이 모여 있는 마리아나 카운티 최대 규모 거점입니다.",
+            "guide": "남쪽 정문 왼쪽 담장을 따라 노란 쓰레기통 앞 철조망 틈으로 잠입하세요. 핵심 3종: ① 창고 중앙 파란 조명 구역의 고유 차량 'Vapid Cultivator Sandking'(매각가 $16,170), ② 서쪽 끝 2층 사무실 책상 위 무코드 강제 금고($984), ③ 동쪽 철창 무기고 테이블 위 고유 중기관단총 'Chronic Vatra'.",
+            "origId": 37,
+            "ch": 1
+      },
+      {
+            "id": 36,
+            "category": "outpost",
+            "nameKo": "M7 컴파운드 (노바 오토 폐차장)",
+            "nameEn": "M7 Compound / Nova Auto Junkyard (M7 #9)",
+            "region": "햄릿 남동쪽 고속도로 커브 옆 (Layin' Ink 문신가게 동쪽)",
+            "mission": "불법 작전 거점 #9 (금고 코드 7777 · 고유 돌격소총 & 로우라이더)",
+            "missable": false,
+            "safeCode": "7777",
+            "gang": "M7 (Marabunta Grande)",
+            "security": "높음 (High)",
+            "weaponReward": "Marabunta Grande KZ-59 (고유 돌격소총)",
+            "vehicleReward": "Albany Teniente Manana",
+            "x": 944,
+            "y": 1649,
+            "summary": "키 렌토 바로 위 햄릿에 위치한 M7 폐차장 거점으로, 고유 소총 'Marabunta Grande KZ-59'와 금고(7777)·특수 로우라이더를 얻습니다.",
+            "guide": "인게임 메뉴명 'M7 Compound'(현장명 'Nova Auto Junkyard')입니다. 입구 바이커가 떠난 뒤 오른쪽 철조망 틈으로 잠입하세요. ① 북쪽 차양 아래 작업대(파란 쓰레기통 옆)에서 'Marabunta Grande KZ-59' 및 금도금 AK 획득, ② 남동쪽 노란 스쿨버스 옆 사무실 금고에 벽면 코드 7777 입력, ③ 인접 차고의 'Albany Teniente Manana' 차량을 타고 탈출하세요.",
+            "origId": 38,
+            "ch": 1
+      },
+      {
+            "id": 37,
+            "category": "weapon",
+            "nameKo": "거터볼 모어랜드 850",
+            "nameEn": "Gutterball Moreland 850",
+            "region": "남부 포트 겔혼 킹핀 볼링장 북동쪽 당구대",
+            "mission": "사이드 작전: Hit Kingpin Bowling",
+            "missable": false,
+            "safeCode": "0300",
+            "x": 465,
+            "y": 835,
+            "summary": "킹핀 볼링장 내부 당구대 위에서 회수하는 콜츠 세력 전용 고유 샷건입니다.",
+            "guide": "미션 9 '커피 브레이크' 이후 열리는 남부 포트 겔혼의 킹핀 볼링장(모세의 차고 인근)을 습격하세요. 북동쪽 구석 당구대 위에 고유 샷건이 놓여 있으며, 사무실 금고(0300)와 명품 시계를 함께 챙겨 경찰을 따돌리면 'Let's Go Bowling' 트로피가 해금됩니다.",
+            "origId": 1,
+            "ch": 2
+      },
+      {
+            "id": 38,
+            "category": "weapon",
+            "nameKo": "클렁커 556",
+            "nameEn": "Clunker 556",
+            "region": "북부 포트 겔혼 브룩스 보트웍스 조선소 내 사무실",
+            "mission": "콜츠 불법 작전 거점 (Brooks Boatworks)",
+            "missable": false,
+            "safeCode": "6823",
+            "x": 437,
+            "y": 710,
+            "summary": "드래퍼 섬 다리 북쪽 조선소 거점에서 얻는 고유 카빈 돌격소총입니다.",
+            "guide": "포트 겔혼 북부 해안의 브룩스 보트웍스(Brooks Boatworks) 불법 작전 구역으로 동쪽 울타리 틈을 통해 잠입하세요. 창고 내 금고(6823) 공략과 함께 고유 무기 클렁커 556을 확보할 수 있습니다.",
+            "origId": 2,
+            "ch": 2
+      },
+      {
+            "id": 39,
+            "category": "weapon",
+            "nameKo": "스크래퍼 VF5C",
+            "nameEn": "Scrapper VF5C",
+            "region": "서부 포트 겔혼 드래퍼 베이 라 카스카라 모텔",
+            "mission": "콜츠 불법 작전 거점 (La Cascara Motel)",
+            "missable": false,
+            "safeCode": "6969",
+            "x": 396,
+            "y": 750,
+            "summary": "드래퍼 베이 해안가의 콜츠 거점 모텔에서 획득하는 고유 기관단총입니다.",
+            "guide": "포트 겔혼 서쪽 끝 드래퍼 베이 해안의 라 카스카라 모텔(La Cascara Motel)을 제압하세요. 스크래퍼 VF5C 무기와 함께 최상층 금고(6969, 최대 $46,000~$50,000) 및 외부 주차장의 Vapid Firebug Dominator 차량까지 회수할 수 있습니다.",
+            "origId": 3,
+            "ch": 2
+      },
+      {
+            "id": 40,
+            "category": "weapon",
+            "nameKo": "콜트 앤 어소시에이츠 바트라",
+            "nameEn": "Kolt & Associates Vatra",
+            "region": "포트 겔혼 준 웨어하우스 (딜라이츠 서쪽)",
+            "mission": "콜츠 불법 작전 거점 (June Warehouse)",
+            "missable": false,
+            "safeCode": null,
+            "x": 448,
+            "y": 789,
+            "summary": "메인 차고 뒤편 무기 보관함에 들어 있는 콜츠 전용 중형 SMG입니다.",
+            "guide": "포트 겔혼의 세레나 바겐 스토어(Sarena's Bargain Store) 건너편·딜라이츠 카바레 서쪽에 위치한 준 웨어하우스(June Warehouse)에 진입하세요. 메인 차고 뒷벽 금고 옆 무기 케이스에서 획득할 수 있으며 외부에 Caracara 4x4도 있습니다.",
+            "origId": 4,
+            "ch": 2
+      },
+      {
+            "id": 41,
+            "category": "weapon",
+            "nameKo": "콜트 앤 어소시에이츠 556",
+            "nameEn": "Kolt & Associates 556",
+            "region": "북부 포트 겔혼 스태시 하우스 주방 카운터",
+            "mission": "콜츠 불법 작전 거점 (Stash House)",
+            "missable": false,
+            "safeCode": null,
+            "x": 476,
+            "y": 713,
+            "summary": "주방 카운터 위에 놓여 있으며, 집어 드는 순간 적의 매복이 발동하는 고유 소총입니다.",
+            "guide": "브룩스 보트웍스 동쪽 노후 주택가에 있는 스태시 하우스(Stash House)에 진입해 주방 카운터 위에서 획득하세요. 무기를 줍는 즉시 추가 갱단원이 기습하므로 엄폐물을 확보한 뒤 집는 것이 안전합니다. (경찰 급습 시 현금만 회수 가능)",
+            "origId": 5,
+            "ch": 2
+      },
+      {
+            "id": 42,
+            "category": "weapon",
+            "nameKo": "다크나이트 드리프터 & 배셔 고스 425",
+            "nameEn": "Darknite Drifter & Basher Gorse 425",
+            "region": "포트 겔혼 시내 총기상 / Pawn & Gun",
+            "mission": "상점 한정 진열 구매 ($2,420~)",
+            "missable": false,
+            "safeCode": null,
+            "x": 466,
+            "y": 823,
+            "summary": "포트 겔혼 내 총기상과 전당포에서만 별도로 판매하는 지역 한정 고유 총기 2종입니다.",
+            "guide": "포트 겔혼 총기상의 진열대에서 다크나이트 드리프터($2,420)를, 시내 Pawn & Gun 매장에서 배셔 고스 425를 구매해 무기 보관함에 영구 등록할 수 있습니다.",
+            "origId": 6,
+            "ch": 2
+      },
+      {
+            "id": 43,
+            "category": "weapon",
+            "nameKo": "카우치 포테이토 머스탱 .357",
+            "nameEn": "Couch Potato Mustang .357",
+            "region": "포트 겔혼 Tanglewood Ln 트레일러 옆 나무에 매달린 소파",
+            "mission": "자유 탐색 (커뮤니티 제보 위치)",
+            "missable": false,
+            "safeCode": null,
+            "x": 434,
+            "y": 767,
+            "summary": "켈리 카운티 숲길 나무에 매달린 소파 위에서 발견된다고 보고된 이색 고유 리볼버입니다.",
+            "guide": "스타렛 모텔 북동쪽 탱글우드 레인(Tanglewood Ln) 인근 수풀을 탐색해 나무에 밧줄로 매달린 소파를 찾아보세요. 포커스 모드로 소파 쿠션 주변을 살펴 고유 리볼버 여부를 확인하세요.",
+            "origId": 7,
+            "ch": 2
+      },
+      {
+            "id": 44,
+            "category": "safe",
+            "nameKo": "킹핀 볼링장 사무실 금고",
+            "nameEn": "Kingpin Bowling Office Safe",
+            "region": "남부 포트 겔혼 킹핀 볼링장 북동쪽 사무실",
+            "mission": "사이드: Hit Kingpin Bowling (코드: 0300)",
+            "missable": false,
+            "safeCode": "0300",
+            "x": 462,
+            "y": 841,
+            "summary": "앞자리 0을 포함한 0300으로 열리는 콜츠 거점 금고입니다. (남겨두면 챕터 3 재스폰)",
+            "guide": "볼링장 내부 메모에는 코드가 적혀 있지 않으며 브룩스 보트웍스 벽지도에 단서가 있습니다. 남쪽 울타리 틈→옥상 사다리 루트로 진입해 경비 순찰을 피한 뒤 북동쪽 작은 사무실 금고에 0300을 입력하세요. (약 $3,000 + 명품 시계)",
+            "origId": 8,
+            "ch": 2
+      },
+      {
+            "id": 45,
+            "category": "safe",
+            "nameKo": "브룩스 보트웍스 금고 & 3종 코드 벽지도",
+            "nameEn": "Brooks Boatworks Safe & Wall Map",
+            "region": "북부 포트 겔혼 브룩스 보트웍스 조선소 2층 사무실",
+            "mission": "콜츠 3개 거점 코드 해금 (코드: 6823)",
+            "missable": false,
+            "safeCode": "6823",
+            "x": 439,
+            "y": 708,
+            "summary": "포트 겔혼 콜츠 거점 3곳의 금고 비밀번호가 모두 표시된 벽지도가 있는 핵심 거점입니다.",
+            "guide": "동쪽 외부 계단을 올라 회색 건물 2층 사무실에 들어가 L2/LT로 벽지도를 조사하면 킹핀 볼링장(0300)·브룩스 보트웍스(6823)·라 카스카라(6969) 코드가 모두 저장됩니다. 창고·사무실 금고에 6823을 입력하세요.",
+            "origId": 9,
+            "ch": 2
+      },
+      {
+            "id": 46,
+            "category": "safe",
+            "nameKo": "라 카스카라 모텔 최상층 금고",
+            "nameEn": "La Cascara Motel Top Floor Safe",
+            "region": "포트 겔혼 서쪽 해안 라 카스카라 모텔",
+            "mission": "최고액 콜츠 거점 금고 (코드: 6969)",
+            "missable": false,
+            "safeCode": "6969",
+            "x": 388,
+            "y": 749,
+            "summary": "챕터 2 자금 $15,000 목표를 단번에 채울 수 있는 최대 $50,000 상당의 거점 금고입니다.",
+            "guide": "모텔 최상층 그래피티가 그려진 간부 방 금고에 비밀번호 6969를 입력하세요. 챕터 2 거점 중 보상 규모(최대 약 $46,000~$50,000)가 가장 크므로 이사 자금 마련에 최우선으로 추천됩니다.",
+            "origId": 10,
+            "ch": 2
+      },
+      {
+            "id": 47,
+            "category": "safe",
+            "nameKo": "딜라이츠 클럽 후면 사무실 금고",
+            "nameEn": "Delights Back-Office Safe",
+            "region": "포트 겔혼 딜라이츠(Delights) 카바레",
+            "mission": "미션 10: 애프터눈 딜라이트 (Afternoon Delight)",
+            "missable": false,
+            "safeCode": "2008",
+            "x": 462,
+            "y": 795,
+            "summary": "비키(Vicki)와 함께 진행하는 스토리 미션에서 $10,000 보상을 여는 고정 금고입니다.",
+            "guide": "미션 10 '애프터눈 딜라이트'에서 제이슨으로 클럽 후면으로 잠입해 탈의실 합류 후 후면 사무실 금고에 2008을 입력하세요. 완료 다음 날 BuckMe를 통해 $10,000가 입금됩니다.",
+            "origId": 11,
+            "ch": 2
+      },
+      {
+            "id": 48,
+            "category": "safe",
+            "nameKo": "콜츠 스태시 하우스 강제 금고",
+            "nameEn": "Kolts Stash House Safe",
+            "region": "북부 포트 겔혼 (브룩스 보트웍스 동쪽)",
+            "mission": "불법 작전 거점 (코드 없음 / 드라이버 해체)",
+            "missable": false,
+            "safeCode": null,
+            "x": 473,
+            "y": 715,
+            "summary": "비밀번호 입력 없이 드라이버 미니게임으로 여는 금고로, 내부에 브룩스 메모(6823)가 있습니다.",
+            "guide": "별도 키패드 코드가 없으므로 금고 앞에서 삼각형/Y 버튼과 우측 스틱 미니게임으로 잠금을 해체하세요. 벽 환풍구 내부 현금 다발도 함께 챙기면 좋습니다.",
+            "origId": 12,
+            "ch": 2
+      },
+      {
+            "id": 49,
+            "category": "safe",
+            "nameKo": "준 웨어하우스 & 펄 하우스 뒷방 금고",
+            "nameEn": "June Warehouse & Backroom Weed Front",
+            "region": "딜라이츠 서쪽 창고 / 모세 차고 동쪽 미용실",
+            "mission": "강제 개방 · 점착 폭탄 금고",
+            "missable": false,
+            "safeCode": null,
+            "x": 451,
+            "y": 841,
+            "summary": "비밀번호가 없어 강제 개방하거나 점착 폭탄으로 폭파해 약 $2,400+를 챙기는 금고 2곳입니다.",
+            "guide": "준 웨어하우스 금고는 키패드 없이 강제 개방하며, 모세의 차고 동쪽 'Pearl House Hair Salon' 뒷방 대마 거점(약 $2,200~$2,400) 역시 코드 없이 점착 폭탄 또는 강제 개방으로 열 수 있습니다.",
+            "origId": 13,
+            "ch": 2
+      },
+      {
+            "id": 50,
+            "category": "safe",
+            "nameKo": "아베리 전당포 후면 금고",
+            "nameEn": "Avery Pawn Back Safe",
+            "region": "포트 겔혼 시내 아베리 전당포",
+            "mission": "사이드: Hit Avery Pawn (랜덤 코드)",
+            "missable": false,
+            "safeCode": null,
+            "x": 461,
+            "y": 765,
+            "summary": "매장 직원을 위협해 회차별 랜덤 비밀번호를 받아 여는 전당포 강도 금고입니다.",
+            "guide": "미션 9 '커피 브레이크' 이후 해금됩니다. 진열장을 부수면 즉시 수배(별 2개)가 뜨므로 먼저 점원을 위협해 뒷방 금고 코드를 받아낸 뒤 털고 도주하세요.",
+            "origId": 14,
+            "ch": 2
+      },
+      {
+            "id": 51,
+            "category": "treasure",
+            "nameKo": "포트 겔혼 시내 잡지 & 할리 카드",
+            "nameEn": "The Johnsons Magazine & Harley Card",
+            "region": "스타렛 모텔 북동쪽 알파 주유소 (The Johnsons) & 딜라이츠 동쪽 부스",
+            "mission": "자유 탐색 (100% 수집품)",
+            "missable": false,
+            "safeCode": null,
+            "x": 602,
+            "y": 801,
+            "summary": "모텔 인근 알파 주유소의 잡지(The Johnsons)와 스트립 클럽 내 Delights Dancers 카드입니다.",
+            "guide": "스타렛 모텔 인근 알파 주유소(Alpha Gas) 잡지 거치대에서 'The Johnsons'를 확인하고, 딜라이츠 카바레(Delights Cabaret) 동쪽 벽면 부스 좌석에서 'Harley' 수집 카드를 획득하세요.",
+            "origId": 15,
+            "ch": 2
+      },
+      {
+            "id": 52,
+            "category": "treasure",
+            "nameKo": "Dicked Down Deep in Space (잡지)",
+            "nameEn": "Dicked Down Deep in Space Magazine",
+            "region": "포트 겔혼 스테이션 차고 북서쪽 트레일러 (Dicked Down Deep in Space)",
+            "mission": "자유 탐색 (Dunk 강도 대상 트레일러)",
+            "missable": false,
+            "safeCode": null,
+            "x": 412,
+            "y": 770,
+            "summary": "Dunk가 강도 목표로 찍어둔 로스트 비스타 트레일러 테이블 위 잡지입니다.",
+            "guide": "포트 겔혼 남동쪽 로스트 비스타(Lost Vista) 트레일러 내부 테이블에 놓여 있습니다. Dunk 관련 강도 작업을 진행할 때 함께 살펴보고(Examine) 회수하는 것이 가장 수월합니다.",
+            "origId": 16,
+            "ch": 2
+      },
+      {
+            "id": 53,
+            "category": "treasure",
+            "nameKo": "겔혼 펀 페어 & 호프만 천문대 (WAiNK)",
+            "nameEn": "Gellhorn Fun Fair & Hoffman Observatory WAiNK",
+            "region": "포트 겔혼 남부 겔혼 펀 페어(대관람차) / 북부 켈리 카운티",
+            "mission": "WAiNK 스캔 (100% 달성 100건 필요)",
+            "missable": false,
+            "safeCode": null,
+            "x": 441,
+            "y": 848,
+            "summary": "100% 달성 조건인 WAiNK 앱 스캔 포인트 중 포트 겔혼 서부 해안과 북부 언덕 지점 2곳입니다.",
+            "guide": "쇼어 드라이브(Shore Dr) 오이스터 포인트 주유소 북쪽의 낡은 대관람차(Gellhorn Fun Fair)를 스마트폰 WAiNK 앱으로 스캔하고, 북부 켈리 카운티 서쪽 언덕 꼭대기의 호프만 천문대(Hoffman Observatory)도 함께 스캔하세요.",
+            "origId": 17,
+            "ch": 2
+      },
+      {
+            "id": 54,
+            "category": "treasure",
+            "nameKo": "파머 스크럼피 과수원 & 레드 록스 명상",
+            "nameEn": "Farmer Scrumpy's Orchard & Red Rocks Meditation",
+            "region": "매니페스트 캐년 · 로저스 목장 북쪽 과수원 (Farmer Scrumpy)",
+            "mission": "WAiNK 스캔 + 명상 포인트 (100% 연동)",
+            "missable": false,
+            "safeCode": null,
+            "x": 526,
+            "y": 593,
+            "summary": "북동부 농장 지대의 WAiNK 스캔, 명상 스팟(100%용 15곳 중 1곳), 사격장(24금메달) 구역입니다.",
+            "guide": "로저스 목장(사격장 6코스) 북쪽의 파머 스크럼피 사과 과수원 본관을 WAiNK로 스캔하고, 매니페스트 캐년(Manifest Canyon) 철길과 고속도로 교차 지점에서 'Red Rocks' 명상 포인트를 완료하세요.",
+            "origId": 18,
+            "ch": 2
+      },
+      {
+            "id": 55,
+            "category": "missable",
+            "nameKo": "스타렛 모텔 잡지 1: Help Me Help You Help Me",
+            "nameEn": "Starlet Motel: Help Me Help You Help Me",
+            "region": "스타렛 모텔 리셉션 좌측 컴퓨터 옆",
+            "mission": "미션 11 '체킹 아웃(Checking Out)' 시작 전 필수",
+            "missable": true,
+            "safeCode": null,
+            "x": 587,
+            "y": 815,
+            "summary": "[놓치면 불가] 챕터 2 종료 시 스타렛 모텔이 영구 폐쇄되므로 반드시 먼저 읽어야 할 잡지입니다.",
+            "guide": "스타렛 모텔 리셉션 입구 왼쪽 컴퓨터 옆 테이블에 놓여 있습니다. 'Examine'으로 살펴봐야 도감에 기록되며, 마지막 미션 'Checking Out'을 시작하면 모텔에 다시 들어갈 수 없습니다.",
+            "origId": 19,
+            "ch": 2
+      },
+      {
+            "id": 56,
+            "category": "missable",
+            "nameKo": "스타렛 모텔 잡지 2: Wizard Wang",
+            "nameEn": "Starlet Motel: Children of Wizard Wang",
+            "region": "스타렛 모텔 카페테리아 창가 라디오 옆 카운터",
+            "mission": "미션 11 '체킹 아웃(Checking Out)' 시작 전 필수",
+            "missable": true,
+            "safeCode": null,
+            "x": 589,
+            "y": 810,
+            "summary": "[놓치면 불가] 스타렛 모텔 카페테리아 창가 카운터에 놓인 챕터 2 한정 잡지입니다.",
+            "guide": "모텔 내 카페테리아 구역의 창문·라디오 옆 카운터에서 직접 'Examine'하세요. (레오니다 전역의 다른 고정 위치에서 대체 습득도 가능하지만 모텔 버전은 챕터 2 종료 후 소멸합니다.)",
+            "origId": 20,
+            "ch": 2
+      },
+      {
+            "id": 57,
+            "category": "missable",
+            "nameKo": "스타렛 모텔 수집 카드 3종 (Victor / Bryson / Vicki)",
+            "nameEn": "Starlet Motel 3 Collectible Cards",
+            "region": "모텔 공용 주방 냉장고 · 세탁실 · 사무실 화장실",
+            "mission": "미션 11 '체킹 아웃(Checking Out)' 시작 전 필수",
+            "missable": true,
+            "safeCode": null,
+            "x": 586,
+            "y": 806,
+            "summary": "[놓치면 불가] 모텔 내부 3곳에 흩어진 수집 카드 3장 세트입니다.",
+            "guide": "① Victor Maravilla: 공용 주방/라운지 냉장고 문, ② Bryson Powers: 세탁실 세탁기 위, ③ Vicki: 리셉션 뒤 사무실 화장실 변기 옆 바닥. 방에 들어갈 필요 없이 모텔 공용 구역에서 모두 주울 수 있습니다.",
+            "origId": 21,
+            "ch": 2
+      },
+      {
+            "id": 58,
+            "category": "missable",
+            "nameKo": "와이먼 차량 복원 & 루시아 목걸이 회수",
+            "nameEn": "Wyman's Mamba GT & Lucia's Necklace",
+            "region": "스타렛 모텔 주차장 / 매니저 린다($900 정산)",
+            "mission": "체킹 아웃 시작 전 필수 (수동 세이브 권장)",
+            "missable": true,
+            "safeCode": null,
+            "x": 591,
+            "y": 822,
+            "summary": "[놓치면 불가] 모텔 주차장 와이먼의 Mamba GT 수리 이벤트 및 밀린 방세 정산 이벤트입니다.",
+            "guide": "① 모텔 주차장에서 와이먼(Wyman)의 Mamba GT 복원 작업을 도와주세요. ② 'Behind on Payments'에서 린다(Linda)에게 $900를 갚아 챕터 1 목걸이 담보를 되찾으세요. ③ 미션 'Moses'의 첫 무료 차량 등록권도 고가 스포츠카에 쓰면 유리합니다.",
+            "origId": 22,
+            "ch": 2
+      },
+      {
+            "id": 59,
+            "category": "missable",
+            "nameKo": "카일 맥키트릭 농장 퀘스트 분기 주의",
+            "nameEn": "McKittrick Farm Questline Warning",
+            "region": "프로그스워터 맥키트릭 농장 인근",
+            "mission": "Strangers & Freaks: Check Out McKittrick Farm",
+            "missable": true,
+            "safeCode": null,
+            "x": 697,
+            "y": 733,
+            "summary": "[놓치면 불가 위험] 카일이 사망하거나 비행기가 추락하면 후속 퀘스트가 영구 잠금될 수 있습니다.",
+            "guide": "농장 임무 시작 전 반드시 수동 세이브를 남기세요. 임무 중 카일이 죽거나 비행기가 파손되면 후속 임무(Collect Chemicals for Kyle / Buddy?)가 꼬여 S&F 진행이 막힐 수 있습니다. 문제 시 농장으로 돌아가 비행기를 훔쳐 탈출하면 문자가 올 수 있습니다.",
+            "origId": 23,
+            "ch": 2
+      },
+      {
+            "id": 60,
+            "category": "missable",
+            "nameKo": "UFO 외계인 이스터에그 (트로피)",
+            "nameEn": "UFO Easter Egg (The Truth Is Out There)",
+            "region": "스타렛 모텔 북서쪽 도로 (새벽 2시 이후 단독 방문)",
+            "mission": "이스터에그 (새벽 02:00 이후 혼자 방문)",
+            "missable": false,
+            "safeCode": null,
+            "x": 574,
+            "y": 812,
+            "summary": "특정 시간·단독 조건 충족 시 외계인 조우 이벤트와 트로피를 얻는 유명 이스터에그입니다.",
+            "guide": "챕터 2 진입 후 새벽 2시(02:00) 이후 반드시 제이슨이나 루시아 '혼자서' 스타렛 모텔 북서쪽 비포장도로를 탐색하세요. 비상등이 켜진 정차 차량을 따라 숲으로 들어가면 랜덤 스폰되며 'The Truth Is Out There' 트로피를 얻습니다.",
+            "origId": 24,
+            "ch": 2
+      },
+      {
+            "id": 61,
+            "category": "outpost",
+            "nameKo": "콜츠 거점: 준 웨어하우스",
+            "nameEn": "June Warehouse (Kolt & Associates #5)",
+            "region": "포트 겔혼 서부 (딜라이츠 카바레 서쪽 · 세레나 바겐 건너편)",
+            "mission": "불법 작전 거점 #5 (기존 #4/#13 연동)",
+            "missable": false,
+            "safeCode": null,
+            "gang": "콜츠 & 어소시에이츠 (Kolt & Associates)",
+            "security": "높음 (High)",
+            "weaponReward": "Kolt & Associates Vatra (기존 #4 연동)",
+            "vehicleReward": "Truth & Justice Caracara 4x4",
+            "x": 444,
+            "y": 790,
+            "summary": "콜츠 전용 중형 SMG(#4), 강제 개방 금고(#13), 특수 차량 'Truth & Justice Caracara 4x4'가 있는 시내 창고 거점입니다.",
+            "guide": "메인 차고 뒷벽의 강제 금고를 열고 옆 무기 케이스에서 'Kolt & Associates Vatra' SMG를 회수한 뒤, 외부에 주차된 특수 차량 'Caracara 4x4'를 몰고 이탈하면 모든 핵심 보상이 완료됩니다.",
+            "origId": 26,
+            "ch": 2
+      },
+      {
+            "id": 62,
+            "category": "outpost",
+            "nameKo": "콜츠 거점: 라 카스카라 모텔",
+            "nameEn": "La Cascara Motel (Kolt & Associates #6)",
+            "region": "서부 포트 겔혼 드래퍼 베이 해안 (철교 남쪽)",
+            "mission": "불법 작전 거점 #6 (금고 코드 6969 · 최대 $50,000)",
+            "missable": false,
+            "safeCode": "6969",
+            "gang": "콜츠 & 어소시에이츠 (Kolt & Associates)",
+            "security": "높음 (High)",
+            "weaponReward": "Scrapper VF5C (기존 #3 연동)",
+            "vehicleReward": "Vapid Firebug Dominator",
+            "x": 388,
+            "y": 749,
+            "summary": "챕터 2 최고액 거점(최대 $50,000)으로, 4층 고유 기관단총(#3)·금고 6969(#10)·외부 머슬카 'Firebug Dominator'를 모두 챙기는 곳입니다.",
+            "guide": "전리품 양이 가방 2개를 넘으므로 파트너와 동행하세요. 4층 첫 번째 방에서 'Scrapper VF5C' 소음 SMG를, 옆 그래피티 간부 방에서 금고(코드 6969)를 턴 뒤 건물 앞 'Vapid Firebug Dominator'를 타고 탈출하세요.",
+            "origId": 27,
+            "ch": 2
+      },
+      {
+            "id": 63,
+            "category": "outpost",
+            "nameKo": "콜츠 거점: 브룩스 보트웍스 조선소",
+            "nameEn": "Brooks Boatworks (Kolt & Associates #7)",
+            "region": "북부 포트 겔혼 해안 조선소 (드래퍼 섬 다리 옆)",
+            "mission": "불법 작전 거점 #7 (금고 코드 6823 · 3거점 코드 벽지도)",
+            "missable": false,
+            "safeCode": "6823",
+            "gang": "콜츠 & 어소시에이츠 (Kolt & Associates)",
+            "security": "높음 (High)",
+            "weaponReward": "Clunker 556 (기존 #2 연동)",
+            "vehicleReward": "Smuggler Caracara 4x4 / Shining Sea Squalo",
+            "x": 437,
+            "y": 713,
+            "summary": "콜츠 3개 거점 금고 코드 벽지도가 있는 조선소로, 고유 카빈(#2)·금고 6823(#9)·차량/보트까지 회수하는 대형 거점입니다.",
+            "guide": "정문 대신 오른쪽 미잠금 문과 울타리 틈으로 잠입하세요. 회색 건물에서 'Clunker 556'(#2)과 2층 벽지도(코드 6823/6969/0300)를 확인하고, 금고 2개(6823)를 털어 'Smuggler Caracara 4x4' 또는 부두의 'Shining Sea Squalo' 보트로 탈출하세요.",
+            "origId": 28,
+            "ch": 2
+      },
+      {
+            "id": 64,
+            "category": "outpost",
+            "nameKo": "콜츠 거점: 스태시 하우스",
+            "nameEn": "Stash House (Kolt & Associates #8)",
+            "region": "북부 포트 겔혼 노후 주택가 (브룩스 보트웍스 동쪽)",
+            "mission": "불법 작전 거점 #8 (기존 #5/#12 연동 · 매복 주의)",
+            "missable": false,
+            "safeCode": null,
+            "gang": "콜츠 & 어소시에이츠 (Kolt & Associates)",
+            "security": "보통 (Medium)",
+            "weaponReward": "Kolt & Associates 556 (기존 #5 연동)",
+            "vehicleReward": "Bravado Circles of Hell Youga",
+            "x": 461,
+            "y": 715,
+            "summary": "주방 카운터의 고유 소총(#5)을 집는 순간 매복이 발동하는 주택가 아지트입니다. 강제 금고(#12)와 특수 밴을 함께 회수합니다.",
+            "guide": "엄폐물을 먼저 확보한 뒤 주방 카운터의 'Kolt & Associates 556'(#5)을 집고 몰려오는 증원을 처리하세요. 강제 금고(#12, 브룩스 메모 포함)와 벽 환풍구 현금, 외부 'Bravado Circles of Hell Youga' 밴($6,000~$11,000 상당)까지 챙기세요.",
+            "origId": 29,
+            "ch": 2
+      },
+      {
+            "id": 65,
+            "category": "outpost",
+            "nameKo": "파이널 챕터: 아이언스 빌딩 서플라이",
+            "nameEn": "Irons Building Supply (Final Chapter #16)",
+            "region": "켈리 카운티 서부 암브로시아 (철길 옆 물류 창고)",
+            "mission": "불법 작전 거점 #16 (고유 샷건 Final Chapter KVGA-12)",
+            "missable": false,
+            "safeCode": null,
+            "gang": "파이널 챕터 (Final Chapter MC)",
+            "security": "높음 (High)",
+            "weaponReward": "Final Chapter KVGA-12 (반자동 고유 샷건)",
+            "vehicleReward": null,
+            "x": 875,
+            "y": 753,
+            "summary": "바이커 갱단 파이널 챕터의 코카인 물류 허브로, 반자동 고유 샷건 'Final Chapter KVGA-12'와 $10,000+ 장비를 얻습니다.",
+            "guide": "정문 양쪽이 지켜지고 있으므로 왼쪽 문 옆 사다리를 타고 지붕의 부서진 채광창으로 2층에 강하하세요. ① 2층 사무실 책상 위 무코드 소형 금고를 열고, ② 1층 사무실 아래 복도 마약($10,000+)을 챙긴 뒤, ③ 1층 구석 작은 방 벽면에 걸린 'Final Chapter KVGA-12'를 회수하세요. 탈출 시 출입문 스위치를 눌러야 합니다.",
+            "origId": 33,
+            "ch": 2
+      },
+      {
+            "id": 66,
+            "category": "outpost",
+            "nameKo": "파이널 챕터: 호그 스타스 차고",
+            "nameEn": "Hog Stars Garage (Final Chapter #15)",
+            "region": "암브로시아 중앙 Acacia St (Pay 'n' Spray 대각선 · 세차장 뒤)",
+            "mission": "불법 작전 거점 #15 (고유 샷건 & Devil's Rope Gauntlet)",
+            "missable": false,
+            "safeCode": null,
+            "gang": "파이널 챕터 (Final Chapter MC)",
+            "security": "높음 (High)",
+            "weaponReward": "Final Chapter Shortstraw (고유 샷건)",
+            "vehicleReward": "Declasse Devil's Rope Gauntlet",
+            "x": 900,
+            "y": 755,
+            "summary": "암브로시아 중심부의 대형 바이커 차고로, 고유 샷건 'Shortstraw'와 특수 머슬카 'Devil's Rope Gauntlet'을 획득합니다.",
+            "guide": "남서쪽 주차장 쓰레기통을 밟고 지붕으로 올라가 사다리/열린 채광창으로 잠입하세요(경비견 주의). ① 바로 앞의 'Declasse Devil's Rope Gauntlet' 확인, ② 차량 뒤쪽 왼쪽 바(Bar) 구역 벽면 테이블의 'Final Chapter Shortstraw' 샷건 회수, ③ 뒤쪽 사무실 무코드 금고를 털고 차를 몰아 탈출하세요.",
+            "origId": 34,
+            "ch": 2
+      },
+      {
+            "id": 67,
+            "category": "outpost",
+            "nameKo": "파이널 챕터: 바이커 아지트 (써스티 울프 바)",
+            "nameEn": "Biker Hideout / The Thirsty Wolf (Final Chapter #14)",
+            "region": "암브로시아 동쪽 / 벨빌 북부 SR-27 (레오니다 호수 남단 바로 아래)",
+            "mission": "불법 작전 거점 #14 (금고 코드 1982 · 고유 리볼버)",
+            "missable": false,
+            "safeCode": "1982",
+            "gang": "파이널 챕터 (Final Chapter MC)",
+            "security": "높음 (High)",
+            "weaponReward": "Ride Free H&L .38 (고유 리볼버)",
+            "vehicleReward": "LCC Monarch Avarus",
+            "x": 999,
+            "y": 757,
+            "summary": "바이커 클럽하우스 바 'The Thirsty Wolf' 뒷방 거점으로, 창립 연도 코드(1982) 금고와 고유 리볼버·바이크를 얻습니다.",
+            "guide": "바 뒤쪽이나 테라스 제한 구역에 들어서면 적이 적대합니다. 건물 뒤편으로 우회해 북서쪽 뒷방으로 바로 진입하면 오른쪽에 금고(코드 1982 — 출구 검은 깃발 창립 연도)가 있습니다. 고유 리볼버 'Ride Free H&L .38'과 마약·'LCC Monarch Avarus' 오토바이까지 모두 회수하세요.",
+            "origId": 35,
+            "ch": 2
+      },
+      {
+            "id": 68,
+            "category": "outpost",
+            "nameKo": "파이널 챕터: 팜 픽스 메스 랩",
+            "nameEn": "Farm Fix Meth Lab (Final Chapter #13)",
+            "region": "레오나드 카운티 중앙 (벨빌 북쪽 도로 정북 · 비료 공장 뒤)",
+            "mission": "불법 작전 거점 #13 (금고 코드 2121 · 최대 $30,000)",
+            "missable": false,
+            "safeCode": "2121",
+            "gang": "파이널 챕터 (Final Chapter MC)",
+            "security": "높음 (High)",
+            "weaponReward": "Throttler Verro (고유 샷건)",
+            "vehicleReward": "Western Searing Zombie Bobber",
+            "x": 1100,
+            "y": 779,
+            "summary": "농장으로 위장한 대규모 메스 제조실(최대 $30,000)로, 고유 샷건 'Throttler Verro'와 금고(2121)·바이크를 얻습니다.",
+            "guide": "정문 대신 남동쪽 코너의 부서진 울타리로 진입해 상자 뒤를 따라 뒷문으로 침투하세요. ① 2층 라운지(TV 시청 중인 갱단 2명) 무기 캐비닛에서 'Throttler Verro' 샷건 회수, ② 2층 끝 사무실 금고에 포장실 메모 코드 2121 입력, ③ 포장실 수류탄·점착폭탄과 외부 'Western Searing Zombie Bobber' 바이크를 챙기세요.",
+            "origId": 36,
+            "ch": 2
+      },
+      {
+            "id": 69,
+            "category": "outpost",
+            "nameKo": "M7: 탈랄로코 대마 농장 (Weed Grow)",
+            "nameEn": "Weed Grow (M7 #10)",
+            "region": "동부 루목스 카운티 탈랄로코 호수 동쪽 (밀포트 북쪽)",
+            "mission": "불법 작전 거점 #10 (고유 기관단총 · 금고 2개 · 버커니어)",
+            "missable": false,
+            "safeCode": null,
+            "gang": "M7 (Marabunta Grande)",
+            "security": "높음 (High)",
+            "weaponReward": "Marabunta Grande Type 9 (고유 기관단총)",
+            "vehicleReward": "Albany Verdant Buccaneer",
+            "x": 1067,
+            "y": 366,
+            "summary": "최북단 마운트 칼라가 국립공원 인근 M7 대형 재배지로, 4개의 핵심 보상(무기·차량·금고 2개)을 모두 회수해야 완료됩니다.",
+            "guide": "핵심 4종: ① 남쪽 대형 창고 내부 사무실 벽면의 'Marabunta Grande Type 9' SMG, ② 같은 창고 남서쪽 입구 사무실의 무코드 강제 금고, ③ 북서쪽 굴착기·냉동트럭 뒤 카라반 내부 강제 금고, ④ 온실 옆 녹색 'Albany Verdant Buccaneer' 차량 탑승까지 모두 마쳐야 M7 2/2가 완료됩니다.",
+            "origId": 37,
+            "ch": 2
+      },
+      {
+            "id": 70,
+            "category": "vehicle",
+            "nameKo": "모세의 커스텀 술탄 (차량 의뢰 최종 보상)",
+            "nameEn": "Emperor Moses' Sultan",
+            "region": "포트 겔혼 남부 모세 오토샵 (454, 835)",
+            "mission": "모세 왓킨스 차량 배달 7종 완료 보상",
+            "missable": false,
+            "safeCode": null,
+            "payout": "커스텀 Street Racer · $0 (무료 증정)",
+            "x": 454,
+            "y": 835,
+            "summary": "모세 왓킨스(Moses Watkins)의 포트 겔혼 차량 탈취 의뢰 7건을 모두 완료하면 무료로 선물받는 커스텀 'Emperor Sultan'입니다.",
+            "guide": "모세의 차고(#13)에서 의뢰를 받아 '82 크롤러, 요세미티 1500, '95 헬리온, '85 푸토, '77 반디토, 나이트블레이드, '74 바모스를 모두 배달하면 해금됩니다.",
+            "origId": 52,
+            "ch": 2
+      },
+      {
+            "id": 71,
+            "category": "vehicle",
+            "nameKo": "모세 의뢰: '85 카린 푸토 (드래퍼 섬 우체국)",
+            "nameEn": "'85 Karin Futo (Moses Drop-Off)",
+            "region": "드래퍼 아일랜드 최남단 우체국 건물 (322, 623)",
+            "mission": "모세 차량 의뢰 (지붕 해치 침입)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "배달 보상 $1,250~$4,200+",
+            "x": 322,
+            "y": 623,
+            "summary": "드래퍼 아일랜드 남단 건물 지붕 사다리를 타고 올라가 해치로 진입해야 회수할 수 있는 희귀 '85 카린 푸토입니다.",
+            "guide": "우체국 건물 옆 사다리로 지붕에 오른 뒤 해치를 통해 창고 내부로 내려가 잠금을 풀고 차량을 몰고 나오세요.",
+            "origId": 53,
+            "ch": 2
+      },
+      {
+            "id": 72,
+            "category": "vehicle",
+            "nameKo": "모세 의뢰 3종: 요세미티 1500 · '95 헬리온 · '82 크롤러",
+            "nameEn": "Yosemite 1500 / '95 Annis Hellion / '82 Canis Crawler",
+            "region": "포트 겔혼 바스티온 St(428, 770) · 오차드 Ave(432, 762) · 트레이더스(523, 998)",
+            "mission": "모세 차량 의뢰 3연속 (포트 겔혼 권역)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "대당 $1,250~$4,200 + 무손상 보너스",
+            "x": 428,
+            "y": 770,
+            "summary": "포트 겔혼 시내 견인차 위(Yosemite 1500), 모세 샵 남쪽 방갈로('95 Hellion), 남부 트레이드 유니온('82 Crawler) 스폰 위치입니다.",
+            "guide": "Yosemite 1500은 견인차 기사를 제압해 내려서 모세에게 가져가야 하며, 손상을 줄일수록 보너스가 커집니다.",
+            "origId": 54,
+            "ch": 2
+      },
+      {
+            "id": 73,
+            "category": "vehicle",
+            "nameKo": "모세 의뢰 2종: '77 BF 반디토 & 웨스턴 나이트블레이드",
+            "nameEn": "'77 BF Bandito & Western Nightblade",
+            "region": "벅스킨 늪지(767, 1066) · 암브로시아 바이커 클럽(903, 770)",
+            "mission": "모세 차량 의뢰 (늪지 버기 · 바이커 바이크)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "대당 $1,250~$4,200+",
+            "x": 767,
+            "y": 1066,
+            "summary": "벅스킨 늪지 북동쪽 흙길 나무 옆 은색 '77 BF Bandito 버기와 암브로시아 Final Chapter 바이커 클럽(903, 770)의 나이트블레이드입니다.",
+            "guide": "암브로시아 나이트블레이드는 초록색 컨테이너를 밟고 담장을 넘어 바이크를 탈취하세요.",
+            "origId": 55,
+            "ch": 2
+      },
+      {
+            "id": 74,
+            "category": "vehicle",
+            "nameKo": "와이먼 복원 클래식카 ('67 트랜스그레서 등 5종)",
+            "nameEn": "Wyman Classic Car Restorations ('67 Transgressor)",
+            "region": "포트 겔혼 Tanglewood Ln(435, 772) · 와이먼 폐차장",
+            "mission": "WAiNK 난파선/폐차 스캔 복원 퀘스트",
+            "missable": false,
+            "safeCode": null,
+            "payout": "복원비 $1,500 · 최종 Born Free Deviant 증정",
+            "x": 435,
+            "y": 772,
+            "summary": "WAiNK 카메라로 폐차 잔해를 스캔해 '67 트랜스그레서(3개), '70 리아타(3개), '64 맘바 GT(4개), 레이놀즈 킷카(5개)를 복원하는 수집 라인입니다.",
+            "guide": "4종을 모두 복원하면 와이먼 정비소에서 최종 보상 커스텀 머슬카 'Born Free Deviant'가 자동 해금됩니다.",
+            "origId": 56,
+            "ch": 2
+      },
+      {
+            "id": 75,
+            "category": "vehicle",
+            "nameKo": "반 파인드: 카린 체셔 레블 & '65 바피드 도미네이터",
+            "nameEn": "Karin Cheshire Rebel (Barn Find) & Vapid '65 Dominator",
+            "region": "노스 겔혼 힐스 헛간 (554, 688)",
+            "mission": "Standout 희귀 차량 (Barn Find 2종)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "레이싱 커스텀 오프로더 + 클래식 컨버터블",
+            "x": 554,
+            "y": 688,
+            "summary": "노스 겔혼 힐스의 낡은 헛간 내부에 숨겨진 레이싱 사양 'Karin Cheshire Rebel'과 문 앞의 클래식 '65 Dominator입니다.",
+            "guide": "모세 차고에 등록하면 개인 차량으로 영구 보관할 수 있습니다.",
+            "origId": 57,
+            "ch": 2
+      },
+      {
+            "id": 76,
+            "category": "vehicle",
+            "nameKo": "'77 임폰테 피닉스 & 월터 고스트 크루저",
+            "nameEn": "Imponte Phoenix ('77) & Walter Ghost Cruiser",
+            "region": "서부 포트 겔혼(394, 770) · 남부 포트 겔혼(471, 855)",
+            "mission": "Standout 희귀 차량 2종",
+            "missable": false,
+            "safeCode": null,
+            "payout": "금장 파이어버드 머슬카 · 유령 순찰차",
+            "x": 394,
+            "y": 770,
+            "summary": "보닛에 금색 파이어버드 데칼이 그려진 블랙 '77 임폰테 피닉스와 남부 포트 겔혼의 특수 도색 순찰차 'Walter Ghost Cruiser'입니다.",
+            "guide": "라 카스카라 모텔 인근(394, 770)에서 피닉스를, 킹핀 볼링장 동쪽(471, 855)에서 고스트 크루저를 바로 탈취하세요.",
+            "origId": 58,
+            "ch": 2
+      },
+      {
+            "id": 77,
+            "category": "vehicle",
+            "nameKo": "'95 바이슨 900 (미니 몬스터트럭) & 쉬즈 올 댓 블리스타",
+            "nameEn": "'95 Bison 900 & Dinka \"She's All That\" Blista",
+            "region": "남부 포트 겔혼(452, 890) · 뷰티 서플라이 앞(425, 766)",
+            "mission": "Standout 커스텀 차량 2종",
+            "missable": false,
+            "safeCode": null,
+            "payout": "대형 휠 오프로더 + 걸리팝 핑크 블리스타",
+            "x": 452,
+            "y": 890,
+            "summary": "거대한 휠을 장착한 미니 몬스터트럭 스타일 '95 Bison 900과 속눈썹·입술 데칼의 'She's All That Blista'입니다.",
+            "guide": "Bison 900은 남부 포트 겔혼 해안도로 근처, Blista는 뷰티 서플라이 매장 앞(425, 766)에 고정 주차되어 있습니다.",
+            "origId": 59,
+            "ch": 2
+      },
+      {
+            "id": 78,
+            "category": "vehicle",
+            "nameKo": "그로티 스테이터스 RSX & '64 디클라스 맘바 GT",
+            "nameEn": "Grotti Status RSX & Declasse Mamba GT '64",
+            "region": "겔혼 레이스웨이 카 캐리어(490, 1078) · 교도소 북쪽(615, 1007)",
+            "mission": "Standout 슈퍼카 / 와이먼 복원 차량",
+            "missable": false,
+            "safeCode": null,
+            "payout": "슈퍼카 Grotti Status RSX",
+            "x": 490,
+            "y": 1078,
+            "summary": "겔혼 인터내셔널 레이스웨이 자동차 운반 트레일러 위에 실려 있는 'Grotti Status RSX' 슈퍼카 스폰 지점입니다.",
+            "guide": "인근 레오니다 주립 교도소 북쪽 농가 차고(615, 1007)에서는 와이먼의 '64 맘바 GT 잔해도 찾을 수 있습니다.",
+            "origId": 60,
+            "ch": 2
+      },
+      {
+            "id": 79,
+            "category": "vehicle",
+            "nameKo": "프로젠 시스프레이 에메루스 & 애니스 픽셀 엘레지 (카프리)",
+            "nameEn": "Progen Seaspray Emerus & Annis Pixel Elegy",
+            "region": "북서부 카프리(373, 1174) · 남부 카프리(389, 1249)",
+            "mission": "Standout 하이퍼카 (스냅 건 · 키 클로너)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "하이퍼카 (등록비 $59,900)",
+            "x": 373,
+            "y": 1174,
+            "summary": "포트 겔혼 남쪽 카프리 북서쪽 주택 차고를 스냅 건(Snap Gun)으로 따고 얻는 커스텀 에메루스와 카프리 남부의 픽셀 엘레지입니다.",
+            "guide": "바로 남쪽 경찰서 앞 전시대의 'Invetero Enforcer Coquette'(368, 1177) 및 할로윈 하우스 앞(432, 1230) 희귀 SUV도 함께 챙기세요.",
+            "origId": 61,
+            "ch": 2
+      },
+      {
+            "id": 80,
+            "category": "vehicle",
+            "nameKo": "페가시 골드 로프 인페르누스 & 무리카 도미네이터",
+            "nameEn": "Pegassi Gold Rope Infernus & Vapid Murica Dominator",
+            "region": "북동부 암브로시아 호숫가(932, 741) · 프로그스워터(878, 672)",
+            "mission": "Standout 희귀 슈퍼카 / 머슬카 (키 클로너)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "한정 도색 슈퍼카 · 스톡카",
+            "x": 932,
+            "y": 741,
+            "summary": "암브로시아 Reservoir St 물가 집 현관 아래 주차된 '골드 로프 인페르누스'(키 클로너 필요)와 프로그스워터의 성조기 '무리카 도미네이터'입니다.",
+            "guide": "골드 로프 인페르누스는 챕터 3 키 클로너 해금 후 방문하거나 창문·차고 진입 조건을 확인하세요.",
+            "origId": 62,
+            "ch": 2
+      },
+      {
+            "id": 81,
+            "category": "missable",
+            "nameKo": "바네사 노트북 해킹 & 무료 핑크 그라울러",
+            "nameEn": "Vanessa's Laptop & Free Pink Pfister Growler",
+            "region": "베이사이드 201호 -> 라 페를 델 리오 블러바드 차고",
+            "mission": "카르텔 강도(The Cartel Heist) 전 필수!",
+            "missable": true,
+            "safeCode": "Muffins-Queen-15 / 92665",
+            "x": 1190,
+            "y": 1083,
+            "summary": "[놓치면 불가] 마커가 뜨지 않는 은닉 비밀로, 약 $22,660 상당의 핑크 그라울러와 영구 차고를 무료로 얻습니다.",
+            "guide": "① 복도 액자(Muffins), ② 침실 서랍장 스케치북(Queen), ③ 뒷면 숫자(15) 단서를 모아 바네사 노트북에 Muffins-Queen-15를 입력하세요. WhatUp 메시지에서 코드 92665를 확인한 뒤 라 페를 Aline's Thrift Store 옆 골목 리본 그려진 차고에서 92665를 입력해 차를 등록하세요. 챕터 3 종료 시 영구 소멸합니다.",
+            "origId": 1,
+            "ch": 3
+      },
+      {
+            "id": 82,
+            "category": "missable",
+            "nameKo": "베이사이드 아파트 잡지 2종 (Passion B.C. / Two Pricks)",
+            "nameEn": "Bayside Apartment 2 Magazines",
+            "region": "베이사이드 아파트 욕실 욕조 옆 / 거실 TV 앞 테이블",
+            "mission": "카르텔 강도(The Cartel Heist) 전 필수!",
+            "missable": true,
+            "safeCode": null,
+            "x": 1196,
+            "y": 1086,
+            "summary": "[놓치면 불가] 챕터 4 Y호텔로 이사하면 다시 들어갈 수 없는 베이사이드 은신처 한정 잡지 2종입니다.",
+            "guide": "챕터 3 시작 직후 바네사 아파트 내부에서 바로 확인하세요. 'Passion B.C.'는 욕실 욕조 옆 바닥에, 'Two Pricks in the Brush'는 거실 TV 앞 테이블 위에 놓여 있습니다.",
+            "origId": 2,
+            "ch": 3
+      },
+      {
+            "id": 83,
+            "category": "missable",
+            "nameKo": "몬티의 1992 권총",
+            "nameEn": "Monty's 1992 Pistol",
+            "region": "왓슨 베이 Sloppy Molly's 촬영실 바닥",
+            "mission": "미션 21: 더 미싱 링크 (The Missing Link)",
+            "missable": true,
+            "safeCode": null,
+            "x": 642,
+            "y": 1640,
+            "summary": "[놓치면 불가] 금장 각인이 새겨진 고유 Duke 1922 권총으로, 미션 중 방을 떠나면 영구 복구 불가입니다.",
+            "guide": "루시아로 몬티를 기절시킨 직후 총격전이 시작되면 첫 번째 적을 제압한 뒤 즉시 뒤돌아 촬영실(Photography room) 안으로 다시 들어가 바닥의 권총을 줍고 탈출하세요. (챕터 1~4는 미션 재플레이가 없습니다.)",
+            "origId": 3,
+            "ch": 3
+      },
+      {
+            "id": 84,
+            "category": "missable",
+            "nameKo": "길의 칼링가 .50",
+            "nameEn": "Gil's Kalinga .50",
+            "region": "스톡야드 라울 아지트 연습용 금고",
+            "mission": "미션 22: 세이프 워드 (Safe Word)",
+            "missable": true,
+            "safeCode": null,
+            "x": 1227,
+            "y": 1006,
+            "summary": "[놓치면 불가] 라울 아지트의 금고 따기 연습을 끝까지 완료해야만 얻을 수 있는 고유 권총입니다.",
+            "guide": "미션 'Safe Word' 후반부 니콜과 금고 따기 연습 시 중간에 그만두지 말고 드릴→케이블 유도→문 개방 3단계를 모두 성공시켜 금고 안의 길의 칼링가 .50과 $1,500를 챙기세요.",
+            "origId": 4,
+            "ch": 3
+      },
+      {
+            "id": 85,
+            "category": "missable",
+            "nameKo": "야고와의 레이스 (시간 제한)",
+            "nameEn": "Race Against Yago (Timed)",
+            "region": "바이스 시티 모래시계 아이콘 (제이슨 전용)",
+            "mission": "시간 제한 사이드 미션 ($3,800 · S&F 연동)",
+            "missable": true,
+            "safeCode": null,
+            "x": 1185,
+            "y": 1235,
+            "summary": "[놓치면 불가] 모래시계 아이콘이 뜬 뒤 일정 스토리를 진행하면 영구히 사라지는 시간 제한 레이스입니다.",
+            "guide": "'Join a Street Race'와 'Bumper to Bumper' 완료 후 며칠 뒤 모래시계 마커가 뜹니다. 제이슨으로 전환해 미루지 말고 바로 참가·우승하면 $3,800와 후속 미션 'Brother to Brother'가 열립니다.",
+            "origId": 5,
+            "ch": 3
+      },
+      {
+            "id": 86,
+            "category": "missable",
+            "nameKo": "수상한 출처 파트 2·3 (동상 & Crowex 시계)",
+            "nameEn": "Dubious Provenance Parts 2 & 3",
+            "region": "카프리 에블린 앤드류스 골동품점",
+            "mission": "사이드: Dubious Provenance (챕터 3 종료 전 마감)",
+            "missable": true,
+            "safeCode": null,
+            "x": 395,
+            "y": 1200,
+            "summary": "[놓치면 불가] 파트 1에서 동상을 직접 보관했을 경우, 챕터 3 종료 전 할리팩스에게 전화해야 후속이 열립니다.",
+            "guide": "카프리 골동품점에서 시작되는 퀘스트입니다. 할리팩스에게 제안을 수락하면 착용 가능한 Crowex 시계를 담보로 받고, 동상을 챙겼다면 카르텔 강도 전 반드시 전화해 넘겨야 약 $2,500과 '32 Hustler 차량 보상을 놓치지 않습니다.",
+            "origId": 6,
+            "ch": 3
+      },
+      {
+            "id": 87,
+            "category": "missable",
+            "nameKo": "부비의 벽돌 가방 & 클럽/Y호텔 한정 요소",
+            "nameEn": "Boobie's Bricks & Club/Y-Hotel Missables",
+            "region": "미션 Bricked Up 첫 방 / 클럽 VIP / Y호텔 입구",
+            "mission": "카르텔 강도 전 한정 ($3,500 + 프로페셔널 보너스)",
+            "missable": true,
+            "safeCode": null,
+            "x": 1166,
+            "y": 1085,
+            "summary": "[놓치면 불가] 챕터 3 특정 미션 및 챕터 4 은신처 이동 전까지만 볼 수 있는 보상과 씬 모음입니다.",
+            "guide": "① 미션 'Bricked Up' 첫 번째 방의 빨간 가방을 챙기면 $3,500+프로페셔널 보너스를 얻습니다. ② 디메즈를 만나기 전 클럽에서 Dwnfly 공연과 부비 VIP 대화를 놓치지 마세요. ③ 챕터 4 전에 Y호텔 입구의 고급 차량을 미리 탈취하세요.",
+            "origId": 7,
+            "ch": 3
+      },
+      {
+            "id": 88,
+            "category": "missable",
+            "nameKo": "마벨 유령 호텔 & 심해 크라켄 이스터에그",
+            "nameEn": "Marbelle Haunted Hotel & Kraken Easter Egg",
+            "region": "크로스타운 남부 마벨 호텔 (NW 8th St) / 글로리아나 키",
+            "mission": "이스터에그 (금고 코드: 955214)",
+            "missable": false,
+            "safeCode": "955214",
+            "x": 1175,
+            "y": 1158,
+            "summary": "사일런트 힐을 오마주한 유령 호텔 금고(955214)와 바이스 시티 앞바다 심해 크라켄 이스터에그입니다.",
+            "guide": "① 크로스타운 남부 NW 8th St(NINE1NINE 인근) 마벨 호텔 뒷문으로 들어가 금고에 955214를 입력하면 Crowex 시계와 현금을 얻습니다(뒤 계단 캐비닛 Ratface 카드 확인). ② 글로리아나 키(1315, 1390) 남동쪽 심해 난파선으로 잠수 장비를 메고 내려가면 거대 크라켄을 목격할 수 있습니다.",
+            "origId": 8,
+            "ch": 3
+      },
+      {
+            "id": 89,
+            "category": "safe",
+            "nameKo": "잔작의 차고 금고",
+            "nameEn": "JanJak's Garage Safe",
+            "region": "라 페를 남단 (록리지 경계) 타이어 더미 위 지붕",
+            "mission": "San4San 불법 작전 거점 (코드: 4444)",
+            "missable": false,
+            "safeCode": "4444",
+            "x": 1093,
+            "y": 1088,
+            "summary": "냉장고 포스트잇에 적힌 비밀번호 4444로 여는 San4San 거점 금고입니다.",
+            "guide": "라 페를 남쪽 끝(Simon's Tires 북서쪽) 잔작의 차고에서 타이어 더미를 밟고 지붕으로 올라가 진입하세요. 옆방 냉장고 메모의 4444를 입력하고 고유 무기 San4San KZ-59 및 Pink Gin Tulip 차량을 챙기세요.",
+            "origId": 9,
+            "ch": 3
+      },
+      {
+            "id": 90,
+            "category": "safe",
+            "nameKo": "불법 스니커즈 거래실 금고",
+            "nameEn": "Illegal Sneaker Trade Safe",
+            "region": "라 페를 Drip Drops 뒷방 맞은편 2층 세 번째 문",
+            "mission": "San4San 불법 작전 거점 (코드: 4124)",
+            "missable": false,
+            "safeCode": "4124",
+            "x": 1125,
+            "y": 1053,
+            "summary": "스니커즈 매장 뒷방 단서가 가리키는 길 건너 2층 비밀 금고입니다.",
+            "guide": "라 페를 Drip Drops 뒷방 금고를 조사한 뒤, 길 건너편 건물 2층으로 올라가 오른쪽 세 번째 문 안쪽 금고에 4124를 입력하세요.",
+            "origId": 10,
+            "ch": 3
+      },
+      {
+            "id": 91,
+            "category": "safe",
+            "nameKo": "카사 과르디아 금고",
+            "nameEn": "Casa Guardia Safe",
+            "region": "리틀 쿠바 북동쪽 강변 (Casa Guardia)",
+            "mission": "Guardia Brothers 불법 작전 (코드: 1965)",
+            "missable": false,
+            "safeCode": "1965",
+            "x": 1108,
+            "y": 1188,
+            "summary": "외부 사다리로 지붕 해치를 통해 잠입하는 과르디아 형제단 핵심 금고입니다.",
+            "guide": "리틀 쿠바 북동쪽 강변 대형 교차로 인근 저택 외벽 사다리를 타고 지붕으로 올라가 해치로 뛰어내리세요. 금고에 1965를 입력하면 고유 무기 Guardia Brothers FRA, 명품 시계, Nightlight Schafter를 얻습니다.",
+            "origId": 11,
+            "ch": 3
+      },
+      {
+            "id": 92,
+            "category": "safe",
+            "nameKo": "세이버 쉬핑 야드 금고",
+            "nameEn": "Saber Shipping Yard Safe",
+            "region": "서부 리틀 쿠바 ~ 발세로 강변 (Saber Shipping Yard)",
+            "mission": "Guardia Brothers 불법 작전 (코드: 8046)",
+            "missable": false,
+            "safeCode": "8046",
+            "x": 1072,
+            "y": 1213,
+            "summary": "서부 리틀 쿠바 하역장에 위치한 과르디아 형제단 금고입니다.",
+            "guide": "서부 리틀 쿠바 강변의 세이버 쉬핑 야드 거점을 소탕한 뒤 금고에 8046을 입력해 고유 무기 The Guardian ES18과 Cherry Bomb Chino 차량을 회수하세요.",
+            "origId": 12,
+            "ch": 3
+      },
+      {
+            "id": 93,
+            "category": "safe",
+            "nameKo": "세이버 쉬핑 시설 금고",
+            "nameEn": "Saber Shipping Facility Safe",
+            "region": "동부 발세로 강변 (노란 리프트 2층/지붕)",
+            "mission": "Guardia Brothers 거점 (코드: 1122 / 1965)",
+            "missable": false,
+            "safeCode": "1122",
+            "x": 1033,
+            "y": 1158,
+            "summary": "노란색 리프트를 타고 지붕으로 진입하며, 다른 과르디아 거점 코드 단서가 있는 곳입니다.",
+            "guide": "동부 발세로 강변 시설에서 노란 리프트를 이용해 지붕으로 진입한 뒤 2층 커피 테이블에서 고유 무기 Guardia Brothers VF5를 챙기세요. 금고 코드는 1122(또는 1965)이며 실패 시 현장 단서를 확인하세요.",
+            "origId": 13,
+            "ch": 3
+      },
+      {
+            "id": 94,
+            "category": "safe",
+            "nameKo": "리오나이다 운송 창고 금고",
+            "nameEn": "Leonida Carrier Warehouse Safe",
+            "region": "서부 발세로 리오나이다 운송 창고 (Leonida Carrier Warehouse)",
+            "mission": "불법 작전 거점 (코드: 9256 · GRX 556)",
+            "missable": false,
+            "safeCode": "9256",
+            "x": 964,
+            "y": 1149,
+            "summary": "지붕 해치를 통해 후면 사무실로 들어가 여는 발세로 창고 금고입니다.",
+            "guide": "발세로(랜디 차고 동쪽 / 철도 조차장 서쪽) 창고 지붕 해치로 침투해 후면 사무실 금고에 9256을 입력하세요. 고유 무기 GRX 556과 거점 차량을 획득할 수 있습니다.",
+            "origId": 14,
+            "ch": 3
+      },
+      {
+            "id": 95,
+            "category": "safe",
+            "nameKo": "챗필드 물류 창고 금고",
+            "nameEn": "Chatfield Storage & Logistics Safe",
+            "region": "왁스맨 섬 서부 챗필드 물류 창고 (Chatfield Storage)",
+            "mission": "불법 작전 거점 (코드: 5800)",
+            "missable": false,
+            "safeCode": "5800",
+            "x": 1264,
+            "y": 1190,
+            "summary": "니트로가 장착된 보라색 Emerus 슈퍼카와 고유 권총을 함께 얻는 섬 거점 금고입니다.",
+            "guide": "왁스맨 섬 항만 야적장 사무실 노트북 이메일에서 확인되는 코드 5800으로 금고를 여세요. 고유 권총 Quarter Mile ES9과 컨테이너 안의 추적기 없는 보라색 Emerus 슈퍼카도 놓치지 마세요.",
+            "origId": 15,
+            "ch": 3
+      },
+      {
+            "id": 96,
+            "category": "safe",
+            "nameKo": "블랙 이글 임포트 문 & 금고",
+            "nameEn": "Black Eagle Import Door & Safe",
+            "region": "북부 발세로 블랙 이글 임포트 창고 (Black Eagle Import)",
+            "mission": "이중 코드 및 지게차 퍼즐 (789987 / 031462)",
+            "missable": false,
+            "safeCode": "789987 / 031462",
+            "x": 929,
+            "y": 1063,
+            "summary": "출입문(789987)과 금고(031462), 그리고 지게차로 상자를 치워 얻는 숨겨진 총기까지 있는 거점입니다.",
+            "guide": "출입문 키패드에 789987, 내부 금고에 031462를 입력해 Black Eagle Import Kalinga를 얻으세요. 추가로 창고 안 철창 방에서는 지게차로 적재 상자 더미를 옮겨야 고유 무기 M306 TMR을 꺼낼 수 있습니다.",
+            "origId": 16,
+            "ch": 3
+      },
+      {
+            "id": 97,
+            "category": "safe",
+            "nameKo": "퍼스트 임프레션 차고 키패드",
+            "nameEn": "First Impressions Garage Keypad",
+            "region": "왁스맨 섬 동부 라울 강도 지원 차고 (First Impressions)",
+            "mission": "미션 12: 퍼스트 임프레션 (First Impressions)",
+            "missable": false,
+            "safeCode": "2404",
+            "x": 1319,
+            "y": 1217,
+            "summary": "라울의 은행 강도 도주 지원 미션 중 차고 문을 여는 스토리 키패드 코드입니다.",
+            "guide": "미션 'First Impressions' 진행 시 왁스맨 섬(Waxman Island) 차고 벽면 키패드에 2404를 입력해 도주 차량을 확보하세요.",
+            "origId": 17,
+            "ch": 3
+      },
+      {
+            "id": 98,
+            "category": "weapon",
+            "nameKo": "음모론자 타입 9 기관단총",
+            "nameEn": "Conspiracist Type 9 SMG",
+            "region": "북부 발세로 안테나 트레일러 지하 벙커 (Conspiracist Type 9)",
+            "mission": "자유 탐색 (무료 고정 스폰)",
+            "missable": false,
+            "safeCode": null,
+            "x": 936,
+            "y": 1074,
+            "summary": "거대한 위성 안테나가 달린 트레일러 아래 비밀 벙커에 숨겨진 무료 기관단총입니다.",
+            "guide": "발세로 지역에서 거대한 안테나 접시가 세워진 트레일러를 찾은 뒤, 아래쪽 지하 벙커로 내려가면 무료로 획득할 수 있습니다. (Building a Life 완료 후 접근 권장)",
+            "origId": 18,
+            "ch": 3
+      },
+      {
+            "id": 99,
+            "category": "weapon",
+            "nameKo": "베스푸치 저택 무기고 (Kingpin Heathen)",
+            "nameEn": "Vespucci Mansion Armory & Emerus",
+            "region": "리알토 제도 베스푸치 저택 무기고 (Vespucci Mansion)",
+            "mission": "저택 강도 거점 (이중 금고 $9,000 + Emerus)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1309,
+            "y": 1081,
+            "summary": "이중 금고 뒤편 무기고에서 고유 소총을 얻고, 밖의 루비색 슈퍼카까지 챙기는 최고급 거점입니다.",
+            "guide": "리알토 제도 내 베스푸치 섬(Vespucci Island) 서쪽 저택을 습격하세요. 약 $9,000가 든 금고 2개 뒤 무기고에서 Kingpin Heathen 소총을 획득하고, 마당의 Progen Royal Ruby Emerus(잠금·추적기 없음)를 타고 탈출하세요.",
+            "origId": 19,
+            "ch": 3
+      },
+      {
+            "id": 100,
+            "category": "weapon",
+            "nameKo": "오션 비치 마약 연구소 (Zodiac Nipper .38)",
+            "nameEn": "Ocean Beach Lab - Zodiac Nipper .38",
+            "region": "오션 비치 동부 연구소 (Ocean Beach Lab)",
+            "mission": "불법 작전 거점 (Ocean Beach Lab)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1471,
+            "y": 1161,
+            "summary": "오션 비치 골목 차고 마약 제조실을 소탕해 얻는 고유 권총입니다.",
+            "guide": "바이스 비치 남단 오션 비치(Ocean Beach) Fleeca 은행 북쪽(Kington Hotel 남서쪽 약 100m) 뒷골목 차고를 습격해 고유 권총 Zodiac Nipper .38을 획득하세요.",
+            "origId": 20,
+            "ch": 3
+      },
+      {
+            "id": 101,
+            "category": "weapon",
+            "nameKo": "San4San 거점 3종 무기 (K17 / Gorse 425 / Chromium W-10)",
+            "nameEn": "San4San Hideout Unique Weapons",
+            "region": "크로스타운 미라마 드라이브 (베이사이드 맞은편)",
+            "mission": "San4San 불법 작전 3곳 소탕",
+            "missable": false,
+            "safeCode": null,
+            "x": 1180,
+            "y": 1125,
+            "summary": "라 페를~록리지 일대 San4San 거점 3곳에서 회수하는 고유 무기 3종 묶음입니다.",
+            "guide": "① 스톡야드·라 페를 교차 고가 하단 Sound4Sound Studio → San4San K17, ② 남부 록리지 혈액원 맞은편 Parlor Apartments → San4San Gorse 425, ③ 북서부 라 페를(Zak's Liquor 남쪽) Trap House 게임방 → Chromium W-10.",
+            "origId": 21,
+            "ch": 3
+      },
+      {
+            "id": 102,
+            "category": "weapon",
+            "nameKo": "과르디아 & PTT 거점 무기 (Guardian ES18 / PTT K17)",
+            "nameEn": "Guardia & PTT Hideout Weapons",
+            "region": "사우스사이드 카마 데본 커뮤니티 센터 (PTT Youngin$)",
+            "mission": "불법 작전 거점 (Kamar Devon Community Center 등)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1041,
+            "y": 1475,
+            "summary": "공항 남쪽 사우스사이드의 PTT Youngin$ 거점 등에서 회수하는 고유 무기들입니다.",
+            "guide": "VCIA 공항 남쪽 북부 사우스사이드(Strip Mall 북쪽 100m) Kamar Devon 커뮤니티 센터를 소탕해 PTT Youngin$ K17을 얻고, 인근 Illegal Goods Store에서 Eris Fresh DSG도 확인하세요.",
+            "origId": 22,
+            "ch": 3
+      },
+      {
+            "id": 103,
+            "category": "weapon",
+            "nameKo": "바이스 시티 총기상 한정 골드 무기 (14종 상점)",
+            "nameEn": "Vice City Gun Store Gold Variants (14)",
+            "region": "다운타운 퀵스코프 외 바이스 시티 전역 5대 총기상",
+            "mission": "상점 전용 판매 (100% 필수 아님, 최고가 $5,930)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1170,
+            "y": 1206,
+            "summary": "바이스 시티 전역 총기상·전당포 진열대에서 구매 가능한 골드(고유) 무기 14종 대표 위치입니다.",
+            "guide": "대표 매장: Vice City Gun & Pawn(록리지, Bruiser Super400 $5,930), Prestige Firearms(오션 비치, Vice City Heathen $5,150), Quickscope(다운타운, Rogue Alpha DRX $4,410), Black Eagle(발세로, Nitepower AZ1200 $4,830), Iron & Oak(스톡야드), Zenon's Pawn(라 페를), Martez Empeños(리틀 쿠바).",
+            "origId": 23,
+            "ch": 3
+      },
+      {
+            "id": 104,
+            "category": "weapon",
+            "nameKo": "배-럭스의 방망이 & 킬텔리전스 SM-69",
+            "nameEn": "Bae-Luxe's Bat & Killtelligence SM-69",
+            "region": "북부 루목스 카운티 킬텔리전스 (SM-69) & 크로스타운 (배-럭스 방망이)",
+            "mission": "스토리 보상 / 사냥 퀘스트 (챕터 3 제이슨 완료 권장)",
+            "missable": false,
+            "safeCode": null,
+            "x": 902,
+            "y": 337,
+            "summary": "뮤직비디오 촬영 미션 'Cooties'의 근접 무기 보상과 북부 루목스 카운티의 사냥용 저격소총입니다.",
+            "guide": "① 미션 'Cooties'에서 DWNPLY 갱단을 따돌리고 차를 스튜디오로 반납하면 '배-럭스의 방망이'를 얻습니다. ② 제이슨으로 북부 루목스 카운티(Lummox County)의 브렛 보겔(Bret Vogel) 퀘스트를 아직 안 했다면 챕터 3 내에 방문해 Killtelligence SM-69 소총과 사냥 시스템을 해금하세요.",
+            "origId": 24,
+            "ch": 3
+      },
+      {
+            "id": 105,
+            "category": "treasure",
+            "nameKo": "비밀 라디오 1: The Vault (100% 달성 필수!)",
+            "nameEn": "Secret Playlist: The Vault (100% Required)",
+            "region": "다운타운 북부 The Vault 나이트클럽 입구",
+            "mission": "WAiNK 포스터 스캔 (100% 필수 요소)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1148,
+            "y": 1172,
+            "summary": "[100% 필수] 대체 여유분 없이 게임 내 2개뿐인 비밀 라디오 플레이리스트 중 첫 번째 해금입니다.",
+            "guide": "다운타운 북부 NINE1NINE 인근 'The Vault' 나이트클럽 입구 바로 안쪽 벽에 붙은 빨간 포스터를 스마트폰 WAiNK 앱으로 스캔하세요. 비밀 라디오 2종은 모두 100% 달성에 필수입니다.",
+            "origId": 25,
+            "ch": 3
+      },
+      {
+            "id": 106,
+            "category": "treasure",
+            "nameKo": "비밀 라디오 2: The Sniper of La Perle (100% 필수!)",
+            "nameEn": "Secret Playlist: The Sniper of La Perle (100% Required)",
+            "region": "라 페를 3곳 + 크로스타운 Jack of Hearts 2층 스튜디오",
+            "mission": "WAiNK 포스터 4곳 모두 스캔 (챕터 3 해금)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1134,
+            "y": 1076,
+            "summary": "[100% 필수] 라 페를과 크로스타운의 포스터 4장을 모두 스캔해야 해금되는 두 번째 비밀 라디오입니다.",
+            "guide": "① Aunt Zola's Soul Food(라 페를), ② TWA Ponya Tattoo(라 페를), ③ Drip Drops(라 페를), ④ 크로스타운 Jack of Hearts 2층 녹음 스튜디오(챕터 3 오픈). 4곳 포스터를 전부 WAiNK로 스캔하세요.",
+            "origId": 26,
+            "ch": 3
+      },
+      {
+            "id": 107,
+            "category": "treasure",
+            "nameKo": "바이스 시티 상시 잡지 3종 (Ratface / High Rollerz / BOMBAZO!)",
+            "nameEn": "3 Non-Missable Vice City Magazines",
+            "region": "워싱턴 비치 올드비 섬 Ron Stop'N'Snack",
+            "mission": "100% 수집품 (언제든 습득 가능)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1453,
+            "y": 1024,
+            "summary": "베이사이드 아파트 잡지 2종과 달리 챕터 3 이후에도 자유롭게 얻을 수 있는 상시 잡지 3종입니다.",
+            "guide": "① Ratface #1: 라 페를 Xero Food Mart 잡지대, ② High Rollerz #37: 크로스타운 Jack of Hearts 2층 스튜디오 옆, ③ BOMBAZO! #2342: 워싱턴 비치 Ron Stop'n'Snack 잡지대.",
+            "origId": 27,
+            "ch": 3
+      },
+      {
+            "id": 108,
+            "category": "treasure",
+            "nameKo": "코카인 플라밍고 & 다운타운 잠망경 (WAiNK)",
+            "nameEn": "La Perle Flamingo & Downtown Periscope (WAiNK)",
+            "region": "라 페를 타이론 암시장 (Tyrone Fence)",
+            "mission": "자유 탐색 & WAiNK 스캔 (100% 연동)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1157,
+            "y": 1058,
+            "summary": "라 페를 코카인 플라밍고(즉시 타이론에게 매각 가능)와 다운타운 해안 WAiNK 스캔 포인트입니다.",
+            "guide": "① 라 페를 타이론 아파트 인근의 검정·흰색 부리 핑크 플라밍고 조각상을 총으로 쏴 코카인 꾸러미를 얻고 타이론에게 최고가로 파세요. ② 다운타운 카탈란 블러바드 해안가(Catalan Blvd)에서 Downtown Periscope & Dock Ring을 WAiNK로 스캔하세요.",
+            "origId": 28,
+            "ch": 3
+      },
+      {
+            "id": 109,
+            "category": "outpost",
+            "nameKo": "San4San: 사운드4사운드 스튜디오",
+            "nameEn": "Sound4Sond Studio (San4San #17)",
+            "region": "스톡야드 북서쪽 해안 고가 밑 (라 페를 동쪽 경계)",
+            "mission": "불법 작전 거점 #17 (기존 #21 연동 · 고유 권총 & 윈저)",
+            "missable": false,
+            "safeCode": null,
+            "gang": "San4San",
+            "security": "높음 (High)",
+            "weaponReward": "San4San K17 (기존 #21 연동)",
+            "vehicleReward": "Buckingham Bourbon Windsor",
+            "x": 1201,
+            "y": 997,
+            "summary": "녹음 스튜디오로 위장한 San4San 거점으로, 고유 권총 'San4San K17'과 고급 세단 'Bourbon Windsor'·금고를 얻습니다.",
+            "guide": "이중 유리문→작업실(은신 제압)→사진 스튜디오('Bourbon Windsor' 주차 및 그린스크린 옆 현금)→라운지 순으로 공략하세요. 고유 권총 'San4San K17'(#21)과 금고를 회수한 뒤 차량으로 이탈하세요.",
+            "origId": 29,
+            "ch": 3
+      },
+      {
+            "id": 110,
+            "category": "outpost",
+            "nameKo": "San4San: 라 페를 트랩 하우스",
+            "nameEn": "La Perle Trap House (San4San #18)",
+            "region": "북서부 라 페를 (Zak's Liquor 남쪽 게임방 주택)",
+            "mission": "불법 작전 거점 #18 (기존 #21 연동 · 고유 SMG & 토로스)",
+            "missable": false,
+            "safeCode": null,
+            "gang": "San4San",
+            "security": "높음 (High)",
+            "weaponReward": "Chromium W-10 (기존 #21 연동)",
+            "vehicleReward": "Pegassi Charred Toros",
+            "x": 1152,
+            "y": 1023,
+            "summary": "코카인 유통용으로 쓰이는 라 페를 북서쪽 트랩 하우스로, 고유 SMG 'Chromium W-10'과 'Pegassi Charred Toros'가 있습니다.",
+            "guide": "울타리로 둘러싸인 아지트 내부에서 고유 SMG 'Chromium W-10'(#21)과 코카인을 챙기고, 마당에 세워진 고급 SUV 'Pegassi Charred Toros'를 몰고 탈출하세요.",
+            "origId": 30,
+            "ch": 3
+      },
+      {
+            "id": 111,
+            "category": "outpost",
+            "nameKo": "San4San: 잔작의 차고",
+            "nameEn": "JanJak's Garage (San4San #20)",
+            "region": "남서부 라 페를 / 록리지 경계 (Simon's Tires 북서쪽)",
+            "mission": "불법 작전 거점 #20 (금고 코드 4444 · 기존 #9 연동)",
+            "missable": false,
+            "safeCode": "4444",
+            "gang": "San4San",
+            "security": "높음 (High)",
+            "weaponReward": "San4San KZ-59",
+            "vehicleReward": "Declasse Pink Gin Tulip",
+            "x": 1092,
+            "y": 1085,
+            "summary": "정문 타이어 더미를 밟고 지붕 해치로 잠입해 고유 소총 'San4San KZ-59'와 금고 4444(#9)·핑크 튤립 차량을 챙기는 거점입니다.",
+            "guide": "솔로 초반 공략 가능! 정문 파란 천막과 타이어 더미로 지붕에 올라 해치 옆 총기 케이스('San4San KZ-59')를 먼저 챙기고 내려가세요. 옆방 냉장고 메모 코드 4444로 금고(약 $2,200)를 열고 'Pink Gin Tulip' 차량으로 탈출하세요.",
+            "origId": 32,
+            "ch": 3
+      },
+      {
+            "id": 112,
+            "category": "outpost",
+            "nameKo": "과르디아 형제단: 세이버 쉬핑 야드",
+            "nameEn": "Saber Shipping Yard (The Guardia Brothers #24)",
+            "region": "서부 리틀 쿠바 강변 화물 야적장",
+            "mission": "불법 작전 거점 #24 (금고 코드 8046 · 기존 #12 연동)",
+            "missable": false,
+            "safeCode": "8046",
+            "gang": "과르디아 형제단 (The Guardia Brothers)",
+            "security": "높음 (High)",
+            "weaponReward": "The Guardian ES18 (기존 #22 연동)",
+            "vehicleReward": "Dundreary Cherry Bomb Chino",
+            "x": 1066,
+            "y": 1197,
+            "summary": "리틀 쿠바 강변 하역장에 자리한 과르디아 형제단 거점으로, 금고 8046(#12)·고유 권총·로우라이더 차량을 얻습니다.",
+            "guide": "야적장 경비를 정리한 뒤 사무실 금고(#12)에 비밀번호 8046을 입력하고, 고유 권총 'The Guardian ES18' 및 'Dundreary Cherry Bomb Chino' 차량을 회수하세요.",
+            "origId": 34,
+            "ch": 3
+      },
+      {
+            "id": 113,
+            "category": "outpost",
+            "nameKo": "과르디아 형제단: 카사 과르디아",
+            "nameEn": "Casa Guardia (The Guardia Brothers #25)",
+            "region": "북동부 리틀 쿠바 강변 대형 교차로 인근 저택",
+            "mission": "불법 작전 거점 #25 (금고 코드 1965 · $20,000+ · 기존 #11 연동)",
+            "missable": false,
+            "safeCode": "1965",
+            "gang": "과르디아 형제단 (The Guardia Brothers)",
+            "security": "높음 (High)",
+            "weaponReward": "Guardia Brothers FRA",
+            "vehicleReward": "Benefactor Nightlight Schafter",
+            "x": 1109,
+            "y": 1184,
+            "summary": "총 가치 $20,000 이상이 쏟아지는 과르디아 본거지 저택으로, 고유 소총·명품 시계·고급 세단을 모두 얻습니다.",
+            "guide": "외벽 사다리로 지붕에 올라 해치로 잠입하세요. ① 금고(#11)에 1965 입력, ② 고유 소총 'Guardia Brothers FRA' 회수, ③ 'Crowex Ambassador' 시계 획득, ④ 마당의 'Benefactor Nightlight Schafter' 차량으로 탈출하세요.",
+            "origId": 35,
+            "ch": 3
+      },
+      {
+            "id": 114,
+            "category": "outpost",
+            "nameKo": "과르디아 형제단: 세이버 쉬핑 시설",
+            "nameEn": "Saber Shipping Facility (The Guardia Brothers #26)",
+            "region": "동부 발세로 강변 (세이버 야드 건너편 강둑)",
+            "mission": "불법 작전 거점 #26 (금고 코드 1122/1965 · 기존 #13 연동)",
+            "missable": false,
+            "safeCode": "1122",
+            "gang": "과르디아 형제단 (The Guardia Brothers)",
+            "security": "높음 (High)",
+            "weaponReward": "Guardia Brothers VF5",
+            "vehicleReward": null,
+            "x": 1036,
+            "y": 1156,
+            "summary": "노란 리프트로 지붕에 침투해 고유 무기 'Guardia Brothers VF5'와 시계 'B&G Ark Royal Ashore'를 챙기는 마약 창고입니다.",
+            "guide": "정문 왼쪽 컨테이너와 노란 리프트를 타고 지붕으로 진입하세요. ① 2층 커피 테이블 위 'Guardia Brothers VF5' 회수, ② 지붕 계단 아래 방 테이블의 'B&G Ark Royal Ashore' 시계 회수, ③ 사무실 금고(#13, 코드 1122 또는 1965)를 열어 완료하세요.",
+            "origId": 36,
+            "ch": 3
+      },
+      {
+            "id": 115,
+            "category": "outpost",
+            "nameKo": "[얼티밋] PTT: 불법 물품 창고",
+            "nameEn": "Illegal Goods Store (PTT Ultimate Bonus)",
+            "region": "피콕 베이 / 북부 사우스사이드 끝단 (커뮤니티 센터 북쪽 건너편)",
+            "mission": "얼티밋 에디션 전용 보너스 거점 (100% 달성 미포함)",
+            "missable": false,
+            "safeCode": null,
+            "gang": "PTT Youngin$ (Ultimate Bonus)",
+            "security": "높음 (High)",
+            "weaponReward": "Eris Fresh DSG9 (고유 SMG)",
+            "vehicleReward": "Maibatsu Tropical Manchez",
+            "x": 1043,
+            "y": 1430,
+            "summary": "스탠다드 에디션 39개 100% 목록에는 포함되지 않는 얼티밋 에디션 전용 추가 거점으로, 고유 SMG와 오프로드 바이크를 제공합니다.",
+            "guide": "얼티밋 에디션 보유자만 활성화되는 거점입니다. 내부에서 고유 SMG 'Eris Fresh DSG9', 잠긴 금고, 그리고 특수 오토바이 'Maibatsu Tropical Manchez'를 회수할 수 있습니다.",
+            "origId": 39,
+            "ch": 3
+      },
+      {
+            "id": 116,
+            "category": "outpost",
+            "nameKo": "슬레이터 토잉 (불법 차량 해체장)",
+            "nameEn": "Slator Towing Inc (Other Criminals #30)",
+            "region": "테퀘스타 / 살튼 (피콕 베이 북서쪽 · Hoop 0 옆)",
+            "mission": "불법 작전 거점 #30 (고유 차량 Bloodbath Phoenix)",
+            "missable": false,
+            "safeCode": null,
+            "gang": "독립 범죄 조직 (Other Criminals)",
+            "security": "높음 (High)",
+            "weaponReward": null,
+            "vehicleReward": "Imponte Bloodbath Phoenix",
+            "x": 1073,
+            "y": 1396,
+            "summary": "견인 차고지로 위장한 불법 찹샵(해체장)으로, 강렬한 특수 머슬카 'Imponte Bloodbath Phoenix'와 사무실 금고($5,500~$7,500)를 얻습니다.",
+            "guide": "높은 경비 수준에 대비해 방탄복과 장총을 챙기세요. 사무실 금고를 열어 현금을 챙기고 핵심 보상 차량인 'Imponte Bloodbath Phoenix'를 직접 몰고 빠져나온 뒤 마약을 장물아비에게 팔아 완료하세요.",
+            "origId": 40,
+            "ch": 3
+      },
+      {
+            "id": 117,
+            "category": "outpost",
+            "nameKo": "리오나이다 운송 창고 거점",
+            "nameEn": "Leonida Carrier Warehouse (Other Criminals #31)",
+            "region": "서부 발세로 (랜디 차고 동쪽 · 철도 조차장 서쪽)",
+            "mission": "불법 작전 거점 #31 (금고 코드 9256 · 기존 #14 연동)",
+            "missable": false,
+            "safeCode": "9256",
+            "gang": "독립 범죄 조직 (Other Criminals)",
+            "security": "높음 (High)",
+            "weaponReward": "GRX 556 (기존 #14 연동)",
+            "vehicleReward": "Gunrunner Kamacho",
+            "x": 959,
+            "y": 1150,
+            "summary": "전직 군인 출신 밀수단이 지키는 고화력 총기 창고($12,000~$13,600)로, 금고 9256·고유 소총·카마초 차량·미다스 시계를 얻습니다.",
+            "guide": "지붕 해치로 잠입해 후면 사무실 금고(#14)에 9256을 입력하고, ① 고유 소총 'GRX 556', ② 'Crowex Octane Midas' 시계, ③ 특수 차량 'Gunrunner Kamacho'를 모두 회수하세요.",
+            "origId": 41,
+            "ch": 3
+      },
+      {
+            "id": 118,
+            "category": "outpost",
+            "nameKo": "챗필드 물류 창고 거점",
+            "nameEn": "Chatfield Storage & Logistics (Other Criminals #33)",
+            "region": "리알토 제도 왁스맨 섬 서쪽 야적장 (Pay 'n' Spray 북쪽)",
+            "mission": "불법 작전 거점 #33 (금고 코드 5800 · 기존 #15 연동)",
+            "missable": false,
+            "safeCode": "5800",
+            "gang": "독립 범죄 조직 (Other Criminals)",
+            "security": "높음 (High)",
+            "weaponReward": "Quarter Mile ES9 (기존 #15 연동)",
+            "vehicleReward": "Progen Purple Drank Emerus",
+            "x": 1265,
+            "y": 1186,
+            "summary": "니트로 장착 보라색 슈퍼카 'Progen Purple Drank Emerus'와 고유 권총·금고(5800)가 있는 왁스맨 섬 핵심 거점입니다.",
+            "guide": "컨테이너 안 노트북 이메일에서 확인되는 5800으로 사무실 금고(#15)를 열고, 고유 권총 'Quarter Mile ES9'과 두 번째 컨테이너 안의 보라색 슈퍼카 'Progen Purple Drank Emerus'까지 챙기세요.",
+            "origId": 43,
+            "ch": 3
+      },
+      {
+            "id": 119,
+            "category": "outpost",
+            "nameKo": "베스푸치 저택 무기고 거점",
+            "nameEn": "Vespucci Mansion (Other Criminals #35)",
+            "region": "리알토 제도 베스푸치 섬 서쪽 저택",
+            "mission": "불법 작전 거점 #35 (기존 #19 연동 · 이중 금고 & 슈퍼카)",
+            "missable": false,
+            "safeCode": null,
+            "gang": "독립 범죄 조직 (Other Criminals)",
+            "security": "높음 (High)",
+            "weaponReward": "Kingpin Heathen (기존 #19 연동)",
+            "vehicleReward": "Progen Royal Ruby Emerus",
+            "x": 1310,
+            "y": 1081,
+            "summary": "이중 무기고 금고($9,000)와 고유 소총 'Kingpin Heathen'(#19), 루비색 슈퍼카 'Royal Ruby Emerus'를 얻는 초호화 저택 거점입니다.",
+            "guide": "저택 경비를 제압하고 무기고 금고 2개와 'Kingpin Heathen' 돌격소총(#19)을 챙긴 뒤, 정원에 세워진 잠금·추적기 없는 'Progen Royal Ruby Emerus'를 타고 교량을 건너 탈출하세요.",
+            "origId": 45,
+            "ch": 3
+      },
+      {
+            "id": 120,
+            "category": "outpost",
+            "nameKo": "[추가] 파이널 챕터: 폐쇄된 MC 창고",
+            "nameEn": "Abandoned MC Warehouse (Final Chapter Bonus)",
+            "region": "남부 바이스-데일 카운티 (햄릿 북쪽 채석장 · 에모리 애비뉴 인근)",
+            "mission": "추가 불법 작전 구역 (Vapid Rumpo · 현장 보급품)",
+            "missable": false,
+            "safeCode": null,
+            "gang": "파이널 챕터 (Final Chapter MC)",
+            "security": "보통 (Medium)",
+            "weaponReward": null,
+            "vehicleReward": "Vapid Rumpo",
+            "x": 1023,
+            "y": 1584,
+            "summary": "남부 바이스-데일 채석장 인근에 위치한 파이널 챕터의 보조 MC 창고 구역으로, 특수 밴 'Vapid Rumpo'와 마약을 확보할 수 있습니다.",
+            "guide": "아폴로 채석장·에모리 애비뉴 인근 창고를 습격해 바이커 잔당을 소탕하고 보급품 및 'Vapid Rumpo' 차량을 회수하세요. (100% 39거점 외 추가 현장 포인트)",
+            "origId": 46,
+            "ch": 3
+      },
+      {
+            "id": 121,
+            "category": "vehicle",
+            "nameKo": "트루파드 앤드류 노드의 쓰랙스 (비밀 맨션)",
+            "nameEn": "Truffade Andrew Node's Thrax",
+            "region": "스타피시 섬 남부 앤드류 노드 저택 차고 (1345, 1190)",
+            "mission": "No Flusher 태그 10개 스캔 해금",
+            "missable": false,
+            "safeCode": null,
+            "payout": "최상급 커스텀 하이퍼카",
+            "x": 1345,
+            "y": 1190,
+            "summary": "오션 비치 전역의 'No Flusher' 태그 10개를 스캔한 뒤 스타피시 섬 앤드류 노드 저택 차고로 가면 해금되는 커스텀 쓰랙스입니다.",
+            "guide": "오션 비치에서 No Flusher 태그 스캔을 마치고 남부 스타피시 섬 저택 차고를 여세요.",
+            "origId": 65,
+            "ch": 3
+      },
+      {
+            "id": 122,
+            "category": "vehicle",
+            "nameKo": "페가시 단테의 비텔로 & 치타 (POUNCE 번호판)",
+            "nameEn": "Pegassi Dante's Vitello & Cheetah (POUNCE)",
+            "region": "스타피시 섬 단테 저택(1346, 1171) · 동부 저택(1359, 1156)",
+            "mission": "Standout 하이퍼카 (키 클로너)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "커스텀 슈퍼카 2종 + 보라색 인페르누스",
+            "x": 1346,
+            "y": 1171,
+            "summary": "스타피시 섬 단테 프레시 맨션 차고의 커스텀 비텔로(키 클로너)와 동부 저택의 'POUNCE' 번호판 치타, 인근 보라색 인페르누스(1323, 1171)입니다.",
+            "guide": "스타피시 섬 한 바퀴만 돌면 바이스 시티 최고급 슈퍼카 컬렉션을 단숨에 쓸어 담을 수 있습니다.",
+            "origId": 66,
+            "ch": 3
+      },
+      {
+            "id": 123,
+            "category": "vehicle",
+            "nameKo": "피스터 클래스 액트 코메트 (스타피시 서남부)",
+            "nameEn": "Pfister Class Act Comet",
+            "region": "스타피시 섬 서남부 맨션 차고 앞 (1325, 1192)",
+            "mission": "Standout 커스텀 스포츠카 (키 클로너)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "커스텀 Pfister Comet",
+            "x": 1325,
+            "y": 1192,
+            "summary": "스타피시 섬 서남쪽 저택 차고문 두 개 사이 진입로에 주차된 고급 사양 코메트입니다.",
+            "guide": "챕터 3 키 클로너를 소지한 상태에서 신호를 복제해 탈취하세요.",
+            "origId": 67,
+            "ch": 3
+      },
+      {
+            "id": 124,
+            "category": "vehicle",
+            "nameKo": "그로티 돌체 비타 RSX & 버블검 그라울러 (리알토)",
+            "nameEn": "Grotti Dolce Vita RSX & Bubblegum Growler",
+            "region": "리알토 제도 북부 빌라 (1314, 1064)",
+            "mission": "Standout 희귀 차량 2종 (키 클로너)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "슈퍼카 RSX (등록비 $40,650) + 걸리팝 그라울러",
+            "x": 1314,
+            "y": 1064,
+            "summary": "리알토 제도 럭셔리 빌라에 주차된 'Dolce Vita RSX'와 바로 옆 부자 집 차고의 핑크 'Bubblegum Growler'(1310, 1066)입니다.",
+            "guide": "베스푸치 저택 무기고(#45) 바로 북쪽이라 무기·차량 동시 수거가 가능합니다.",
+            "origId": 68,
+            "ch": 3
+      },
+      {
+            "id": 125,
+            "category": "vehicle",
+            "nameKo": "랜디 위시리스트: 그로티 이탈리 RSX (베스푸치 섬)",
+            "nameEn": "Grotti Itali RSX (Randy's Wish List)",
+            "region": "베스푸치 섬 남부 차고 (1323, 1102)",
+            "mission": "랜디 차량 의뢰 (담장 넘어 침입)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "랜디 의뢰 고액 보상",
+            "x": 1323,
+            "y": 1102,
+            "summary": "바이스 시티와 바이스 비치 사이 베스푸치 섬 주택 차고 안에 숨겨진 그로티 이탈리 RSX입니다.",
+            "guide": "정문 대신 나무 울타리를 넘어 뒤편 차고로 진입해 문을 따고 몰고 나오세요.",
+            "origId": 69,
+            "ch": 3
+      },
+      {
+            "id": 126,
+            "category": "vehicle",
+            "nameKo": "프로젠 블랙 위도우 에메루스 (SCOOP 컨테이너)",
+            "nameEn": "Progen Black Widow Emerus",
+            "region": "포트 바이스 시티 화물 부두 컨테이너 (1383, 1274)",
+            "mission": "Standout 하이퍼카 (챕터 3 커터 툴 개봉)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "블랙 커스텀 하이퍼카 + 컨테이너 고유무기 2종",
+            "x": 1383,
+            "y": 1274,
+            "summary": "포트 바이스 시티 부두의 SCOOP 컨테이너를 커터 툴(Cut-Off Tool)로 절단하면 얻는 커스텀 블랙 에메루스입니다.",
+            "guide": "인근 컨테이너에 고유 권총 'Cargo H&L .38'과 경기관총 'Mercenary LMG 6'이 있고, 남서쪽 컨테이너(1310, 1323)엔 무리카 도미네이터도 있습니다.",
+            "origId": 70,
+            "ch": 3
+      },
+      {
+            "id": 127,
+            "category": "vehicle",
+            "nameKo": "피치아 드래곤 게이트 퓨리아 (Y 호텔 발렛)",
+            "nameEn": "Piccia Dragon Gate Furia",
+            "region": "워싱턴 비치 Y 호텔 발렛 주차장 (1504, 1026)",
+            "mission": "Standout 슈퍼카 (키 클로너)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "용 문양 커스텀 슈퍼카",
+            "x": 1504,
+            "y": 1026,
+            "summary": "워싱턴 비치 Y 호텔 입구 발렛 구역에 세워진 드래곤 게이트 에디션 퓨리아(챕터 4 이후/키 클로너) 및 버킹엄 윈저 드롭(1496, 988) 스팟입니다.",
+            "guide": "북쪽 리프 링크스 맨션(1328, 923)에는 랜디 위시리스트 '64 맘바 GT'도 스폰됩니다.",
+            "origId": 71,
+            "ch": 3
+      },
+      {
+            "id": 128,
+            "category": "vehicle",
+            "nameKo": "랜디 위시리스트: 그란포르마 조루소 & 사이퍼 (오션 비치)",
+            "nameEn": "Granforma Zorrusso & Übermacht Cypher",
+            "region": "오션 비치 해더웨이 아파트(1493, 1196) · BITE 앞 재규어(1478, 1087)",
+            "mission": "랜디 위시리스트 (미션 Clonin' Keys 연계)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "랜디 의뢰 보상 + 하이퍼카",
+            "x": 1493,
+            "y": 1196,
+            "summary": "챕터 3 미션 'Clonin' Keys, Makin' GS' 중 해더웨이 아파트 차고에서 탈취하는 조루소와, 인근 쇼어 드라이브의 사이퍼·BITE 앞 오셀롯 주귤라(1478, 1087)입니다.",
+            "guide": "오션 비치 해변 도로를 따라 주귤라와 사이퍼를 순찰하듯 찾기 쉽습니다.",
+            "origId": 72,
+            "ch": 3
+      },
+      {
+            "id": 129,
+            "category": "vehicle",
+            "nameKo": "프로젠 허니콤 에메루스 & 립글로스 비텔로 (Dolos 렌터카)",
+            "nameEn": "Progen Honeycomb Emerus & Lipgloss Vitello",
+            "region": "크로스타운 병원 맞은편 Dolos Exotic Car Rental (1129, 1177)",
+            "mission": "Standout 하이퍼카 2종 (키 클로너)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "허니콤 에메루스 + 걸리팝 비텔로",
+            "x": 1129,
+            "y": 1177,
+            "summary": "바이스 시티 병원 맞은편 고급 렌터카(Dolos Exotic Car Rental) 주차장에 나란히 세워진 하이퍼카 2종입니다.",
+            "guide": "키 클로너로 도난 경보를 무력화한 뒤 바로 몰고 나오면 2종을 한 장소에서 확보할 수 있습니다.",
+            "origId": 73,
+            "ch": 3
+      },
+      {
+            "id": 130,
+            "category": "vehicle",
+            "nameKo": "페가시 '96 인페르누스 & 그래피티 코케트 D10",
+            "nameEn": "Pegassi Infernus '96 & Invetero Coquette D10 (Graffiti)",
+            "region": "크로스타운 경찰서 7층(1178, 1120) · 베이사이드(1209, 1051)",
+            "mission": "랜디 차량 의뢰 & Standout 스포츠카",
+            "missable": false,
+            "safeCode": null,
+            "payout": "클래식 '96 인페르누스 · 그래피티 D10",
+            "x": 1178,
+            "y": 1120,
+            "summary": "크로스타운 경찰서 주차타워 7층에 압류된 '96 인페르누스와 베이사이드의 그래피티 도색 코케트 D10(1209, 1051)입니다.",
+            "guide": "경찰서 주차장은 경찰차가 게이트를 열 때 틈타 진입하고, 탈출 시 스턴트 점프 램프로 뛰어내리면 쾌적합니다.",
+            "origId": 74,
+            "ch": 3
+      },
+      {
+            "id": 131,
+            "category": "vehicle",
+            "nameKo": "랜디 위시리스트: 브라바도 밴시 & 피스터 그라울러 (쇼룸)",
+            "nameEn": "Bravado Banshee & Pfister Growler (Southside Showrooms)",
+            "region": "북동 사우스사이드 선라이즈 프리미엄 오토 (1056, 1498)",
+            "mission": "랜디 위시리스트 (전시장 유리 돌파 탈취)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "브라바도 밴시 · 그라울러 · 발러 ST-D",
+            "x": 1056,
+            "y": 1498,
+            "summary": "사우스사이드 북동쪽 Sunrise Premium Autos 전시장 유리창을 깨고 몰고 나오는 밴시와 옆 Marlin Motors의 그라울러, 남쪽 볼러 ST-D(1040, 1516)입니다.",
+            "guide": "쇼룸 유리를 깨고 탈취하면 즉시 경찰 수배가 뜨므로 북쪽 고속도로 램프 방향을 미리 확인하세요.",
+            "origId": 75,
+            "ch": 3
+      },
+      {
+            "id": 132,
+            "category": "vehicle",
+            "nameKo": "그란포르마 쓰나미 조루소 & 피치아 퓨리아 (피콕 에스테이츠)",
+            "nameEn": "Granforma Tsunami Zorrusso & Piccia Furia",
+            "region": "남부 피콕 에스테이츠 대저택 차고 (1109, 1570 / 1106, 1544)",
+            "mission": "랜디 위시리스트 / Standout (키 클로너)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "쓰나미 조루소 · 퓨리아 · 돌체 비타 RSX",
+            "x": 1109,
+            "y": 1570,
+            "summary": "바이스 시티 남단 부촌 피콕 에스테이츠 저택 차고에 밀집한 초고급 슈퍼카 3종 구역입니다.",
+            "guide": "Palladia Ln 저택(1106, 1544)은 정문을 피하고 왼쪽 생울타리를 넘어 키 클로너로 차고를 여세요.",
+            "origId": 76,
+            "ch": 3
+      },
+      {
+            "id": 133,
+            "category": "vehicle",
+            "nameKo": "페가시 토로스 · 비텔로 · 코튼 캔디 데바니티",
+            "nameEn": "Pegassi Toros (Tequesta) & Vitello / Cotton Candy Devanity",
+            "region": "테퀘스타 18:30(1238, 1369) · 웨이닝 샌즈 빌라(1259, 683)",
+            "mission": "랜디 위시리스트 & 걸리팝 컬렉션",
+            "missable": false,
+            "safeCode": null,
+            "payout": "고급 SUV/슈퍼카 3종",
+            "x": 1238,
+            "y": 1369,
+            "summary": "저녁 6시 30분경 테퀘스타 Pegassi Residences 앞에 서는 토로스(경비 주의)와 동북부 웨이닝 샌즈의 비텔로·데바니티(1259, 683)입니다.",
+            "guide": "웨이닝 샌즈에서는 보석상 2곳(#63)을 털고 빌라 담장을 넘어 키 클로너로 비텔로를 훔치기 좋습니다.",
+            "origId": 77,
+            "ch": 3
+      },
+      {
+            "id": 134,
+            "category": "vehicle",
+            "nameKo": "모세 의뢰 #7: '74 디클라스 바모스 (루목스 차고 코드 2727)",
+            "nameEn": "'74 Declasse Vamos (Code 2727) & Millport Tempesta",
+            "region": "루목스 카운티 그레이슨 로클리지 Rd (574, 409)",
+            "mission": "모세 마지막 차량 의뢰 (차고 코드 2727)",
+            "missable": false,
+            "safeCode": "2727",
+            "payout": "모세 올클리어('Emperor Sultan' 해금)",
+            "x": 574,
+            "y": 409,
+            "summary": "모세의 마지막 7번째 차량 의뢰 타깃으로, 그레이슨 외곽 차고 키패드에 2727을 입력해야 회수할 수 있습니다.",
+            "guide": "차고 키패드 2727 입력 후 바모스를 몰고 포트 겔혼 모세 차고로 복귀하면 보상 차량 'Moses' Sultan'을 받습니다.",
+            "origId": 78,
+            "ch": 3
+      },
+      {
+            "id": 135,
+            "category": "missable",
+            "nameKo": "Y 호텔 701호 은신처 & 산티노 컨시어지",
+            "nameEn": "The Y Hotel Room 701 & Santino's Concierge",
+            "region": "워싱턴 비치 Y 호텔 701호 (1502, 989)",
+            "mission": "Ocean Beach ~ Sunset (챕터 4 거점)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1502,
+            "y": 989,
+            "summary": "챕터 4의 메인 거점인 Y 호텔 스위트룸과 컨시어지 산티노의 차량·의상 서비스입니다. (챕터 4 'Sunset' 진행 전까지 이용 가능)",
+            "guide": "객실 옷장에서 챕터 4 전용 의상(얼티밋 Good Time Gear 포함)을 착용할 수 있으며, 'Making Gainz' 시작 전까지 공개 데이트 이벤트를 모두 마치는 것이 좋습니다.",
+            "origId": 1,
+            "ch": 4
+      },
+      {
+            "id": 136,
+            "category": "missable",
+            "nameKo": "클럽 VYB 헤드라이너 VIP $50,000 & 브래스 너클",
+            "nameEn": "Headliners VIP Table ($50k) & Brass Knuckles",
+            "region": "오션 비치 VYB 나이트클럽 (Y 호텔 건너편, 1494, 1068)",
+            "mission": "Headliners (필수 메인 미션 · VCIA 선행 조건)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "$50,000 + 브래스 너클",
+            "x": 1494,
+            "y": 1068,
+            "summary": "VCIA 테이크다운 해금을 위해 반드시 완료해야 하는 필수 메인 미션입니다(놓칠 수 없음). 단, VIP 테이블에 게임 개발자를 배정해 $50,000을 챙기는 선택은 리플레이 불가로 1회성입니다.",
+            "guide": "먼저 게임 개발자를 입장시켜 $50,000을 받은 뒤 'Free Up a Table'로 교체하면 최대 수익을 챙길 수 있습니다. 2층 거한 격투 승리 시 제이슨이 브래스 너클을 영구 보유합니다.",
+            "origId": 2,
+            "ch": 4
+      },
+      {
+            "id": 137,
+            "category": "missable",
+            "nameKo": "나쁜 운전자! 펠리페 생사 선택 (처치 $20k vs 차량)",
+            "nameEn": "Bad Driver! (Find Felipe — Choice)",
+            "region": "루목스 카운티 밀포트 술집 (1115, 453)",
+            "mission": "Bad Driver! (Ch.3 완벽 실패 시 발생 · Power Play 이전 놓치면 불가)",
+            "missable": true,
+            "safeCode": null,
+            "payout": "$20,000 또는 펠리페의 차량",
+            "x": 1115,
+            "y": 453,
+            "summary": "Ch.3 '카르텔 습격'에서 완벽한 습격에 실패해 펠리페가 도주했을 때만 'Party Hard' 이후 안드레아에게 받는 선택 미션입니다. 'Power Play' 시작 시 영구 소멸합니다.",
+            "guide": "화장실에서 도망치는 펠리페의 다리를 쏴 제압한 뒤 ① 처치 시 안드레아에게 $20,000 수령, ② 살려주면 추후 'Collect Felipe's Gift'로 '80 임페일러를 획득합니다.",
+            "origId": 3,
+            "ch": 4
+      },
+      {
+            "id": 138,
+            "category": "missable",
+            "nameKo": "샤이나 긴급 픽업 (루시아 전용 · 시간제한)",
+            "nameEn": "This Is a Free Call From... (Pick Up Shayna)",
+            "region": "바이스-데일 교도소/외곽 픽업 지점 (1040, 1255)",
+            "mission": "선택 미션 (루시아 전용 · 모래시계 놓치면 불가)",
+            "missable": true,
+            "safeCode": null,
+            "triggerTime": "모래시계 시간제한 · 루시아 단독",
+            "x": 1040,
+            "y": 1255,
+            "summary": "챕터 4 중반 루시아에게 모래시계 아이콘으로 뜨는 시간제한 미션입니다. 오래 방치하면 영구 사라집니다.",
+            "guide": "지도에 모래시계 아이콘이 뜨자마자 루시아로 전환(십자키 우측+R1)해 바로 수행하세요.",
+            "origId": 4,
+            "ch": 4
+      },
+      {
+            "id": 139,
+            "category": "missable",
+            "nameKo": "메킹 게인즈 스테로이드 선택 (체형 변화 · 매체 이견)",
+            "nameEn": "Making Gainz (Nate's Steroid Choice)",
+            "region": "스톡야드 라울 계획실 & 체육관 (1200, 999)",
+            "mission": "Making Gainz (루시아 전용 · 선택 분기)",
+            "missable": true,
+            "safeCode": null,
+            "x": 1200,
+            "y": 999,
+            "summary": "네이트의 스테로이드를 수락하면 헬스장 미니게임이 쉬워지고 근육·핏줄이 강조되지만, 지속 여부는 매체 간 이견이 있습니다(PowerPyx: 영구 vs Eurogamer·Game Rant: 미접종도 레벨 5 도달 가능, 시간·Ch.5 경과 시 핏줄·효과 소멸).",
+            "guide": "매체별 해석이 다르므로 원치 않거나 비교를 원한다면 아약스 헬스장 입장 전 수동 세이브를 남겨두고 선택하세요.",
+            "origId": 5,
+            "ch": 4
+      },
+      {
+            "id": 140,
+            "category": "missable",
+            "nameKo": "에디 아코스타 파티 & 선셋(Sunset) 분기점",
+            "nameEn": "Eddie Acosta's Party & Point of No Return (Sunset)",
+            "region": "워싱턴 비치 Y 호텔 프론트 (1495, 1010)",
+            "mission": "Sunset 진입 전 수동 세이브 필수!",
+            "missable": true,
+            "safeCode": null,
+            "x": 1495,
+            "y": 1010,
+            "summary": "'VCIA Takedown' 이후 'Tie Up Loose Ends'가 마지막 자유 탐험 구간입니다. 'Sunset'을 시작하면 챕터 5 중반까지 자유 탐험이 잠깁니다.",
+            "guide": "발렌티나에게 전화하기 전 야스마니의 금고 강도('That's Where The Money Is...')와 에디 아코스타 파티(단독 방문), 챕터 4 한정 보상들을 모두 마무리하고 수동 저장하세요.",
+            "origId": 6,
+            "ch": 4
+      },
+      {
+            "id": 141,
+            "category": "weapon",
+            "nameKo": "프란시스코의 LMG-6 (공항 활주로 한정 · 놓치면 불가)",
+            "nameEn": "Francisco's LMG-6 (100-Round LMG)",
+            "region": "VCIA 공항 활주로 (982, 1330)",
+            "mission": "VCIA Takedown (안드레아 엄호 중 획득 · 놓치면 불가)",
+            "missable": true,
+            "safeCode": null,
+            "payout": "100발 특수 경기관총 (미션 보상 $250,000)",
+            "x": 982,
+            "y": 1330,
+            "summary": "챕터 4 피날레 'VCIA Takedown' 후반, 가방을 비행기에 싣고 제이슨으로 안드레아를 엄호할 때 활주로 바닥에 떨어져 있는 100발 경기관총입니다.",
+            "guide": "미션 재플레이가 없으므로 활주로 전투 중 반드시 바닥에서 직접 주워 인벤토리에 넣어야 영구 해금됩니다. (오마르를 죽이지 말고 제압하면 프로페셔널 보너스 유지)",
+            "origId": 7,
+            "ch": 4
+      },
+      {
+            "id": 142,
+            "category": "weapon",
+            "nameKo": "록시 & 배-럭스 W-10 SMG 2종 (+$6,000)",
+            "nameEn": "Roxy's & Bae-Luxe's W-10 Variants",
+            "region": "테퀘스타 프로모션 촬영지 (1135, 1377)",
+            "mission": "Photo/Shoot (3대 목표 완료 보상)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "$6,000 + 고유 SMG 2정",
+            "x": 1135,
+            "y": 1377,
+            "summary": "드레콴의 'Photo/Shoot' 미션에서 3가지 목표를 모두 완수하면 $6,000과 함께 다이메즈 듀오의 고유 W-10 SMG 2종을 획득합니다.",
+            "guide": "추격전 도중 차량이 건물로 들어가면 바이크에 탄 루시아로 전환해 추격하고, 고가 아래 좌우 매복 차량을 주의하세요.",
+            "origId": 8,
+            "ch": 4
+      },
+      {
+            "id": 143,
+            "category": "weapon",
+            "nameKo": "파일럿 피트의 KZ-59 (격납고 뒷방)",
+            "nameEn": "Pilot Pete's KZ-59",
+            "region": "레너드 카운티 선다운 개인 비행장 (1150, 697)",
+            "mission": "The Last Mile: Passing the Torch (제이슨 전용)",
+            "missable": false,
+            "safeCode": "3718",
+            "x": 1150,
+            "y": 697,
+            "summary": "'Pool Day' 이후 파일럿 피트가 제이슨에게 연락해 시작하는 Strangers & Freaks 임무 중 격납고 붉은 문 뒤 테이블에서 얻는 고유 소총입니다.",
+            "guide": "같은 뒷방에 비밀번호 3718 금고(#15)가 함께 있으므로 놓치지 말고 둘 다 챙기세요.",
+            "origId": 9,
+            "ch": 4
+      },
+      {
+            "id": 144,
+            "category": "weapon",
+            "nameKo": "리틀 프렌드 W-10 (선라이트 모텔 2층)",
+            "nameEn": "Little Friend W-10",
+            "region": "오션 비치 쇼어 드라이브 Sunlite Motel (1487, 1194)",
+            "mission": "오픈 월드 고유 무기 (2층 객실)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1487,
+            "y": 1194,
+            "summary": "오션 비치 쇼어 드라이브 선라이트 모텔 2층 객실에서 획득하는 고유 기관단총(SMG)입니다.",
+            "guide": "Y 호텔에서 남쪽 오션 비치 해안도로를 따라 내려오면 바로 찾을 수 있습니다.",
+            "origId": 10,
+            "ch": 4
+      },
+      {
+            "id": 145,
+            "category": "weapon",
+            "nameKo": "IAA SMS-01 (아이치 콘도 옥상)",
+            "nameEn": "IAA SMS-01",
+            "region": "워싱턴 비치 노스사이드 Ave Aichi Condominiums (1498, 993)",
+            "mission": "오픈 월드 고유 저격소총 (옥상 최고점)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1429,
+            "y": 907,
+            "summary": "워싱턴 비치 Y 호텔 바로 서쪽 아이치 콘도 옥상 최상단에서 얻는 첨단 IAA 특수 저격소총입니다.",
+            "guide": "오션 비치/워싱턴 비치 호텔 옥상 헬기(#32 인근)를 이용해 바로 옥상으로 착륙하면 손쉽게 획득합니다.",
+            "origId": 11,
+            "ch": 4
+      },
+      {
+            "id": 146,
+            "category": "weapon",
+            "nameKo": "인터널 어페어스 FF-SR (최고층 빌딩 옥상)",
+            "nameEn": "Internal Affairs FF-SR",
+            "region": "워싱턴 비치 노스사이드 Ave 초고층 빌딩 옥상 (1492, 996)",
+            "mission": "오픈 월드 고유 정밀소총",
+            "missable": false,
+            "safeCode": null,
+            "x": 1443,
+            "y": 916,
+            "summary": "아이치 콘도 바로 옆 노스사이드 애비뉴 최고층 스카이스크래퍼 옥상에서 회수하는 또 다른 IAA 계열 고유 무기입니다.",
+            "guide": "헬기로 옥상에 착륙해 두 개의 옥상 고유 무기를 한 번에 챙기세요.",
+            "origId": 12,
+            "ch": 4
+      },
+      {
+            "id": 147,
+            "category": "weapon",
+            "nameKo": "루소의 1922 권총 (대통령 제1벙커)",
+            "nameEn": "Russo's 1922 Pistol",
+            "region": "샤크투스 섬 대통령 제1벙커 (웨이닝 샌즈 북쪽, 1280, 586)",
+            "mission": "미스터리 벙커 & 금고 (문 010317 · 금고 2975)",
+            "missable": false,
+            "safeCode": "2975",
+            "x": 1280,
+            "y": 586,
+            "summary": "다운타운 Friends of Freedom에서 이어지는 대통령 벙커 미스터리의 제1벙커 금고(코드 2975)에서 얻는 조 루소 대통령의 1922 권총입니다. (2341은 무전기 숫자 5297을 재배열하는 Protocol #2 규칙 번호)",
+            "guide": "금고 안 'OBSESS' 사진 단서는 북부 마리아나 빅 파인의 제2벙커(085355)로 이어집니다.",
+            "origId": 13,
+            "ch": 4
+      },
+      {
+            "id": 148,
+            "category": "weapon",
+            "nameKo": "머니메이커 W-10 & 콕로치 익스트림 556 (테퀘스타)",
+            "nameEn": "Moneymaker W-10 & Cockroach Xtreme 556",
+            "region": "테퀘스타 총기상(1106, 1378) · 선라이즈 모텔 차고(1135, 1377)",
+            "mission": "상점 구매($1,557) & 모텔 뒤 차고 스폰",
+            "missable": false,
+            "safeCode": null,
+            "x": 1106,
+            "y": 1378,
+            "summary": "테퀘스타 Guns & Ammo에서 구매하는 Moneymaker W-10($1,557)과, 테퀘스타 선라이즈 모텔 뒤 창고 차고의 Cockroach Xtreme 556입니다.",
+            "guide": "챕터 4 테퀘스타 미션 진행 중 두 무기를 모두 챙겨두면 화력이 크게 오릅니다.",
+            "origId": 14,
+            "ch": 4
+      },
+      {
+            "id": 149,
+            "category": "safe",
+            "nameKo": "파일럿 피트 격납고 금고 (코드 3718)",
+            "nameEn": "Pilot Pete's Hangar Safe (3718)",
+            "region": "레너드 카운티 선다운 개인 비행장 (1147, 699)",
+            "mission": "The Last Mile: Passing the Torch (제이슨 전용)",
+            "missable": false,
+            "safeCode": "3718",
+            "x": 1147,
+            "y": 699,
+            "summary": "파일럿 피트의 첫 임무에서 격납고 붉은 문 뒤 방에 있는 금고입니다. 비밀번호 3718을 입력해 현금을 챙기세요.",
+            "guide": "테이블 위 Pete's KZ-59 소총(#9)과 함께 회수하는 것을 잊지 마세요.",
+            "origId": 15,
+            "ch": 4
+      },
+      {
+            "id": 150,
+            "category": "safe",
+            "nameKo": "대통령 제1벙커 문 & 금고 (문 010317 · 금고 2975)",
+            "nameEn": "President's Bunker Door (010317) & Safe (2975)",
+            "region": "샤크투스 섬 (웨이닝 샌즈 북쪽 작은 섬, 1274, 589)",
+            "mission": "비밀 벙커 미스터리 1단계",
+            "missable": false,
+            "safeCode": "010317 / 2975",
+            "x": 1274,
+            "y": 589,
+            "summary": "샤크투스 섬 뒤편 대통령 벙커 문 키패드(010317, 조 루소 생일)와 내부 금고(2975)입니다. 책상 서류의 2341은 무전기 숫자(5297)를 재배열하는 Protocol #2 순서입니다.",
+            "guide": "보트나 헬기로 리틀 하딘 섬 남쪽 모래섬에 접근해 문에 010317을 입력하고, 내부 금고에는 2975를 입력해 루소의 1922 권총과 'OBSESS' 사진을 회수하세요.",
+            "origId": 16,
+            "ch": 4
+      },
+      {
+            "id": 151,
+            "category": "safe",
+            "nameKo": "대통령 제2벙커 & 세뇌 퍼즐 (해치 085355 · 키패드 090607)",
+            "nameEn": "President's Second Bunker & Brainwashing Puzzle",
+            "region": "북부 마리아나 빅 파인 숲 (602, 1453)",
+            "mission": "비밀 벙커 2단계 (무료 탱크 + Cold War 556 + Brainwasher 1922)",
+            "missable": false,
+            "safeCode": "085355 / 090607",
+            "x": 602,
+            "y": 1453,
+            "summary": "빅 파인 나무 옆 해치 키패드에 OBSESS(085355)를 입력해 진입하는 제2벙커로, 세뇌 루프 과거 리셉션 키패드(090607)와 컴퓨터 로그인(President Russo 0612)으로 진행하며 무료 탱크·고유무기 2종을 얻습니다.",
+            "guide": "해치에 085355 입력 → 세뇌 루프 내 과거 리셉션 오른쪽 키패드에 090607 입력 → 컴퓨터 로그인 비밀번호에 'President Russo 0612'(공백 포함)를 입력한 뒤 미래 실험실에서 Brainwasher 1922까지 회수하세요.",
+            "origId": 17,
+            "ch": 4
+      },
+      {
+            "id": 152,
+            "category": "safe",
+            "nameKo": "No Flusher 은신처 차고 (앤드류 노드 주소)",
+            "nameEn": "No Flusher Hideout Garage",
+            "region": "오션 비치 잠긴 차고 (1490, 1187)",
+            "mission": "No Flusher 태그 10개 스캔 후 해금",
+            "missable": false,
+            "safeCode": null,
+            "x": 1490,
+            "y": 1187,
+            "summary": "No Flusher 태그 10개를 스캔하면 문자 안내가 오는 오션 비치 차고로, 내부 컴퓨터에서 트루파드 쓰랙스 위치를 얻습니다.",
+            "guide": "문 옆 메모 뒷면에서 차고 비밀번호를 확인하고 안쪽 PC로 스타피시 섬 앤드류 노드의 주소를 해금하세요.",
+            "origId": 18,
+            "ch": 4
+      },
+      {
+            "id": 153,
+            "category": "safe",
+            "nameKo": "사우스사이드 스토리지 차고 (1010 치타 보상)",
+            "nameEn": "Southside Storage Garage (1010 Murals)",
+            "region": "살튼 남단 슬레이터 토잉 북쪽 (1074, 1373)",
+            "mission": "1010 벽화 5종 수집 완료 보상",
+            "missable": false,
+            "safeCode": null,
+            "x": 1074,
+            "y": 1373,
+            "summary": "5개의 '1010 Mural'을 모두 스캔하면 열리는 차고로, 희귀 차량 '1010 Cheetah'가 보관되어 있습니다.",
+            "guide": "벽화 5종 완료 후 키패드 차고를 열어 커스텀 치타를 확보하세요.",
+            "origId": 19,
+            "ch": 4
+      },
+      {
+            "id": 154,
+            "category": "treasure",
+            "nameKo": "아작스 짐: 잡지 Remote Strike & 트라우마 룸",
+            "nameEn": "Ajax Gym — Remote Strike Magazine",
+            "region": "워싱턴 비치 펜마치 섬 Ajax Gym (1427, 1020)",
+            "mission": "탐험 수집 (잡지 · 챕터 4 스토리로 해금)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1427,
+            "y": 1020,
+            "summary": "챕터 4 미션 'Heavy Lifting' 이후 자유 출입이 열리는 Ajax Gym 라커룸 옆 당구대 위의 수집 잡지 'Remote Strike'입니다.",
+            "guide": "루시아로 체육관 트라우마 플로어 라커 구역 당구대를 확인하면 수집 카운트에 반영됩니다.",
+            "origId": 25,
+            "ch": 4
+      },
+      {
+            "id": 155,
+            "category": "treasure",
+            "nameKo": "웨이닝 샌즈 운석 & 요양원 'Sands of Time'",
+            "nameEn": "Waning Sands Meteorite & Book Swap",
+            "region": "웨이닝 샌즈 해변 요양원 책상 (1261, 687)",
+            "mission": "탐험 수집 (운석 + 책 교환 1258, 784)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1261,
+            "y": 687,
+            "summary": "바인우드 비치 인접 요양원 리셉션 데스크 위의 운석 파편과 남쪽 책 교환 포인트(Outback Gas Junkie, 1258, 784)입니다.",
+            "guide": "요양원 바로 동쪽 해변 명상 스팟(1301, 629)과 웨이닝 샌즈 드론 레이스(1210, 798)도 함께 챙기세요.",
+            "origId": 26,
+            "ch": 4
+      },
+      {
+            "id": 156,
+            "category": "treasure",
+            "nameKo": "BURG 해저 연구 시설 #2 (리틀 하딘 섬 동쪽)",
+            "nameEn": "BURG Facility #2 (East of Little Hardin Island)",
+            "region": "리틀 하딘 섬 동쪽 심해 (1354, 564)",
+            "mission": "수중 발견 33종 (운석 + 고대 팔찌)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1354,
+            "y": 564,
+            "summary": "동부 해역의 유일한 BURG 해저 시설로, 내부 운석과 시설 바로 아래 'Belpoint Strait' 세트 고대 팔찌가 있습니다.",
+            "guide": "수심이 깊으므로 스쿠버 장비를 착용하고 하강하세요. 웨이닝 샌즈/선다운 비치에서 보트로 바로 이동 가능합니다.",
+            "origId": 27,
+            "ch": 4
+      },
+      {
+            "id": 157,
+            "category": "treasure",
+            "nameKo": "크라켄 해저 조각상 & 미니 아서 모건 이스터에그",
+            "nameEn": "Kraken Sculpture & Tiny Arthur Morgan",
+            "region": "글로리아나 키 남동 심해(1553, 1445) · 프론티어 골프(1217, 777)",
+            "mission": "수중 발견 33종 & RDR2 이스터에그",
+            "missable": false,
+            "safeCode": null,
+            "x": 1553,
+            "y": 1445,
+            "summary": "글로리아나 키 남동쪽 바다 아래 거대 크라켄 조각상(수중 발견)과 웨이닝 샌즈 미니골프장의 작은 아서 모건 피규어입니다.",
+            "guide": "오션 비치 부두에서 동남쪽으로 쾌속정을 몰아 글로리아나 키 너머 심해를 잠수하세요.",
+            "origId": 28,
+            "ch": 4
+      },
+      {
+            "id": 158,
+            "category": "vehicle",
+            "nameKo": "시츠 타이푼 스쿠알로 보트 (얼티밋 · 챕터 4 한정)",
+            "nameEn": "Shitzu Typhoon Squalo (Ultimate Edition)",
+            "region": "워싱턴 비치 Y 호텔 인근 운하 부두 (1471, 1024)",
+            "mission": "얼티밋 에디션 한정 보트 (Sunset 전 놓치면 불가!)",
+            "missable": true,
+            "safeCode": null,
+            "payout": "핑크·블루 커스텀 보트 + 폭발물 상자",
+            "x": 1471,
+            "y": 1024,
+            "summary": "얼티밋 에디션 구매자가 챕터 4 동안만 Y 호텔 옆 운하 부두에서 수령할 수 있는 한정 고속 보트입니다.",
+            "guide": "지도 인덱스 'Personal' 항목에서 위치를 확인하고, 'Sunset'으로 넘어가기 전 반드시 한 번 탑승/회수하세요.",
+            "origId": 36,
+            "ch": 4
+      },
+      {
+            "id": 159,
+            "category": "vehicle",
+            "nameKo": "펠리페의 선물 차량 & 빅 샷 볼러 ST-D",
+            "nameEn": "Felipe's Gift Vehicle & Baller ST-D 'Big Shot'",
+            "region": "워싱턴 비치 북부 고급 아파트 앞 (1453, 955)",
+            "mission": "Bad Driver! 펠리페 생존 선택 보상",
+            "missable": false,
+            "safeCode": null,
+            "payout": "희귀 차량 2종",
+            "x": 1453,
+            "y": 955,
+            "summary": "'Bad Driver!'에서 펠리페를 살려주면 추후 'Collect Felipe's Gift'로 받는 차량과, 워싱턴 비치 고급 아파트 앞 XL 골드 림 볼러 ST-D입니다.",
+            "guide": "돈($20,000)이 급하지 않다면 차량 컬렉션을 위해 펠리페를 살려주는 편이 유리합니다.",
+            "origId": 37,
+            "ch": 4
+      },
+      {
+            "id": 160,
+            "category": "vehicle",
+            "nameKo": "골드 스카라브 윈저 & '64 코케트 (바인우드·선다운 비치)",
+            "nameEn": "Gold Scarab Windsor & Invetero '64 Coquette",
+            "region": "바인우드 비치(1336, 784) · 선다운 비치(1264, 624)",
+            "mission": "Standout 희귀 차량 (동부 해안)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "황금 스카라브 윈저 · 클래식 코케트",
+            "x": 1336,
+            "y": 784,
+            "summary": "선다운·바인우드 해변 리조트 일대에서 스폰되는 희귀 도색 'Gold Scarab Windsor'와 클래식 '64 Coquette입니다.",
+            "guide": "선다운 비행장(파일럿 피트 임무) 오가는 길에 해변가를 따라 바로 확보할 수 있습니다.",
+            "origId": 38,
+            "ch": 4
+      },
+      {
+            "id": 161,
+            "category": "missable",
+            "nameKo": "테퀘스타 리트리트 페가시 레지던스 펜트하우스",
+            "nameEn": "Pegassi Residences Penthouse (Chapter 5 Base)",
+            "region": "테퀘스타 리트리트 페가시 레지던스 (1248, 1356)",
+            "mission": "Bird in the Hand 이후 챕터 5~엔딩 후 메인 거점",
+            "missable": false,
+            "safeCode": null,
+            "x": 1248,
+            "y": 1356,
+            "summary": "챕터 5 첫 미션 이후 게임 끝까지 사용하는 최고급 펜트하우스 거점입니다. (초반 'Operation Savage Glory' 전까지는 무기 잠금·외출 제한)",
+            "guide": "'Operation Savage Glory'를 완료하면 기존 장비가 복구되고 'Honest Abe' 이후 자유 탐험이 완전히 열립니다.",
+            "origId": 1,
+            "ch": 5
+      },
+      {
+            "id": 162,
+            "category": "missable",
+            "nameKo": "버드 인 더 핸드: 지붕 해치 무탐지 & 펜트하우스 잠금",
+            "nameEn": "Bird in the Hand (Roof Hatch Professional Bonus)",
+            "region": "테퀘스타 리트리트 (1255, 1345)",
+            "mission": "Bird in the Hand (놓칠 수 있는 프로페셔널 보너스)",
+            "missable": true,
+            "safeCode": null,
+            "x": 1255,
+            "y": 1345,
+            "summary": "챕터 5 개막 미션에서 지붕 해치 침투 시 들키지 않고 완료하면 프로페셔널 보너스를 얻습니다. (미션 재플레이 불가)",
+            "guide": "챕터 5 진입 직후 수동 세이브를 따로 만들어 두면 초기 3미션 구간의 보너스·선택지를 안전하게 노릴 수 있습니다.",
+            "origId": 2,
+            "ch": 5
+      },
+      {
+            "id": 163,
+            "category": "missable",
+            "nameKo": "도기 백: 크루즈선 파란 창고 문 현금 (챕터 5 전용)",
+            "nameEn": "Doggie Bag — Cruise Ship Storage Cash",
+            "region": "포트 바이스 시티 크루즈선 선박 창고 (1415, 1295)",
+            "mission": "Doggie Bag (챕터 5 미션 전용 · 놓치면 불가)",
+            "missable": true,
+            "safeCode": null,
+            "payout": "챕터 5 전용 비밀 현금",
+            "x": 1415,
+            "y": 1295,
+            "summary": "챕터 5 미션 'Doggie Bag'에서 크루즈선에 승선(Board the Ship)했을 때 파란 Storage 문을 스냅 건(Snap Gun)으로 따고 줍는 챕터 한정 현금입니다.",
+            "guide": "비니와 마약 탐지견 로코 작전을 진행할 때 파란 창고 문을 지나치지 말고 스냅 건으로 열어 현금을 챙기세요.",
+            "origId": 3,
+            "ch": 5
+      },
+      {
+            "id": 164,
+            "category": "missable",
+            "nameKo": "VC 베이비: 마티아 화해 선택 & 병원 타임 보너스",
+            "nameEn": "VC Baby — Mattia Reconciliation Choice",
+            "region": "테퀘스타 ~ 바이스 시티 (1265, 1350)",
+            "mission": "VC Baby (일회성 선택 · 거절 시 영구 소실)",
+            "missable": true,
+            "safeCode": null,
+            "x": 1265,
+            "y": 1350,
+            "summary": "마티아(Mattia)의 부탁을 수락해 시간 내 병원에 도착하면 제이슨과 마티아의 유일한 화해 컷신을 볼 수 있습니다.",
+            "guide": "부탁을 거절하면 미션과 화해 이벤트가 영구히 사라지므로 100% 스토리 감상을 위해 반드시 도와주세요.",
+            "origId": 4,
+            "ch": 5
+      },
+      {
+            "id": 165,
+            "category": "missable",
+            "nameKo": "어니스트 아베: $150,000 지불 & 최종 포인트 오브 노 리턴",
+            "nameEn": "Honest Abe ($150,000 Fee) & Final Point of No Return",
+            "region": "다운타운 루크레티아 로펌 — 아베 사무실 (1165, 1258)",
+            "mission": "Honest Abe → Protective Custody 진입 전 수동 저장 필수!",
+            "missable": true,
+            "safeCode": null,
+            "payout": "$150,000 변호사 비용 지불",
+            "x": 1165,
+            "y": 1258,
+            "summary": "아베 사무실 밖 'proceed' 확인을 누르면 마지막 2개 미션(Unfinished Business / Protective Custody → The End of the Road)이 엔딩까지 논스톱 진행됩니다.",
+            "guide": "반드시 $150,000을 마련하고 엔딩 조건을 점검한 뒤, 아베 사무실 앞에서 별도 수동 세이브를 남긴 후 진행하세요.",
+            "origId": 5,
+            "ch": 5
+      },
+      {
+            "id": 166,
+            "category": "missable",
+            "nameKo": "엔딩 분기 · 관계·저축 $2M·성향 & 멘데스 선택",
+            "nameEn": "Endings: Méndez Choice, Savings $2M & Bridge/Tower Routes",
+            "region": "바이스 시티 최종 결전 구역 (1195, 1265)",
+            "mission": "Protective Custody → The End of the Road (8개 멀티 엔딩)",
+            "missable": true,
+            "safeCode": null,
+            "x": 1195,
+            "y": 1265,
+            "summary": "엔딩 8개 루트는 ① 두 사람 관계, ② Family Savings 입금 잔액(최종 기준 $2,000,000 — 엔딩 7·8 분기), ③ 범죄 성향(Irredeemable 주의)과 1차 선택(멘데스 Shoot vs Take Deal)·2차 다리/타워 선택에 따라 갈립니다.",
+            "guide": "피날레 시작 시 체킹 잔액은 사라지고 Family Savings 입금분만 인정됩니다. 최선의 결말을 원한다면 아베 사무실 진입 전 관계도 상승, $2,000,000 입금, 'Irredeemable' 회피를 모두 확인한 뒤 수동 세이브하세요.",
+            "origId": 6,
+            "ch": 5
+      },
+      {
+            "id": 167,
+            "category": "weapon",
+            "nameKo": "더 패트리아크 DRX (칼라가 저수지 침몰 차량)",
+            "nameEn": "The Patriarch DRX",
+            "region": "칼라가 저수지 서남단 물속 차량 옆 (883, 446)",
+            "mission": "오픈 월드 고유 전술 권총 (운석 파편 인근)",
+            "missable": false,
+            "safeCode": null,
+            "x": 883,
+            "y": 446,
+            "summary": "마운트 칼라가 저수지 서남쪽 물속에 가라앉은 차량 옆에서 회수하는 고유 전술 권총입니다.",
+            "guide": "인근 크레이터 운석 파편과 함께 100% 마무리 시 회수하기 좋습니다.",
+            "origId": 7,
+            "ch": 5
+      },
+      {
+            "id": 168,
+            "category": "weapon",
+            "nameKo": "탈랄로코 단검 (에버그린 오두막 2층)",
+            "nameEn": "Tallaloko Knife",
+            "region": "레이크 탈랄로코 서안 오두막 2층 (1037, 369)",
+            "mission": "오픈 월드 고유 근접 무기",
+            "missable": false,
+            "safeCode": null,
+            "x": 1037,
+            "y": 369,
+            "summary": "동부 루목스 카운티 탈랄로코 호수 서쪽 숲 오두막 잠긴 문 뒤 2층에서 얻는 고유 단검입니다.",
+            "guide": "호수 남동쪽 M7 대마 농장(#19) 공략과 동선을 묶으면 편합니다.",
+            "origId": 8,
+            "ch": 5
+      },
+      {
+            "id": 169,
+            "category": "weapon",
+            "nameKo": "저주받은 단검 (리틀 하딘 섬 유령선 침몰 보트)",
+            "nameEn": "Cursed Knife (Little Hardin Island)",
+            "region": "리틀 하딘 섬 동쪽 곶 침몰 보트 (1328, 458)",
+            "mission": "세인트 루시아 등대 유령선 인카운터 보상",
+            "missable": false,
+            "safeCode": null,
+            "x": 1328,
+            "y": 458,
+            "summary": "밤에 리틀 하딘 섬 세인트 루시아 등대(1333, 455) 유령선 단서를 풀고 동쪽 끝 침몰 보트에서 회수하는 고유 단검입니다.",
+            "guide": "남쪽 해변의 Jack of Hearts 골드 카드(1318, 491)와 동쪽 BURG #2(1354, 564)도 함께 수집하세요.",
+            "origId": 9,
+            "ch": 5
+      },
+      {
+            "id": 170,
+            "category": "weapon",
+            "nameKo": "트윈스 레어드 350 (마운트 칼라가 사냥 망루)",
+            "nameEn": "Twin's Laird 350",
+            "region": "칼라가 저수지 동쪽 숲 사냥 망루 (915, 419)",
+            "mission": "오픈 월드 고유 저격/사냥소총",
+            "missable": false,
+            "safeCode": null,
+            "x": 915,
+            "y": 419,
+            "summary": "마운트 칼라가 국립공원 칼라가 저수지 동쪽 숲 사냥 망루에서 얻는 고유 소총입니다.",
+            "guide": "브렛 보겔의 사냥 퀘스트 15종을 밀 때 주력 무기로 쓰기 좋습니다.",
+            "origId": 10,
+            "ch": 5
+      },
+      {
+            "id": 171,
+            "category": "weapon",
+            "nameKo": "레드넥 W-22 & 더티 드리프터 (모로 · 본안자)",
+            "nameEn": "Redneck W-22 & Dirty Drifter",
+            "region": "모로 노란 열차(847, 329) · 본안자 산사태 파란 차(769, 219)",
+            "mission": "오픈 월드 북부 고유 무기 2종",
+            "missable": false,
+            "safeCode": null,
+            "x": 847,
+            "y": 329,
+            "summary": "모로 강 북안 노란 철도 객차 안의 'Redneck W-22'와, 본안자 산사태에 파묻힌 파란 차 트렁크(769, 219)의 'Dirty Drifter'입니다.",
+            "guide": "모로 제지소 명상 스팟·트럭 점프대 인근이라 북부 탐험 때 한 번에 줍기 좋습니다.",
+            "origId": 11,
+            "ch": 5
+      },
+      {
+            "id": 172,
+            "category": "weapon",
+            "nameKo": "아일랜드 포처 FF-50 & 마히 니퍼 .38 (하이드 섬 · 구광산)",
+            "nameEn": "Island Poacher FF-50 & Mahi Nipper .38",
+            "region": "하이드 섬(890, 400) · 도슨 댐 구광산(885, 402)",
+            "mission": "하이드 섬 맨헌트 사냥꾼 & 실종자 퀘스트 보상",
+            "missable": false,
+            "safeCode": null,
+            "x": 890,
+            "y": 400,
+            "summary": "하이드 섬 맨헌트 이벤트에서 사냥꾼에게 얻는 FF-50과 도슨 댐 구광산 터널 끝(실종자 퀘스트)의 마히 니퍼 .38입니다.",
+            "guide": "두 퀘스트 모두 엔딩 이후 자유 탐험에서도 언제든 진행 가능합니다.",
+            "origId": 12,
+            "ch": 5
+      },
+      {
+            "id": 173,
+            "category": "weapon",
+            "nameKo": "파이어브레이크 SM-69 (북부 러스티 윌리스 총기상)",
+            "nameEn": "Firebreak SM-69",
+            "region": "칼라가 저수지 북서쪽 Rusty Willis Jr. (860, 385)",
+            "mission": "상점 구매 ($3,890)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "$3,890 구매",
+            "x": 860,
+            "y": 385,
+            "summary": "루목스 카운티 유일 사냥용품점 'Rusty Willis Jr. Hunting Supplies'에서 파는 고유 저격총입니다.",
+            "guide": "사냥 퀘스트 진행 중 탄약 보급과 함께 구매하면 편리합니다.",
+            "origId": 13,
+            "ch": 5
+      },
+      {
+            "id": 174,
+            "category": "safe",
+            "nameKo": "마운트 칼라가 산불감시탑 헛간 (코드 69185)",
+            "nameEn": "Mount Kalaga Watchtower Shed (69185 / 691865)",
+            "region": "마운트 칼라가 국립공원 산불감시탑 (799, 434)",
+            "mission": "키패드 퍼즐 (로그북 & Malena 핑크 카드)",
+            "missable": false,
+            "safeCode": "69185",
+            "x": 799,
+            "y": 434,
+            "summary": "감시탑 숫자 보드를 보고 옆 헛간 키패드에 69185(또는 691865)를 입력해 여는 비밀 로그북입니다.",
+            "guide": "바로 위 감시탑 정상에 'Jack of Hearts Malena (Pink)' 카드도 있습니다.",
+            "origId": 14,
+            "ch": 5
+      },
+      {
+            "id": 175,
+            "category": "safe",
+            "nameKo": "외계인 연구소 비밀 벙커 (무작위 코드) + 운석",
+            "nameEn": "Alien Lab Bunker (Random Code) + Meteorite",
+            "region": "마운트 칼라가 동부 콘크리트 폐공장 인근 (807, 444)",
+            "mission": "비밀 키패드 엘리베이터 & 운석 (꿈 시퀀스 코드 확인)",
+            "missable": false,
+            "safeCode": null,
+            "x": 799,
+            "y": 434,
+            "summary": "South Point 비행장 인근 외계인 벙커 키패드 코드는 플레이마다 무작위입니다(2314·2134 등은 예시). 외계인 꿈 시퀀스 중 키패드 위 선 묶음 개수를 왼쪽부터 세어 입력하세요.",
+            "guide": "회차마다 코드가 다르므로 꿈 시퀀스 단서(선 묶음 수)를 확인해 입력하면 버려진 외계인 연구소 리프트가 열리며 운석 파편을 얻습니다.",
+            "origId": 15,
+            "ch": 5
+      },
+      {
+            "id": 176,
+            "category": "safe",
+            "nameKo": "종말(Apocalypse) 벙커 — 허리케인 날씨 해금",
+            "nameEn": "Apocalypse Bunker (Unlocks Hurricane Weather)",
+            "region": "북부 레너드 카운티 숲 (948, 580)",
+            "mission": "종말론자 벙커 이스터에그",
+            "missable": false,
+            "safeCode": null,
+            "x": 948,
+            "y": 580,
+            "summary": "북부 레너드 카운티의 요새화된 종말론자 벙커로, 퍼즐/탐색을 마치고 나오면 폭풍우 허리케인 날씨가 트리거됩니다.",
+            "guide": "레너드~루목스 경계 숲속 벙커 입구를 찾아 들어가 보세요.",
+            "origId": 16,
+            "ch": 5
+      },
+      {
+            "id": 177,
+            "category": "safe",
+            "nameKo": "카터 마이닝 보트하우스 금고 (코드 무작위 · 테이블 메모)",
+            "nameEn": "Carter Mining Boathouse Safe (Random Code)",
+            "region": "최북단 본안자 동부 호숫가 (770, 186)",
+            "mission": "불법 작전 금고 (회차별 무작위 · 노란 메모 확인)",
+            "missable": false,
+            "safeCode": null,
+            "x": 770,
+            "y": 186,
+            "summary": "본안자 호숫가 카터 마이닝 보트하우스 남동쪽 문 바로 왼쪽에 위치한 금고입니다. 비밀번호는 회차마다 무작위로 생성됩니다.",
+            "guide": "고정 코드가 아니며 0886·9842·2168·2416·8440 등 플레이마다 다릅니다. 반드시 같은 공간 중앙 포장 테이블 위 노란 메모를 확인하세요.",
+            "origId": 17,
+            "ch": 5
+      },
+      {
+            "id": 178,
+            "category": "outpost",
+            "nameKo": "M7 탈랄로코 대마 농장 (Weed Grow · 고유 차량)",
+            "nameEn": "M7 Tallaloko Weed Grow",
+            "region": "동부 루목스 레이크 탈랄로코 남동쪽 (1067, 366)",
+            "mission": "M7 불법 작전 거점",
+            "missable": false,
+            "safeCode": null,
+            "vehicleReward": "Albany Verdant Buccaneer",
+            "gang": "M7 (Marabunta Grande)",
+            "security": "높음 (High)",
+            "x": 1067,
+            "y": 366,
+            "summary": "탈랄로코 호숫가 M7 갱단의 대마 농장으로, 고유 차량 'Albany Verdant Buccaneer'가 배치되어 있습니다.",
+            "guide": "대마 다발과 차량을 함께 챙겨 밀포트 방향으로 이탈하세요.",
+            "origId": 19,
+            "ch": 5
+      },
+      {
+            "id": 179,
+            "category": "treasure",
+            "nameKo": "펜트하우스 잡지 'Lights, Camera, Affirmative Action'",
+            "nameEn": "Lights, Camera, Affirmative Action Magazine",
+            "region": "테퀘스타 리트리트 페가시 레지던스 3층 (1251, 1343)",
+            "mission": "탐험 수집 (잡지 27종 · 챕터 5 거점 내)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1251,
+            "y": 1343,
+            "summary": "챕터 5 이후 열리는 페가시 레지던스 펜트하우스 최상층(Level 3) 테이블 위의 수집 잡지입니다.",
+            "guide": "거점 해금 직후 가장 먼저 챙겨두세요.",
+            "origId": 21,
+            "ch": 5
+      },
+      {
+            "id": 180,
+            "category": "treasure",
+            "nameKo": "북부 잡지 2종 (11:59 Survivalist & Cowboy's Prayer)",
+            "nameEn": "11:59 Survivalist & The Cowboy's Prayer",
+            "region": "칼라가 저수지 동쪽(803, 430) · 모로 타코밤 북쪽(725, 338)",
+            "mission": "탐험 수집 (잡지 27종)",
+            "missable": false,
+            "safeCode": null,
+            "x": 803,
+            "y": 430,
+            "summary": "도슨 댐 인근 숲 캠프와 모로 Taco Bomb 바로 북쪽 무명 건물 메인 룸 테이블에서 얻는 2종의 잡지입니다.",
+            "guide": "100% 체크리스트(30/34) 달성을 위해 북부 이동 시 회수하세요.",
+            "origId": 22,
+            "ch": 5
+      },
+      {
+            "id": 181,
+            "category": "treasure",
+            "nameKo": "북부 운석 5대 군락 (칼라가·프램프턴·하이드·페더스톤·제피르)",
+            "nameEn": "Northern Meteorites (Mount Kalaga & Islands)",
+            "region": "칼라가(794, 437) · 프램프턴(1075, 230) · 하이드(944, 193) · 페더스톤(576, 269) · 제피르(420, 507)",
+            "mission": "운석 수집 (켄튼 매각 & 100% 탐험)",
+            "missable": false,
+            "safeCode": null,
+            "x": 794,
+            "y": 437,
+            "summary": "마운트 칼라가 크레이터와 최북단 섬들(프램프턴 4개, 세인트 아타웨이 2개, 하이드, 페더스톤, 제피르)에 흩어진 운석 파편입니다.",
+            "guide": "최북단 도서 지역은 헬기를 타고 일주하면 10분 만에 전부 수거할 수 있습니다.",
+            "origId": 23,
+            "ch": 5
+      },
+      {
+            "id": 182,
+            "category": "treasure",
+            "nameKo": "북부 명상 스팟 4곳 (칼라가 정상 · 절벽 · 폭포 · 물레방아)",
+            "nameEn": "Northern Meditation Spots (Ascent Mountain etc.)",
+            "region": "칼라가 정상(831, 456) · 절벽(869, 355) · 폭포(968, 304) · 물레방아(751, 321)",
+            "mission": "Positive Mental Attitude (명상 15/18)",
+            "missable": false,
+            "safeCode": null,
+            "x": 831,
+            "y": 456,
+            "summary": "마운트 칼라가 정상(가장 마지막에 등장)과 북부 비경 4곳에 배치된 명상 포인트입니다.",
+            "guide": "명상 트로피 및 100% 스태미나·집중 완성 시 필수 방문 구역입니다.",
+            "origId": 24,
+            "ch": 5
+      },
+      {
+            "id": 183,
+            "category": "treasure",
+            "nameKo": "닌자 거북이 하수구 · 백룸 · 펫 세메터리 · 마리오 모자",
+            "nameEn": "TMNT Drain / Backrooms / Pet Sematary / Mario Caps",
+            "region": "밀포트 북쪽(1128, 388) · 탈랄로코(1073, 401) · 그레이슨(556, 429) · 모로(746, 334)",
+            "mission": "북부 4대 팝컬처 이스터에그 & WAiNK",
+            "missable": false,
+            "safeCode": null,
+            "x": 1128,
+            "y": 388,
+            "summary": "밀포트 북쪽 닌자 거북이 초록 오물 하수구, 탈랄로코 발굴지 백룸, 그레이슨 공포소설 펫 세메터리, 모로 제지소 마리오/루이지(J/L) 모자입니다.",
+            "guide": "모로 제지소(745, 330)에서는 제이슨용 빨간 J 모자와 루시아용 초록 L 모자를 무료로 획득합니다.",
+            "origId": 25,
+            "ch": 5
+      },
+      {
+            "id": 184,
+            "category": "treasure",
+            "nameKo": "BURG 해저 시설 #3 (와일드 호그 포인트 서쪽)",
+            "nameEn": "BURG Facility #3 (West of Wild Hog Point)",
+            "region": "서부 포트 겔혼 와일드 호그 포인트 서쪽 심해 (51, 824)",
+            "mission": "수중 발견 33종 (100% 필수 · 운석)",
+            "missable": false,
+            "safeCode": null,
+            "x": 51,
+            "y": 824,
+            "summary": "서해안 가장 바깥쪽 깊은 바다에 잠긴 BURG #3 시설로, 액션 피규어 옆 카운터에 운석이 있습니다.",
+            "guide": "엔딩 후 수중 발견 33/33 완성을 위해 스쿠버 장비를 챙겨 방문하세요.",
+            "origId": 26,
+            "ch": 5
+      },
+      {
+            "id": 185,
+            "category": "vehicle",
+            "nameKo": "'95 그로티 치타 (얼티밋 · 페가시 지하주차장)",
+            "nameEn": "'95 Grotti Cheetah (Ultimate Edition)",
+            "region": "테퀘스타 리트리트 페가시 레지던스 지하주차장 (1251, 1354)",
+            "mission": "Honest Abe 이후 해금 (얼티밋 에디션)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "클래식 슈퍼카 (무료 수령)",
+            "x": 1251,
+            "y": 1354,
+            "summary": "챕터 5 'Honest Abe' 이후 페가시 레지던스 로비 왼쪽 지하주차장 램프에 보라색 아이콘으로 표시되는 얼티밋 한정 클래식 치타입니다.",
+            "guide": "지하주차장으로 내려가 바로 수령해 개인 차고에 등록하세요.",
+            "origId": 33,
+            "ch": 5
+      },
+      {
+            "id": 186,
+            "category": "vehicle",
+            "nameKo": "그레이슨 돔의 차저 & 북부 희귀 차량 3종",
+            "nameEn": "Dom's Charger / Martha's Vamos / Alpha Bison / '95 Hellion",
+            "region": "그레이슨(576, 414) · 본안자(754, 222 / 939, 267) · 탈랄로코(993, 344)",
+            "mission": "Standout 희귀 차량 & 분노의 질주 이스터에그",
+            "missable": false,
+            "safeCode": null,
+            "payout": "북부 커스텀 머슬/오프로드 4종",
+            "x": 576,
+            "y": 414,
+            "summary": "그레이슨의 '분노의 질주' 오마주 돔의 차저와 본안자(Martha's Vamos, Law & Order Alpha Bison), 탈랄로코('95 Hellion) 희귀 차량 스폰입니다.",
+            "guide": "엔딩 후 북부 100% 수집 투어 시 가장 먼저 타볼 만한 명물 차량들입니다.",
+            "origId": 34,
+            "ch": 5
+      }
+];
+
+    const CHAPTER_STORAGE_KEYS = {
+      1: "gta6_ch1_tactical_map_completed_v1",
+      2: "gta6_ch2_tactical_map_completed_v1",
+      3: "gta6_ch3_tactical_map_completed_v1",
+      4: "gta6_ch4_tactical_map_completed_v1",
+      5: "gta6_ch5_tactical_map_completed_v1"
+    };
+
+    const CATEGORY_META = {
+      weapon: {
+        label: "고유 무기",
+        badgeText: "🟡 고유 무기",
+        color: "#f59e0b",
+        bgClass: "bg-amber-500/15 text-amber-300 border-amber-500/35",
+        icon: "🔫"
+      },
+      vehicle: {
+        label: "희귀 차량",
+        badgeText: "🏎️ 희귀 차량",
+        color: "#38bdf8",
+        bgClass: "bg-sky-500/15 text-sky-300 border-sky-500/35",
+        icon: "🏎️"
+      },
+      safe: {
+        label: "금고/키패드",
+        badgeText: "🔐 금고/키패드",
+        color: "#a855f7",
+        bgClass: "bg-purple-500/15 text-purple-300 border-purple-500/35",
+        icon: "🔐"
+      },
+      treasure: {
+        label: "잡지/보물/라디오",
+        badgeText: "📘 잡지/보물",
+        color: "#06b6d4",
+        bgClass: "bg-cyan-500/15 text-cyan-300 border-cyan-500/35",
+        icon: "📘"
+      },
+      missable: {
+        label: "놓치면 불가/한정",
+        badgeText: "⭐ 놓치면 불가",
+        color: "#f43f5e",
+        bgClass: "bg-rose-500/15 text-rose-300 border-rose-500/35",
+        icon: "⭐"
+      },
+      outpost: {
+        label: "보상 포함 거점",
+        badgeText: "🏴‍☠️ 보상 거점",
+        color: "#f97316",
+        bgClass: "bg-orange-500/15 text-orange-300 border-orange-500/35",
+        icon: "🏴‍☠️"
+      }
+    };
+
+    let state = {
+      completedIds: new Set(),
+      selectedId: 1,
+      activeCategory: 'all',
+      activeChapter: 'all',
+      missableOnly: false,
+      searchQuery: '',
+      panX: VIEW_CX - DEFAULT_CAM.x * DEFAULT_CAM.scale,
+      panY: VIEW_CY - DEFAULT_CAM.y * DEFAULT_CAM.scale,
+      scale: DEFAULT_CAM.scale
+    };
+
+    function loadCompletedState() {
+      state.completedIds.clear();
+      try {
+        for (let ch = 1; ch <= 5; ch++) {
+          const raw = localStorage.getItem(CHAPTER_STORAGE_KEYS[ch]);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) continue;
+          const origSet = new Set(parsed);
+          COLLECTIBLES.forEach((item) => {
+            if (item.ch === ch && origSet.has(item.origId)) {
+              state.completedIds.add(item.id);
+            }
+          });
+        }
+      } catch (e) {
+        console.warn('localStorage 읽기 제한 환경:', e);
+      }
+    }
+
+    function syncItemCompletionToChapter(item, isDone) {
+      try {
+        const key = CHAPTER_STORAGE_KEYS[item.ch];
+        const raw = localStorage.getItem(key);
+        const arr = raw ? JSON.parse(raw) : [];
+        const s = new Set(Array.isArray(arr) ? arr : []);
+        if (isDone) s.add(item.origId);
+        else s.delete(item.origId);
+        localStorage.setItem(key, JSON.stringify(Array.from(s)));
+      } catch (e) {
+        console.warn('localStorage 쓰기 제한 환경:', e);
+      }
+    }
+
+    function showToast(message, type = 'teal') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colorStyle =
+        type === 'rose'
+          ? 'border-rose-500/50 bg-[#1a0d16]/95 text-rose-200'
+          : type === 'amber'
+          ? 'border-amber-500/50 bg-[#1a150b]/95 text-amber-200'
+          : 'border-teal-500/50 bg-[#091b24]/95 text-teal-200';
+
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border ${colorStyle} text-xs font-semibold shadow-2xl backdrop-blur-md transition-all duration-300 transform translate-y-2 opacity-0`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    function copySafeCode(codeText) {
+      const cleanCode = String(codeText).trim();
+      const tempInput = document.createElement('textarea');
+      tempInput.value = cleanCode;
+      tempInput.setAttribute('readonly', '');
+      tempInput.style.position = 'fixed';
+      tempInput.style.left = '-9999px';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(`📋 비밀번호 [${cleanCode}] 클립보드에 복사되었습니다!`, 'teal');
+      } catch (err) {
+        showToast(`비밀번호: ${cleanCode} (수동 입력 필요)`, 'amber');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function getFilteredItems() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return COLLECTIBLES.filter((item) => {
+        if (state.activeChapter !== 'all' && item.ch !== Number(state.activeChapter)) {
+          return false;
+        }
+        if (state.activeCategory !== 'all') {
+          if (state.activeCategory === 'weapon') {
+            const hasWeapon = item.weaponReward && !String(item.weaponReward).includes('연동');
+            if (item.category !== 'weapon' && !hasWeapon) return false;
+          } else if (state.activeCategory === 'vehicle') {
+            const hasVehicle = item.vehicleReward && !String(item.vehicleReward).includes('연동');
+            if (item.category !== 'vehicle' && !hasVehicle) return false;
+          } else if (item.category !== state.activeCategory) {
+            return false;
+          }
+        }
+        if (state.missableOnly && !item.missable) {
+          return false;
+        }
+        if (q) {
+          const haystack = [
+            `ch.${item.ch}`,
+            `챕터 ${item.ch}`,
+            item.nameKo,
+            item.nameEn,
+            item.region,
+            item.mission,
+            item.summary,
+            item.guide,
+            item.safeCode || '',
+            item.gang || '',
+            item.security || '',
+            item.weaponReward || '',
+            item.vehicleReward || '',
+            item.payout || '',
+            item.triggerTime || ''
+          ]
+            .join(' ')
+            .toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateProgressUI() {
+      const total = COLLECTIBLES.length;
+      const done = state.completedIds.size;
+      const pct = Math.round((done / total) * 100);
+
+      document.getElementById('progress-count').textContent = done;
+      document.getElementById('progress-percent').textContent = `${pct}%`;
+      document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+    }
+
+    function renderMapPins() {
+      const pinsLayer = document.getElementById('pins-layer');
+      pinsLayer.innerHTML = '';
+
+      const filtered = getFilteredItems();
+      const filteredIds = new Set(filtered.map((i) => i.id));
+
+      const sortedForRender = [...COLLECTIBLES].sort((a, b) => {
+        if (a.id === state.selectedId) return 1;
+        if (b.id === state.selectedId) return -1;
+        return a.id - b.id;
+      });
+
+      const invScale = 2.4 / Math.pow(state.scale, 0.72);
+
+      sortedForRender.forEach((item) => {
+        const isVisible = filteredIds.has(item.id);
+        const isSelected = item.id === state.selectedId;
+        const isDone = state.completedIds.has(item.id);
+        const meta = CATEGORY_META[item.category];
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'map-pin-group');
+        g.setAttribute('transform', `translate(${item.x}, ${item.y}) scale(${invScale.toFixed(4)})`);
+        g.style.opacity = isVisible ? (isDone && !isSelected ? '0.62' : '1') : '0.08';
+        g.style.pointerEvents = isVisible ? 'auto' : 'none';
+        g.style.filter = 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85))';
+
+        if (isSelected) {
+          const pulseCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          pulseCircle.setAttribute('r', '15');
+          pulseCircle.setAttribute('fill', 'none');
+          pulseCircle.setAttribute('stroke', meta.color);
+          pulseCircle.setAttribute('stroke-width', '2.6');
+          pulseCircle.setAttribute('class', 'pin-pulse-ring');
+          g.appendChild(pulseCircle);
+
+          const outerRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          outerRing.setAttribute('r', '17');
+          outerRing.setAttribute('fill', meta.color);
+          outerRing.setAttribute('fill-opacity', '0.25');
+          outerRing.setAttribute('stroke', '#ffffff');
+          outerRing.setAttribute('stroke-width', '2.2');
+          g.appendChild(outerRing);
+        }
+
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('r', isSelected ? '12.5' : '9.5');
+        circle.setAttribute('fill', isDone ? '#064e3b' : '#08121e');
+        circle.setAttribute('stroke', isDone ? '#10b981' : meta.color);
+        circle.setAttribute('stroke-width', isSelected ? '3' : '2.2');
+        circle.setAttribute('class', 'pin-core');
+        circle.style.color = meta.color;
+        g.appendChild(circle);
+
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('y', '3.3');
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('font-family', 'JetBrains Mono, sans-serif');
+        text.setAttribute('font-size', isSelected ? '9.5' : '8.2');
+        text.setAttribute('font-weight', '800');
+        text.setAttribute('fill', isDone ? '#6ee7b7' : '#ffffff');
+        text.textContent = isDone ? '✓' : item.id;
+        g.appendChild(text);
+
+        if (item.missable && !isDone) {
+          const warnDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          warnDot.setAttribute('cx', '8');
+          warnDot.setAttribute('cy', '-8');
+          warnDot.setAttribute('r', '3.6');
+          warnDot.setAttribute('fill', '#f43f5e');
+          warnDot.setAttribute('stroke', '#08121e');
+          warnDot.setAttribute('stroke-width', '1.1');
+          g.appendChild(warnDot);
+        }
+
+        if (isSelected) {
+          const labelBg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          const labelTextStr = `[Ch.${item.ch}] ${item.nameKo}`;
+          const labelWidth = Math.max(125, labelTextStr.length * 9.8 + 22);
+          labelBg.setAttribute('x', -labelWidth / 2);
+          labelBg.setAttribute('y', '-39');
+          labelBg.setAttribute('width', labelWidth);
+          labelBg.setAttribute('height', '21');
+          labelBg.setAttribute('rx', '6');
+          labelBg.setAttribute('fill', '#08121e');
+          labelBg.setAttribute('fill-opacity', '0.95');
+          labelBg.setAttribute('stroke', meta.color);
+          labelBg.setAttribute('stroke-width', '1.5');
+          g.appendChild(labelBg);
+
+          const labelText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          labelText.setAttribute('y', '-25');
+          labelText.setAttribute('text-anchor', 'middle');
+          labelText.setAttribute('font-family', 'Noto Sans KR, sans-serif');
+          labelText.setAttribute('font-size', '10.2');
+          labelText.setAttribute('font-weight', '700');
+          labelText.setAttribute('fill', '#ffffff');
+          labelText.textContent = labelTextStr;
+          g.appendChild(labelText);
+        }
+
+        g.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectItem(item.id, true);
+        });
+
+        g.addEventListener('mouseenter', (e) => showTooltip(e, item));
+        g.addEventListener('mousemove', (e) => moveTooltip(e));
+        g.addEventListener('mouseleave', hideTooltip);
+
+        pinsLayer.appendChild(g);
+      });
+    }
+
+    function showTooltip(e, item) {
+      const tooltip = document.getElementById('map-tooltip');
+      const meta = CATEGORY_META[item.category];
+      const isDone = state.completedIds.has(item.id);
+
+      document.getElementById('tooltip-cat-dot').style.backgroundColor = meta.color;
+      document.getElementById('tooltip-cat-text').textContent = `Ch.${item.ch} #${item.origId} · ${meta.label}`;
+      document.getElementById('tooltip-cat-text').style.color = meta.color;
+
+      document.getElementById('tooltip-missable').classList.toggle('hidden', !item.missable);
+      document.getElementById('tooltip-done').classList.toggle('hidden', !isDone);
+
+      document.getElementById('tooltip-title').textContent = item.nameKo;
+      document.getElementById('tooltip-sub').textContent = `${item.nameEn} · ${item.region}`;
+
+      tooltip.classList.remove('hidden');
+      moveTooltip(e);
+    }
+
+    function moveTooltip(e) {
+      const tooltip = document.getElementById('map-tooltip');
+      const offset = 14;
+      const tipW = tooltip.offsetWidth || 260;
+      const tipH = tooltip.offsetHeight || 92;
+      let left = e.clientX + offset;
+      let top = e.clientY + offset;
+
+      if (left + tipW + 10 > window.innerWidth) left = e.clientX - tipW - offset;
+      if (top + tipH + 10 > window.innerHeight) top = e.clientY - tipH - offset;
+      left = Math.max(10, Math.min(left, window.innerWidth - tipW - 10));
+      top = Math.max(10, Math.min(top, window.innerHeight - tipH - 10));
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${top}px`;
+    }
+
+    function hideTooltip() {
+      document.getElementById('map-tooltip').classList.add('hidden');
+    }
+
+    function renderInspector() {
+      const panel = document.getElementById('inspector-panel');
+      const item = COLLECTIBLES.find((i) => i.id === state.selectedId) || COLLECTIBLES[0];
+      const meta = CATEGORY_META[item.category];
+      const isDone = state.completedIds.has(item.id);
+
+      panel.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <a href="gta6_ch${item.ch}_map.html" title="챕터 ${item.ch} 지도에서 보기"
+              class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-teal-500/20 hover:bg-teal-500/35 text-teal-200 border border-teal-400/40 transition">
+              Ch.${item.ch} #${item.origId} ↗
+            </a>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${meta.bgClass}">
+              #${item.id} ${meta.badgeText}
+            </span>
+            ${
+              item.missable
+                ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                    ⚠️ 놓치면 불가
+                  </span>`
+                : ''
+            }
+          </div>
+
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="navigateItem(-1)" title="이전 항목"
+              class="px-2 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+              ◀
+            </button>
+            <button type="button" onclick="navigateItem(1)" title="다음 항목"
+              class="px-2 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+              ▶
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-2.5">
+          <h2 class="text-base sm:text-lg font-extrabold text-white leading-snug">
+            ${item.nameKo}
+          </h2>
+          <p class="text-xs font-mono text-slate-400 mt-0.5">${item.nameEn} · 좌표 (${item.x}, ${item.y})</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mb-3 text-xs">
+          <div class="bg-[#08121e] border border-slate-800 rounded-xl px-2.5 py-1.5">
+            <span class="text-[10px] text-slate-400 block">📍 상세 위치</span>
+            <span class="font-semibold text-teal-300">${item.region}</span>
+          </div>
+          <div class="bg-[#08121e] border border-slate-800 rounded-xl px-2.5 py-1.5">
+            <span class="text-[10px] text-slate-400 block">🎯 해금 / 연관 미션</span>
+            <span class="font-semibold text-slate-200">${item.mission}</span>
+          </div>
+        </div>
+
+        ${
+          item.payout || item.triggerTime
+            ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mb-3 text-xs">
+                ${item.payout ? `<div class="bg-emerald-950/25 border border-emerald-500/30 rounded-xl px-2.5 py-1.5"><span class="text-[10px] text-emerald-300/80 block">💵 예상 보상 / 수익</span><span class="font-bold text-emerald-200">${item.payout}</span></div>` : ''}
+                ${item.triggerTime ? `<div class="bg-pink-950/25 border border-pink-500/30 rounded-xl px-2.5 py-1.5"><span class="text-[10px] text-pink-300/80 block">🕒 발생 조건 / 시간</span><span class="font-semibold text-pink-200">${item.triggerTime}</span></div>` : ''}
+              </div>`
+            : ''
+        }
+
+        ${
+          item.gang || item.weaponReward || item.vehicleReward
+            ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mb-3 text-xs">
+                ${item.gang ? `<div class="bg-orange-950/25 border border-orange-500/30 rounded-xl px-2.5 py-1.5"><span class="text-[10px] text-orange-300/80 block">🏴‍☠️ 점거 세력 · 경비</span><span class="font-semibold text-orange-200">${item.gang}${item.security ? ` · ${item.security}` : ''}</span></div>` : ''}
+                ${item.weaponReward ? `<div class="bg-amber-950/25 border border-amber-500/35 rounded-xl px-2.5 py-1.5"><span class="text-[10px] text-amber-300/80 block">🟡 고유 무기 (노란색)</span><span class="font-bold text-amber-200">${item.weaponReward}</span></div>` : ''}
+                ${item.vehicleReward ? `<div class="bg-sky-950/25 border border-sky-500/30 rounded-xl px-2.5 py-1.5 ${!item.weaponReward || !item.gang ? '' : 'sm:col-span-2'}"><span class="text-[10px] text-sky-300/80 block">🏎️ 고유/희귀 차량</span><span class="font-semibold text-sky-200">${item.vehicleReward}</span></div>` : ''}
+              </div>`
+            : ''
+        }
+
+        ${
+          item.safeCode
+            ? `<div class="mb-3 bg-purple-950/35 border border-purple-500/40 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10px] uppercase tracking-wider font-bold text-purple-300 block">🔐 금고 / 키패드 비밀번호</span>
+                  <span class="font-mono text-base font-extrabold text-white tracking-widest">${item.safeCode}</span>
+                </div>
+                <button type="button" onclick="copySafeCode('${item.safeCode}')"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white shadow-md transition flex items-center gap-1.5 shrink-0">
+                  <span>코드 복사</span>
+                </button>
+              </div>`
+            : ''
+        }
+
+        <div class="bg-[#08121e]/90 border border-slate-800/90 rounded-xl p-3 mb-3">
+          <p class="text-xs font-semibold text-slate-200 mb-1.5 leading-relaxed">${item.summary}</p>
+          <p class="text-xs text-slate-300/90 leading-relaxed">${item.guide}</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleComplete(${item.id})"
+            class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 shadow-lg ${
+              isDone
+                ? 'bg-emerald-600/25 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/50'
+                : 'bg-teal-600 hover:bg-teal-500 text-white border border-teal-400/50'
+            }">
+            <span>${isDone ? '✅ 획득 완료됨 (클릭 시 해제)' : '⬜ 획득 완료 체크'}</span>
+          </button>
+
+          <button type="button" onclick="focusSector(${item.x}, ${item.y}, Math.max(state.scale, 3.4))"
+            title="지도에서 이 핀 위치로 확대 이동"
+            class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition shrink-0">
+            🎯 위치 포커스
+          </button>
+        </div>
+      `;
+    }
+
+    function renderItemsList() {
+      const listEl = document.getElementById('items-list');
+      const filtered = getFilteredItems();
+      document.getElementById('filtered-count').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-8 text-center text-slate-400 text-xs">
+            <p class="text-sm font-bold text-slate-300 mb-1">일치하는 수집품이 없습니다.</p>
+            <p>검색어나 필터 조건을 초기화해 보세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((item) => {
+          const meta = CATEGORY_META[item.category];
+          const isSelected = item.id === state.selectedId;
+          const isDone = state.completedIds.has(item.id);
+
+          return `
+            <div onclick="selectItem(${item.id}, true)"
+              class="px-4 py-2.5 cursor-pointer transition flex items-start gap-3 ${
+                isSelected
+                  ? 'bg-teal-500/15 border-l-4 border-l-teal-400'
+                  : 'hover:bg-slate-800/45 border-l-4 border-l-transparent'
+              }">
+              <button type="button"
+                onclick="event.stopPropagation(); toggleComplete(${item.id})"
+                title="획득 완료 토글"
+                class="mt-0.5 w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold border transition shrink-0 ${
+                  isDone
+                    ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300'
+                    : 'bg-slate-900 border-slate-600 text-transparent hover:border-teal-400'
+                }">
+                ✓
+              </button>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-1.5 py-0.2 rounded text-[10px] font-mono font-bold bg-slate-800 text-teal-300 border border-slate-700 shrink-0">Ch.${item.ch}</span>
+                  <span class="font-mono text-[11px] font-bold" style="color: ${meta.color}">#${item.id}</span>
+                  <span class="text-xs sm:text-sm font-bold truncate ${
+                    isDone ? 'line-through text-slate-400' : 'text-slate-100'
+                  }">
+                    ${item.nameKo}
+                  </span>
+                  ${
+                    item.missable
+                      ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/35 shrink-0">놓치면 불가</span>`
+                      : ''
+                  }
+                  ${
+                    item.weaponReward && item.category === 'outpost'
+                      ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/35 shrink-0">🟡 ${item.weaponReward.split(' (')[0]}</span>`
+                      : ''
+                  }
+                  ${
+                    item.vehicleReward && item.category === 'outpost'
+                      ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/35 shrink-0">🏎️ ${item.vehicleReward.split(' (')[0]}</span>`
+                      : ''
+                  }
+                  ${
+                    item.safeCode
+                      ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/35 shrink-0">${item.safeCode}</span>`
+                      : ''
+                  }
+                </div>
+                <div class="text-[11px] text-slate-400 truncate mt-0.5">
+                  ${item.nameEn} · <span class="text-slate-300/80">${item.region}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function selectItem(id, shouldPan = true) {
+      state.selectedId = id;
+      const item = COLLECTIBLES.find((i) => i.id === id);
+      renderInspector();
+      renderItemsList();
+      renderMapPins();
+
+      if (item && shouldPan) {
+        const targetZoom = Math.max(state.scale, 3.0);
+        focusSector(item.x, item.y, targetZoom);
+      }
+    }
+
+    function navigateItem(delta) {
+      const filtered = getFilteredItems();
+      if (filtered.length === 0) return;
+      const idx = filtered.findIndex((i) => i.id === state.selectedId);
+      const nextIdx = idx === -1 ? 0 : (idx + delta + filtered.length) % filtered.length;
+      selectItem(filtered[nextIdx].id, true);
+    }
+
+    function toggleComplete(id) {
+      const item = COLLECTIBLES.find((i) => i.id === id);
+      if (!item) return;
+      let isDone;
+      if (state.completedIds.has(id)) {
+        state.completedIds.delete(id);
+        isDone = false;
+        showToast(`⬜ [Ch.${item.ch} ${item.nameKo}] 미획득 상태로 변경됨`, 'amber');
+      } else {
+        state.completedIds.add(id);
+        isDone = true;
+        showToast(`✅ [Ch.${item.ch} ${item.nameKo}] 획득 완료!`, 'teal');
+      }
+      syncItemCompletionToChapter(item, isDone);
+      updateProgressUI();
+      renderInspector();
+      renderItemsList();
+      renderMapPins();
+    }
+
+    let cameraAnimFrame = null;
+
+    function applyCameraTransform() {
+      const camGroup = document.getElementById('map-camera-group');
+      camGroup.setAttribute(
+        'transform',
+        `translate(${state.panX.toFixed(2)}, ${state.panY.toFixed(2)}) scale(${state.scale.toFixed(4)})`
+      );
+      document.getElementById('zoom-level-label').textContent = `${Math.round(state.scale * 100)}%`;
+      renderMapPins();
+    }
+
+    function focusSector(mapX, mapY, targetScale = 2.4) {
+      if (cameraAnimFrame) cancelAnimationFrame(cameraAnimFrame);
+
+      const clampedScale = Math.min(Math.max(targetScale, MIN_SCALE), MAX_SCALE);
+      const targetPanX = VIEW_CX - mapX * clampedScale;
+      const targetPanY = VIEW_CY - mapY * clampedScale;
+
+      const startPanX = state.panX;
+      const startPanY = state.panY;
+      const startScale = state.scale;
+      const duration = 420;
+      const startTime = performance.now();
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(elapsed / duration, 1);
+        const ease = 1 - Math.pow(1 - t, 3);
+
+        state.panX = startPanX + (targetPanX - startPanX) * ease;
+        state.panY = startPanY + (targetPanY - startPanY) * ease;
+        state.scale = startScale + (clampedScale - startScale) * ease;
+
+        applyCameraTransform();
+
+        if (t < 1) {
+          cameraAnimFrame = requestAnimationFrame(step);
+        } else {
+          cameraAnimFrame = null;
+        }
+      }
+
+      cameraAnimFrame = requestAnimationFrame(step);
+    }
+
+    function zoomByFactor(factor) {
+      if (cameraAnimFrame) cancelAnimationFrame(cameraAnimFrame);
+      const newScale = Math.min(Math.max(state.scale * factor, MIN_SCALE), MAX_SCALE);
+      const ratio = newScale / state.scale;
+
+      state.panX = VIEW_CX - (VIEW_CX - state.panX) * ratio;
+      state.panY = VIEW_CY - (VIEW_CY - state.panY) * ratio;
+      state.scale = newScale;
+      applyCameraTransform();
+    }
+
+    function initMapInteractions() {
+      const viewport = document.getElementById('map-viewport');
+      const svg = document.getElementById('tactical-svg');
+
+      let isDragging = false;
+      let dragStartClientX = 0;
+      let dragStartClientY = 0;
+      let dragStartPanX = 0;
+      let dragStartPanY = 0;
+
+      function clientDeltaToSvgDelta(dx, dy) {
+        const rect = svg.getBoundingClientRect();
+        const scaleX = MAP_WIDTH / Math.max(rect.width, 1);
+        const scaleY = MAP_HEIGHT / Math.max(rect.height, 1);
+        const uniform = Math.max(scaleX, scaleY);
+        return { svgDx: dx * uniform, svgDy: dy * uniform };
+      }
+
+      const closeTooltipBtn = document.getElementById('btn-close-tooltip');
+      if (closeTooltipBtn) {
+        closeTooltipBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          hideTooltip();
+        });
+        closeTooltipBtn.addEventListener('touchend', (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          hideTooltip();
+        }, { passive: false });
+      }
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        if (!e.target.closest('.map-pin-group')) hideTooltip();
+        if (cameraAnimFrame) cancelAnimationFrame(cameraAnimFrame);
+        isDragging = true;
+        viewport.classList.add('is-dragging');
+        dragStartClientX = e.clientX;
+        dragStartClientY = e.clientY;
+        dragStartPanX = state.panX;
+        dragStartPanY = state.panY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - dragStartClientX;
+        const dy = e.clientY - dragStartClientY;
+        const { svgDx, svgDy } = clientDeltaToSvgDelta(dx, dy);
+        state.panX = dragStartPanX + svgDx;
+        state.panY = dragStartPanY + svgDy;
+        applyCameraTransform();
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        viewport.classList.remove('is-dragging');
+      });
+
+      viewport.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          hideTooltip();
+          const zoomFactor = e.deltaY < 0 ? 1.18 : 0.85;
+          zoomByFactor(zoomFactor);
+        },
+        { passive: false }
+      );
+
+      let initialPinchDist = null;
+      let initialPinchScale = 1;
+
+      viewport.addEventListener(
+        'touchstart',
+        (e) => {
+          if (!e.target.closest('.map-pin-group')) hideTooltip();
+          if (cameraAnimFrame) cancelAnimationFrame(cameraAnimFrame);
+          if (e.touches.length === 1) {
+            isDragging = true;
+            dragStartClientX = e.touches[0].clientX;
+            dragStartClientY = e.touches[0].clientY;
+            dragStartPanX = state.panX;
+            dragStartPanY = state.panY;
+          } else if (e.touches.length === 2) {
+            isDragging = false;
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            initialPinchDist = Math.hypot(dx, dy);
+            initialPinchScale = state.scale;
+          }
+        },
+        { passive: false }
+      );
+
+      viewport.addEventListener(
+        'touchmove',
+        (e) => {
+          e.preventDefault();
+          if (e.touches.length === 1 && isDragging) {
+            const dx = e.touches[0].clientX - dragStartClientX;
+            const dy = e.touches[0].clientY - dragStartClientY;
+            const { svgDx, svgDy } = clientDeltaToSvgDelta(dx, dy);
+            state.panX = dragStartPanX + svgDx;
+            state.panY = dragStartPanY + svgDy;
+            applyCameraTransform();
+          } else if (e.touches.length === 2 && initialPinchDist) {
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            const currentDist = Math.hypot(dx, dy);
+            const targetScale = Math.min(
+              Math.max(initialPinchScale * (currentDist / initialPinchDist), MIN_SCALE),
+              MAX_SCALE
+            );
+            const ratio = targetScale / state.scale;
+            state.panX = VIEW_CX - (VIEW_CX - state.panX) * ratio;
+            state.panY = VIEW_CY - (VIEW_CY - state.panY) * ratio;
+            state.scale = targetScale;
+            applyCameraTransform();
+          }
+        },
+        { passive: false }
+      );
+
+      viewport.addEventListener('touchend', () => {
+        isDragging = false;
+        initialPinchDist = null;
+      });
+
+      document.getElementById('btn-zoom-in').addEventListener('click', () => zoomByFactor(1.3));
+      document.getElementById('btn-zoom-out').addEventListener('click', () => zoomByFactor(0.76));
+      document.getElementById('btn-zoom-reset').addEventListener('click', () => focusSector(DEFAULT_CAM.x, DEFAULT_CAM.y, DEFAULT_CAM.scale));
+    }
+
+    function initFilterControls() {
+      const filterButtons = document.querySelectorAll('.filter-pill');
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeCategory = btn.dataset.category;
+          filterButtons.forEach((b) => {
+            b.className =
+              'filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-700/80 bg-slate-800/60 text-slate-300 hover:border-teal-400/50 hover:text-teal-200';
+          });
+          btn.className =
+            'filter-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-teal-400/50 bg-teal-500/20 text-teal-200 shadow-sm';
+
+          renderItemsList();
+          renderMapPins();
+        });
+      });
+
+      const chButtons = document.querySelectorAll('.ch-pill');
+      chButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeChapter = btn.dataset.ch;
+          chButtons.forEach((b) => {
+            b.className =
+              'ch-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/60 text-slate-300 hover:border-teal-400/40 shrink-0';
+          });
+          btn.className =
+            'ch-pill px-2.5 py-1.5 rounded-lg text-xs font-bold border border-teal-400/50 bg-teal-500/20 text-teal-200 shrink-0';
+          renderItemsList();
+          renderMapPins();
+        });
+      });
+
+      const missableBtn = document.getElementById('btn-missable-only');
+      missableBtn.addEventListener('click', () => {
+        state.missableOnly = !state.missableOnly;
+        missableBtn.setAttribute('aria-pressed', String(state.missableOnly));
+        if (state.missableOnly) {
+          missableBtn.className =
+            'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition border border-rose-400 bg-rose-600/35 text-white shadow-md shadow-rose-950/50 flex items-center justify-center gap-1.5 shrink-0';
+        } else {
+          missableBtn.className =
+            'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-rose-500/35 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20 flex items-center justify-center gap-1.5 shrink-0';
+        }
+        renderItemsList();
+        renderMapPins();
+      });
+
+      const searchInput = document.getElementById('search-input');
+      const clearBtn = document.getElementById('btn-clear-search');
+
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        clearBtn.classList.toggle('hidden', state.searchQuery.length === 0);
+        renderItemsList();
+        renderMapPins();
+      });
+
+      clearBtn.addEventListener('click', () => {
+        state.searchQuery = '';
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        renderItemsList();
+        renderMapPins();
+      });
+
+      const resetModal = document.getElementById('reset-modal');
+      document.getElementById('btn-reset-progress').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+        resetModal.classList.add('hidden');
+      });
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        COLLECTIBLES.forEach((item) => {
+          if (state.completedIds.has(item.id)) {
+            syncItemCompletionToChapter(item, false);
+          }
+        });
+        state.completedIds.clear();
+        updateProgressUI();
+        renderInspector();
+        renderItemsList();
+        renderMapPins();
+        resetModal.classList.add('hidden');
+        showToast('🔄 통합 수집 진행도가 초기화되었습니다.', 'rose');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadCompletedState();
+      updateProgressUI();
+      initFilterControls();
+      initMapInteractions();
+      renderInspector();
+      renderItemsList();
+      applyCameraTransform();
+    });
+  </script>
+</body>
+</html>
