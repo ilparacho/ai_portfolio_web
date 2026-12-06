@@ -124,10 +124,10 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#08121e] text-slate-100 selection:bg-teal-500/30">
+<body class="min-h-screen lg:h-screen flex flex-col bg-[#08121e] text-slate-100 selection:bg-teal-500/30 lg:overflow-hidden">
 
   <!-- 상단 전술 헤더 & 진행도 바 -->
-  <header class="bg-[#07101b]/95 backdrop-blur-md border-b border-teal-500/20 px-3 sm:px-6 py-3 sticky top-0 z-30 shadow-lg">
+  <header class="bg-[#07101b]/95 backdrop-blur-md border-b border-teal-500/20 px-3 sm:px-6 py-2.5 relative z-30 shadow-lg shrink-0">
     <div class="max-w-[1800px] mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-3">
       <div class="flex flex-col gap-2">
         <div class="flex items-start sm:items-center gap-3">
@@ -145,12 +145,13 @@
                 GTA 6 챕터 4 숨겨진 요소 전술 지도
               </h1>
             </div>
+            <p class="text-xs text-slate-400 mt-0.5">
             바이스 비치(Y호텔) / 선다운 / 테퀘스타 / VCIA · 실제 지도 정밀 검수 · 총 38종 (놓치면 불가 6 · 벙커 · 키티 랩 · 희귀 보트)
             </p>
           </div>
         </div>
         <!-- 챕터 네비게이션 -->
-        <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <nav class="flex flex-wrap items-center gap-1.5">
           <a href="gta6_story_guide.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/50 transition shrink-0">📖 스토리·팁</a>
           <a href="gta6_collectibles_map.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 transition shrink-0">🗂️ 수집 통합 맵</a>
           <a href="gta6_ch1_map.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-800/70 hover:bg-teal-500/15 text-slate-300 hover:text-teal-200 border border-slate-700/80 hover:border-teal-400/40 transition shrink-0">Ch.1 마리아나/키스</a>
@@ -184,9 +185,9 @@
   </header>
 
   <!-- 필터 및 실시간 검색 컨트롤 바 -->
-  <section class="bg-[#0a1625] border-b border-slate-800/90 px-3 sm:px-6 py-2.5 z-20">
-    <div class="max-w-[1800px] mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 no-scrollbar" id="category-filters">
+  <section class="bg-[#0a1625] border-b border-slate-800/90 px-3 sm:px-6 py-2 z-20 shrink-0">
+    <div class="max-w-[1800px] mx-auto flex flex-col gap-2">
+      <div class="flex flex-wrap items-center gap-1.5" id="category-filters">
         <button type="button" data-category="all"
           class="filter-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-teal-400/50 bg-teal-500/20 text-teal-200 shadow-sm">
           전체 (38)
@@ -225,7 +226,7 @@
         </button>
       </div>
 
-      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button id="btn-missable-only" type="button" aria-pressed="false"
           class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-rose-500/35 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20 flex items-center justify-center gap-1.5 shrink-0">
           <span>⚠️ 챕터 4 놓치면 불가만 보기</span>
@@ -236,7 +237,7 @@
           <span>🙈 완료 핀 제외</span>
         </button>
 
-        <div class="relative flex-1 sm:w-64 md:w-72">
+        <div class="relative w-full sm:w-64 md:w-72 sm:ml-auto">
           <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
@@ -251,13 +252,13 @@
   </section>
 
   <!-- 메인 분할 워크스페이스 (좌측 65% 전술 지도 / 우측 35% 인스펙터 & 목록) -->
-  <main class="flex-1 max-w-[1800px] w-full mx-auto flex flex-col lg:flex-row overflow-hidden">
+  <main class="flex-1 min-h-0 max-w-[1800px] w-full mx-auto flex flex-col lg:flex-row overflow-hidden">
 
     <!-- 좌측: 실제 리오나이다 지도 인터랙티브 팬/줌 SVG 뷰포트 (65%) -->
-    <section class="relative w-full lg:w-[65%] h-[52vh] sm:h-[58vh] lg:h-[calc(100vh-160px)] bg-[#061828] border-b lg:border-b-0 lg:border-r border-slate-800 overflow-hidden tactical-grid-bg">
+    <section class="relative w-full lg:w-[65%] h-[54vh] sm:h-[58vh] lg:h-full bg-[#061828] border-b lg:border-b-0 lg:border-r border-slate-800 overflow-hidden tactical-grid-bg">
 
       <!-- 상단 구역 빠른 이동 칩 -->
-      <div class="absolute top-3 left-3 right-16 z-10 flex items-center gap-1.5 overflow-x-auto no-scrollbar pointer-events-auto">
+      <div class="absolute top-2.5 left-2.5 right-14 z-10 flex flex-wrap items-center gap-1 pointer-events-auto">
         <span class="text-[11px] font-mono uppercase tracking-wider text-teal-400/80 bg-[#08121e]/90 border border-teal-500/25 px-2 py-1 rounded-lg shrink-0">
           섹터 이동:
         </span>
@@ -289,7 +290,7 @@
       </div>
 
       <!-- 좌측 하단 범례 및 조작 안내 -->
-      <div class="absolute bottom-3 left-3 z-10 bg-[#08121e]/90 backdrop-blur-md border border-slate-700/80 rounded-xl px-3 py-2 text-[11px] text-slate-300 shadow-lg pointer-events-none hidden sm:flex flex-wrap items-center gap-x-4 gap-y-1">
+      <div class="absolute bottom-3 left-3 right-44 z-10 bg-[#08121e]/90 backdrop-blur-md border border-slate-700/80 rounded-xl px-3 py-1.5 text-[11px] text-slate-300 shadow-lg pointer-events-none hidden sm:flex flex-wrap items-center gap-x-3 gap-y-1">
         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#f59e0b] inline-block"></span>고유 무기</span>
         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#a855f7] inline-block"></span>금고/키패드</span>
         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#06b6d4] inline-block"></span>라디오/수집품</span>
@@ -299,7 +300,7 @@
         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#10b981] inline-block"></span>랜덤 인카운터</span>
         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#38bdf8] inline-block"></span>희귀 차량</span>
         <span class="text-slate-500">|</span>
-        <span class="text-slate-400">드래그: 이동 · 휠/핀치: 확대·축소 · 핀 클릭: 상세보기</span>
+        <span class="text-slate-400">드래그: 이동 · 휠: 줌 · 핀: 상세</span>
       </div>
 
       <!-- 우측 하단 지도 출처 표기 -->
@@ -361,8 +362,8 @@
     </section>
 
     <!-- 우측: 선택된 항목 상세 인스펙터 & 필터링된 전체 목록 (35%) -->
-    <aside class="w-full lg:w-[35%] lg:h-[calc(100vh-160px)] flex flex-col bg-[#0a1523]">
-      <div id="inspector-panel" class="p-4 border-b border-slate-800 bg-gradient-to-b from-[#0e1e32] to-[#0a1523] shrink-0"></div>
+    <aside class="w-full lg:w-[35%] lg:h-full min-h-0 flex flex-col bg-[#0a1523]">
+      <div id="inspector-panel" class="p-3 sm:p-3.5 border-b border-slate-800 bg-gradient-to-b from-[#0e1e32] to-[#0a1523] shrink-0 lg:max-h-[60%] lg:overflow-y-auto"></div>
 
       <div class="px-4 py-2 bg-[#08111d] border-b border-slate-800/90 flex items-center justify-between text-xs shrink-0">
         <span class="font-bold text-slate-300">
