@@ -59,6 +59,7 @@
           <button type="button" data-tab="ch5" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-teal-400/50 shrink-0">Ch.5</button>
           <button type="button" data-tab="tips" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-amber-400/50 shrink-0">💡 돈·차량·실전 팁</button>
           <button type="button" data-tab="melee" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-orange-400/50 shrink-0">🥊 근접 기술</button>
+          <button type="button" data-tab="controls" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-sky-400/50 shrink-0">🎮 숨은 조작법</button>
           <button type="button" data-tab="glitches" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-fuchsia-400/50 shrink-0">🧪 글리치·복사</button>
         </div>
         <div class="flex items-center gap-2">
@@ -575,7 +576,65 @@
       </div>
     </section>
 
-    <!-- 8. 돈 복사 · 차량 복사 · 주요 글리치 모음 -->
+    <!-- 8. 튜토리얼에 안 나오는 숨은 조작법 & 필수 단축키 -->
+    <section data-section="controls" class="guide-section glass-card rounded-2xl p-5 space-y-4 border-sky-500/30">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-[11px] font-mono text-sky-400 font-bold">HIDDEN CONTROLS &amp; SHORTCUTS</span>
+          <h2 class="text-lg sm:text-xl font-black text-white">🎮 튜토리얼에 안 나오는 숨은 조작법 &amp; 실전 단축키</h2>
+        </div>
+        <span class="text-[11px] text-slate-400">기본(Default) 조작 기준 · <code class="text-sky-300">PS5</code> (<code class="text-emerald-300">Xbox</code>) 표기</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <!-- 차량 & 보트 숨은 조작 -->
+        <div class="rounded-xl bg-slate-900/75 border border-sky-500/30 p-4 space-y-2">
+          <h3 class="font-bold text-sky-300">🚗 차량 · 보트 숨겨진 조작</h3>
+          <ul class="space-y-1.5 text-slate-300">
+            <li><strong>시동·라이트 켠 채 하차 (빠른 도주)</strong>: 정차 중 <code class="text-sky-300">△</code> (<code class="text-emerald-300">Y</code>) <strong>두 번 탭</strong> <span class="text-slate-400">(보트는 조타실 이탈 후 자동 순항 유지 / 주행 중 누르면 뛰어내림)</span></li>
+            <li><strong>뒷좌석 바로 탑승</strong>: 뒷문 옆에서 <code class="text-sky-300">△</code> (<code class="text-emerald-300">Y</code>) <strong>홀드</strong></li>
+            <li><strong>차 안에서 웅크려 숨기</strong>: 차량 내 <code class="text-sky-300">○</code> (<code class="text-emerald-300">B</code>) <strong>홀드</strong> <span class="text-slate-400">(차량 미특정 시 순찰 경찰 회피)</span></li>
+            <li><strong>헤드라이트 전환 / 방향지시등</strong>: <code class="text-sky-300">○</code> (<code class="text-emerald-300">B</code>) 탭 / <code class="text-sky-300">십자키 ← · →</code> 탭 <span class="text-slate-400">(AI 차량이 차선 양보)</span></li>
+            <li><strong>라디오 즉시 끄기·켜기</strong>: <code class="text-sky-300">십자키 ←</code> <strong>두 번 탭</strong> <span class="text-slate-400">(도보 이어버드에도 적용)</span></li>
+            <li><strong>차량 세부 제어 메뉴</strong>: <code class="text-sky-300">십자키 ←</code> 홀드 → <code class="text-amber-300">R스틱 ↑</code> <span class="text-slate-400">(창문·지붕·비상등·보트 닻 내리기)</span></li>
+            <li><strong>문짝 공격 / 오토바이 발차기</strong>: 주행 중 <code class="text-sky-300">□</code> (<code class="text-emerald-300">X</code>) 탭</li>
+            <li><strong>후드 슬라이드 / 차 밀기 / 뒤집기</strong>: 보닛 향해 달리며 <code class="text-sky-300">✕</code> (<code class="text-emerald-300">A</code>) / 앞뒤에서 <code class="text-sky-300">L3</code> 밀기 / <code class="text-sky-300">L3 클릭 + □ 홀드</code>로 뒤집힌 차 세우기</li>
+            <li><strong>보닛 엔진 확인 / 미소유 차 트렁크 털기</strong>: 보닛 앞 <code class="text-sky-300">L1</code> (<code class="text-emerald-300">LB</code>) / 트렁크 뒤 <code class="text-sky-300">□</code> (<code class="text-emerald-300">X</code>) <strong>홀드</strong></li>
+            <li><strong>자동 운전 / 규정 속도 유지</strong>: 목적지 찍고 <code class="text-sky-300">십자키 ↓</code> 홀드(시네마틱) 후 <code class="text-sky-300">○</code> 홀드 / PS5 <code class="text-sky-300">R2</code> 1단 저항선 유지</li>
+          </ul>
+        </div>
+
+        <!-- 전투 · 사격 · 은신 -->
+        <div class="rounded-xl bg-slate-900/75 border border-rose-500/30 p-4 space-y-2">
+          <h3 class="font-bold text-rose-300">🔫 전투 · 사격 · 은신 단축키</h3>
+          <ul class="space-y-1.5 text-slate-300">
+            <li><strong>조준 어깨 전환 (좌/우 스왑)</strong>: <code class="text-sky-300">L2</code> 조준 중 <code class="text-sky-300">십자키 ← · →</code></li>
+            <li><strong>1인칭 정밀 시점 (메모·간판 읽기)</strong>: 비무장 정지 중 <code class="text-sky-300">L2</code> 홀드 + <code class="text-sky-300">R3</code> 클릭 <span class="text-slate-400">(R2로 줌)</span></li>
+            <li><strong>스코프 1인칭 / 탄퍼짐 줄이기</strong>: 총기 조준 중 <code class="text-sky-300">R3</code> 클릭</li>
+            <li><strong>무기 집어넣기 / 이전 총 즉시 스왑</strong>: <code class="text-sky-300">L1</code> (<code class="text-emerald-300">LB</code>) 탭 / <code class="text-sky-300">△</code> (<code class="text-emerald-300">Y</code>) 탭</li>
+            <li><strong>빠른 회복(Zombix) / 아드레날린</strong>: <code class="text-sky-300">L1</code> 홀드 + <code class="text-sky-300">□</code> (<code class="text-emerald-300">X</code>) / <code class="text-sky-300">L1</code> 홀드 + <code class="text-sky-300">△</code> (<code class="text-emerald-300">Y</code>)</li>
+            <li><strong>은신 휘파람 유인 / 엄폐 모서리 이동</strong>: 적 주목 <code class="text-sky-300">L2</code> 홀드 / 엄폐(<code class="text-sky-300">R1</code>) 중 <code class="text-sky-300">✕</code> (<code class="text-emerald-300">A</code>)</li>
+            <li><strong>수류탄·폭발물 빠른 투척 / 원격 기폭</strong>: 조준 중 <code class="text-sky-300">R1</code> 홀드(즉시 투척) · <code class="text-sky-300">R2</code> 홀드(핀 뽑기) · <code class="text-sky-300">십자키 →</code>(기폭)</li>
+          </ul>
+        </div>
+
+        <!-- 파트너 · 일상 · 2인 차량 운용 -->
+        <div class="rounded-xl bg-slate-900/75 border border-teal-500/30 p-4 space-y-2 md:col-span-2">
+          <h3 class="font-bold text-teal-300">🤝 파트너 · 일상 · GTA 6 신규 기본 조작 핵심</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-slate-300">
+            <div><strong>캐릭터 교대 (제이슨 ↔ 루시아)</strong>: <code class="text-sky-300">십자키 →</code> 홀드 + <code class="text-sky-300">R1</code> (<code class="text-emerald-300">RB</code>) <span class="text-slate-400">(Ch.2 커피 브레이크 후)</span></div>
+            <div><strong>차량 2대 동행 운용</strong>: <code class="text-sky-300">십자키 →</code> 홀드 → <code class="text-sky-300">✕</code>(파트너 운전) → 다른 차 탑승 후 <code class="text-sky-300">십자키 →</code> 홀드 → <code class="text-sky-300">□</code>(따라오기)</div>
+            <div><strong>집중(Focus) 단서 스캔</strong>: <code class="text-sky-300">L3 + R3</code> 동시 클릭 <span class="text-slate-400">(단서·금고 메모·적 투시 + 슬로우 모션)</span></div>
+            <div><strong>WAiNK 차량 즉시 스캔</strong>: <code class="text-sky-300">십자키 ↑</code> 홀드(바로 켜기) → 차 향해 <code class="text-sky-300">R1</code> (<code class="text-emerald-300">RB</code>) 홀드</div>
+            <div><strong>벽·차·부두에 기대기 / 앉기</strong>: 해당 위치에서 <code class="text-sky-300">○</code> (<code class="text-emerald-300">B</code>) <strong>홀드</strong></div>
+            <div><strong>수신 전화 즉시 거절 / 손가락 욕</strong>: 전화 올 때 <code class="text-sky-300">○</code> 탭 / 도보 <code class="text-sky-300">L2+R1</code> · 운전(비무장) <code class="text-sky-300">R1</code> · 야유 <code class="text-sky-300">R3</code></div>
+            <div class="sm:col-span-2 text-amber-200/90 pt-1">💡 <strong>GTA 5와 가장 크게 바뀐 기본 조작 (Default):</strong> 도보 달리기가 <code class="text-sky-300">L3</code> 클릭(재클릭 전력질주), 점프가 <code class="text-sky-300">✕</code>(<code class="text-emerald-300">A</code>), 앉기가 <code class="text-sky-300">○</code>(<code class="text-emerald-300">B</code>)입니다. <span class="text-slate-300">(자전거만 <code class="text-sky-300">✕/A</code> 질주 유지 · 설정 → Control Scheme에서 <strong>Classic</strong> 변경 시 GTA 5 방식으로 복귀 가능)</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. 돈 복사 · 차량 복사 · 주요 글리치 모음 -->
     <section data-section="glitches" class="guide-section glass-card rounded-2xl p-5 space-y-4 border-fuchsia-500/30">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
