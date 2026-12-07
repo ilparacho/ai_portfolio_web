@@ -4446,13 +4446,40 @@
       });
     }
 
+    function resolveDeepLinkTarget() {
+      const params = new URLSearchParams(window.location.search);
+      const idParam = parseInt(params.get('id'), 10);
+      const chParam = parseInt(params.get('ch'), 10);
+      const origParam = parseInt(params.get('origId'), 10);
+      if (!Number.isNaN(idParam)) return COLLECTIBLES.find((i) => i.id === idParam) || null;
+      if (!Number.isNaN(chParam) && !Number.isNaN(origParam)) {
+        return COLLECTIBLES.find((i) => i.ch === chParam && i.origId === origParam) || null;
+      }
+      return null;
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       loadCompletedState();
       updateProgressUI();
       initFilterControls();
       initMapInteractions();
+      const deepTarget = resolveDeepLinkTarget();
+      if (deepTarget) {
+        if (state.hideCompleted && state.completedIds.has(deepTarget.id)) {
+          document.getElementById('btn-hide-completed')?.click();
+        }
+        state.selectedId = deepTarget.id;
+      }
       renderInspector();
       renderItemsList();
+      if (deepTarget) {
+        scrollChecklistToItem(deepTarget.id);
+        setTimeout(() => scrollChecklistToItem(deepTarget.id), 120);
+        window.addEventListener('load', () => scrollChecklistToItem(deepTarget.id), { once: true });
+        state.scale = 4.0;
+        state.panX = VIEW_CX - deepTarget.x * state.scale;
+        state.panY = VIEW_CY - deepTarget.y * state.scale;
+      }
       applyCameraTransform();
     });
   </script>

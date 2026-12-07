@@ -2267,8 +2267,24 @@
       updateProgressUI();
       initFilterControls();
       initMapInteractions();
+      const idParam = parseInt(new URLSearchParams(window.location.search).get('id'), 10);
+      const deepTarget = !Number.isNaN(idParam) ? (COLLECTIBLES.find((i) => i.id === idParam) || null) : null;
+      if (deepTarget) {
+        if (state.hideCompleted && state.completedIds.has(deepTarget.id)) {
+          document.getElementById('btn-hide-completed')?.click();
+        }
+        state.selectedId = deepTarget.id;
+      }
       renderInspector();
       renderItemsList();
+      if (deepTarget) {
+        scrollChecklistToItem(deepTarget.id);
+        setTimeout(() => scrollChecklistToItem(deepTarget.id), 120);
+        window.addEventListener('load', () => scrollChecklistToItem(deepTarget.id), { once: true });
+        state.scale = 4.0;
+        state.panX = VIEW_CX - deepTarget.x * state.scale;
+        state.panY = VIEW_CY - deepTarget.y * state.scale;
+      }
       applyCameraTransform();
     });
   </script>
