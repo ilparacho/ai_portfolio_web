@@ -1202,7 +1202,11 @@
 
         g.addEventListener('click', (e) => {
           e.stopPropagation();
-          selectItem(item.id, true);
+          if (state.selectedId === item.id) {
+            deselectItem();
+          } else {
+            selectItem(item.id, true, true);
+          }
         });
 
         g.addEventListener('mouseenter', (e) => showTooltip(e, item));
@@ -1254,7 +1258,22 @@
 
     function renderInspector() {
       const panel = document.getElementById('inspector-panel');
-      const item = COLLECTIBLES.find((i) => i.id === state.selectedId) || COLLECTIBLES[0];
+      const item = state.selectedId == null ? null : COLLECTIBLES.find((i) => i.id === state.selectedId);
+      if (!item) {
+        panel.innerHTML = `
+          <div class="flex items-center justify-between gap-2 py-1">
+            <div class="text-xs text-slate-300 leading-relaxed">
+              <span class="font-bold text-teal-300">📌 선택된 마커 없음</span>
+              <span class="text-slate-400 block sm:inline sm:ml-2">지도 핀이나 아래 체크리스트에서 항목을 클릭하면 상세 공략이 표시됩니다.</span>
+            </div>
+            <button type="button" onclick="navigateItem(1)" title="첫 번째 항목 보기"
+              class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition shrink-0">
+              첫 항목 ▶
+            </button>
+          </div>
+        `;
+        return;
+      }
       const meta = CATEGORY_META[item.category];
       const isDone = state.completedIds.has(item.id);
 
@@ -1383,7 +1402,7 @@
           const isDone = state.completedIds.has(item.id);
 
           return `
-            <div onclick="selectItem(${item.id}, true)"
+            <div data-item-id="${item.id}" onclick="selectItem(${item.id}, true, false)"
               class="px-4 py-2.5 cursor-pointer transition flex items-start gap-3 ${
                 isSelected
                   ? 'bg-teal-500/15 border-l-4 border-l-teal-400'
@@ -1439,12 +1458,35 @@
         .join('');
     }
 
-    function selectItem(id, shouldPan = true) {
+    function scrollChecklistToItem(id) {
+      const listEl = document.getElementById('items-list');
+      if (!listEl) return;
+      const targetRow = listEl.querySelector(`[data-item-id="${id}"]`);
+      if (!targetRow) return;
+      const listRect = listEl.getBoundingClientRect();
+      const rowRect = targetRow.getBoundingClientRect();
+      const desiredTop = listEl.scrollTop + (rowRect.top - listRect.top) - (listEl.clientHeight / 2) + (rowRect.height / 2);
+      listEl.scrollTop = Math.max(0, desiredTop);
+    }
+
+    function deselectItem() {
+      state.selectedId = null;
+      hideTooltip();
+      renderInspector();
+      renderItemsList();
+      renderMapPins();
+    }
+
+    function selectItem(id, shouldPan = true, shouldScrollList = true) {
       state.selectedId = id;
       const item = COLLECTIBLES.find((i) => i.id === id);
       renderInspector();
       renderItemsList();
       renderMapPins();
+
+      if (shouldScrollList) {
+        scrollChecklistToItem(id);
+      }
 
       if (item && shouldPan) {
         const targetZoom = Math.max(state.scale, 3.2);
@@ -1457,7 +1499,7 @@
       if (filtered.length === 0) return;
       const idx = filtered.findIndex((i) => i.id === state.selectedId);
       const nextIdx = idx === -1 ? 0 : (idx + delta + filtered.length) % filtered.length;
-      selectItem(filtered[nextIdx].id, true);
+      selectItem(filtered[nextIdx].id, true, true);
     }
 
     function toggleComplete(id) {
