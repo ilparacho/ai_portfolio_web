@@ -114,6 +114,9 @@
     #map-viewport.is-dragging {
       cursor: grabbing;
     }
+    #map-viewport.is-placing {
+      cursor: crosshair;
+    }
 
     .map-pin-group {
       cursor: pointer;
@@ -188,7 +191,7 @@
   <section class="bg-[#0a1625] border-b border-slate-800/90 px-3 sm:px-6 py-2 z-20 shrink-0">
     <div class="max-w-[1800px] mx-auto flex flex-col gap-2">
       <div class="flex flex-wrap items-center gap-1.5" id="category-filters">
-        <button type="button" data-category="all"
+        <button type="button" data-category="all" title="모든 카테고리 표시 (개별 카테고리는 중복 선택 가능)"
           class="filter-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-teal-400/50 bg-teal-500/20 text-teal-200 shadow-sm">
           전체 (78)
         </button>
@@ -224,6 +227,10 @@
           class="filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-700/80 bg-slate-800/60 text-slate-300 hover:border-rose-400/50 hover:text-rose-200">
           ⭐ 놓치면 불가/비밀 (8)
         </button>
+        <button type="button" data-category="custom"
+          class="filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 hover:border-emerald-400 hover:bg-emerald-500/20">
+          📍 커스텀 핀 (<span id="custom-count">0</span>)
+        </button>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -235,6 +242,10 @@
         <button id="btn-hide-completed" type="button" aria-pressed="false"
           class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-emerald-500/35 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20 flex items-center justify-center gap-1.5 shrink-0">
           <span>🙈 완료 핀 제외</span>
+        </button>
+        <button id="btn-add-custom-pin" type="button" aria-pressed="false"
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-lime-500/40 bg-lime-500/10 text-lime-200 hover:bg-lime-500/20 flex items-center justify-center gap-1.5 shrink-0">
+          <span>📍 커스텀 핀 추가</span>
         </button>
 
         <div class="relative w-full sm:w-64 md:w-72 sm:ml-auto">
@@ -272,6 +283,11 @@
         <button type="button" onclick="focusSector(800, 1145, 1.0)" class="sector-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#08121e]/90 hover:bg-teal-500/20 text-slate-200 border border-slate-700/80 hover:border-teal-400/50 transition shrink-0">리오나이다 전체</button>
       </div>
 
+      <div id="placing-banner" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1.5 rounded-xl bg-emerald-950/95 border border-emerald-400 text-emerald-100 text-xs font-bold shadow-xl backdrop-blur-md flex items-center gap-2">
+        <span>📍 지도 위 원하는 위치를 클릭하세요 (드래그 이동 가능 · ESC 취소)</span>
+        <button id="btn-cancel-placing" type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px]">취소</button>
+      </div>
+
       <!-- 우측 상단 줌 인 / 줌 아웃 / 초기화 컨트롤 -->
       <div class="absolute top-3 right-3 z-10 flex flex-col gap-1.5 bg-[#08121e]/90 backdrop-blur-md p-1.5 rounded-xl border border-slate-700/80 shadow-xl">
         <button id="btn-zoom-in" type="button" title="확대 (+)"
@@ -301,6 +317,7 @@
         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#ec4899] inline-block"></span>범죄/털이</span>
         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#10b981] inline-block"></span>랜덤 인카운터</span>
         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#38bdf8] inline-block"></span>희귀 차량</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#22c55e] inline-block"></span>커스텀 핀</span>
         <span class="text-slate-500">|</span>
         <span class="text-slate-400">드래그: 이동 · 휠: 줌 · 핀: 상세</span>
       </div>
@@ -379,6 +396,54 @@
   </main>
 
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <div id="custom-pin-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0d1c2e] border border-emerald-500/40 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 id="custom-modal-title" class="text-base font-extrabold text-white">📍 커스텀 마커 추가</h3>
+        <button id="btn-close-custom-modal" type="button" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1" for="custom-pin-name">마커 이름 *</label>
+          <input id="custom-pin-name" type="text" maxlength="50" placeholder="예: 좋은 차 스폰 / 내 파밍 메모"
+            class="w-full px-3 py-2 rounded-xl bg-[#08121e] border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+        </div>
+        <div>
+          <span class="block text-slate-300 font-semibold mb-1">아이콘 · 색상</span>
+          <div id="custom-preset-row" class="flex flex-wrap gap-1.5">
+            <button type="button" data-icon="📍" data-color="#22c55e" class="custom-preset-btn px-2.5 py-1.5 rounded-lg border border-emerald-400 bg-emerald-500/20 text-emerald-200 font-bold">📍 그린</button>
+            <button type="button" data-icon="⭐" data-color="#facc15" class="custom-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800/70 text-yellow-200 font-semibold">⭐ 골드</button>
+            <button type="button" data-icon="🚗" data-color="#38bdf8" class="custom-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800/70 text-sky-200 font-semibold">🚗 차량</button>
+            <button type="button" data-icon="💎" data-color="#2dd4bf" class="custom-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800/70 text-teal-200 font-semibold">💎 파밍</button>
+            <button type="button" data-icon="⚠️" data-color="#f43f5e" class="custom-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800/70 text-rose-200 font-semibold">⚠️ 주의</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1" for="custom-pin-note">메모 / 공략 설명</label>
+          <textarea id="custom-pin-note" rows="2" maxlength="300" placeholder="시간대, 팁, 차량/보상 메모 등을 자유롭게 적으세요."
+            class="w-full px-3 py-2 rounded-xl bg-[#08121e] border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-400"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-slate-400 text-[11px] mb-1" for="custom-pin-x">X 좌표 (0~1600)</label>
+            <input id="custom-pin-x" type="number" min="0" max="1600" class="w-full px-2.5 py-1.5 rounded-lg bg-[#08121e] border border-slate-700 font-mono text-slate-200" />
+          </div>
+          <div>
+            <label class="block text-slate-400 text-[11px] mb-1" for="custom-pin-y">Y 좌표 (0~2291)</label>
+            <input id="custom-pin-y" type="number" min="0" max="2291" class="w-full px-2.5 py-1.5 rounded-lg bg-[#08121e] border border-slate-700 font-mono text-slate-200" />
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button id="btn-delete-custom-pin" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-rose-600/25 hover:bg-rose-600/40 text-rose-200 border border-rose-500/40 transition">🗑️ 삭제</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="btn-cancel-custom-pin" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">취소</button>
+          <button id="btn-save-custom-pin" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white transition">💾 저장</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#0d1c2e] border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
@@ -1683,10 +1748,101 @@
 
     const STORAGE_KEY = "gta6_ch3_tactical_map_completed_v1";
 
+    const CUSTOM_MARKERS_KEY = 'gta6_custom_markers_v1';
+
+    function qid(id) {
+      return typeof id === 'string' ? `'${id.replace(/'/g, "\'")}'` : id;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function loadCustomMarkers() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_MARKERS_KEY);
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) return [];
+        return arr.map((m, i) => ({
+          ...m,
+          id: String(m.id),
+          category: 'custom',
+          isCustom: true,
+          customNum: m.customNum || i + 1,
+          icon: m.icon || '📍',
+          color: m.color || '#22c55e',
+          x: Math.max(0, Math.min(MAP_WIDTH, Number(m.x) || 800)),
+          y: Math.max(0, Math.min(MAP_HEIGHT, Number(m.y) || 1145)),
+          region: `사용자 지정 좌표 (${Math.round(Number(m.x) || 800)}, ${Math.round(Number(m.y) || 1145)})`,
+          mission: '사용자 커스텀 마커 (전 지도 공유)',
+          missable: false,
+          safeCode: null,
+          summary: m.note || '사용자가 직접 지도에 추가한 커스텀 메모 핀입니다.',
+          guide: '인스펙터의 [✏️ 수정] 또는 [🗑️ 삭제] 버튼으로 언제든 편집할 수 있으며 브라우저에 자동 저장됩니다.',
+          ch: typeof CHAPTER_NUM !== 'undefined' ? CHAPTER_NUM : 0,
+          origId: m.customNum || i + 1
+        }));
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCustomMarkers() {
+      try {
+        const clean = state.customMarkers.map((m, i) => ({
+          id: String(m.id),
+          customNum: i + 1,
+          nameKo: m.nameKo,
+          nameEn: m.nameEn || `Custom Pin #${i + 1}`,
+          icon: m.icon || '📍',
+          color: m.color || '#22c55e',
+          note: m.note || m.summary || '',
+          x: m.x,
+          y: m.y,
+          done: state.completedIds.has(m.id)
+        }));
+        localStorage.setItem(CUSTOM_MARKERS_KEY, JSON.stringify(clean));
+        const cntEl = document.getElementById('custom-count');
+        if (cntEl) cntEl.textContent = clean.length;
+      } catch (e) {
+        console.warn('커스텀 마커 저장 실패:', e);
+      }
+    }
+
+    function getAllItems() {
+      return [...COLLECTIBLES, ...state.customMarkers];
+    }
+
+    function findItemById(id) {
+      if (id == null) return null;
+      return getAllItems().find((i) => String(i.id) === String(id)) || null;
+    }
+
+    function getItemMeta(item) {
+      if (item.category === 'custom') {
+        return {
+          label: '커스텀 핀',
+          badgeText: `${item.icon || '📍'} 커스텀 핀`,
+          color: item.color || '#22c55e',
+          bgClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+          icon: item.icon || '📍'
+        };
+      }
+      return CATEGORY_META[item.category];
+    }
+
     let state = {
       completedIds: new Set(),
       selectedId: 1,
-      activeCategory: 'all',
+      activeCategories: new Set(),
+      customMarkers: [],
+      isPlacingCustom: false,
       missableOnly: false,
       hideCompleted: false,
       searchQuery: '',
@@ -1696,6 +1852,10 @@
     };
 
     function loadCompletedState() {
+      state.customMarkers = loadCustomMarkers();
+      state.customMarkers.forEach((m) => { if (m.done) state.completedIds.add(m.id); });
+      const cntEl = document.getElementById('custom-count');
+      if (cntEl) cntEl.textContent = state.customMarkers.length;
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
@@ -1759,20 +1919,26 @@
       document.body.removeChild(tempInput);
     }
 
+    function matchesCategory(item, cat) {
+      if (cat === 'weapon') {
+        const hasOutpostWeapon = item.category === 'outpost' && item.weaponReward && !String(item.weaponReward).includes('연동');
+        return item.category === 'weapon' || !!hasOutpostWeapon;
+      }
+      if (cat === 'crime') {
+        return item.category === 'crime' || !!item.crimeSpot;
+      }
+      if (cat === 'vehicle') {
+        return item.category === 'vehicle' || !!item.vehicleReward;
+      }
+      return item.category === cat;
+    }
+
     function getFilteredItems() {
       const q = state.searchQuery.trim().toLowerCase();
-      return COLLECTIBLES.filter((item) => {
-        if (state.activeCategory !== 'all') {
-          if (state.activeCategory === 'weapon') {
-            const hasOutpostWeapon = item.category === 'outpost' && item.weaponReward && !String(item.weaponReward).includes('연동');
-            if (item.category !== 'weapon' && !hasOutpostWeapon) return false;
-          } else if (state.activeCategory === 'crime') {
-            if (item.category !== 'crime' && !item.crimeSpot) return false;
-          } else if (state.activeCategory === 'vehicle') {
-            if (item.category !== 'vehicle' && !item.vehicleReward) return false;
-          } else if (item.category !== state.activeCategory) {
-            return false;
-          }
+      return getAllItems().filter((item) => {
+        if (state.activeCategories.size > 0) {
+          const matched = Array.from(state.activeCategories).some((cat) => matchesCategory(item, cat));
+          if (!matched) return false;
         }
         if (state.missableOnly && !item.missable) {
           return false;
@@ -1807,7 +1973,7 @@
 
     function updateProgressUI() {
       const total = COLLECTIBLES.length;
-      const done = state.completedIds.size;
+      const done = COLLECTIBLES.filter((i) => state.completedIds.has(i.id)).length;
       const pct = Math.round((done / total) * 100);
 
       document.getElementById('progress-count').textContent = done;
@@ -1822,20 +1988,22 @@
       const filtered = getFilteredItems();
       const filteredIds = new Set(filtered.map((i) => i.id));
 
-      const sortedForRender = [...COLLECTIBLES].sort((a, b) => {
-        if (a.id === state.selectedId) return 1;
-        if (b.id === state.selectedId) return -1;
-        return a.id - b.id;
+      const sortedForRender = [...getAllItems()].sort((a, b) => {
+        if (String(a.id) === String(state.selectedId)) return 1;
+        if (String(b.id) === String(state.selectedId)) return -1;
+        if (a.isCustom && !b.isCustom) return 1;
+        if (!a.isCustom && b.isCustom) return -1;
+        return (Number(a.origId || a.id) || 0) - (Number(b.origId || b.id) || 0);
       });
 
       const invScale = 2.4 / Math.pow(state.scale, 0.72);
 
       sortedForRender.forEach((item) => {
         const isVisible = filteredIds.has(item.id);
-        const isSelected = item.id === state.selectedId;
+        const isSelected = String(item.id) === String(state.selectedId);
         const isDone = state.completedIds.has(item.id);
         if (state.hideCompleted && isDone) return;
-        const meta = CATEGORY_META[item.category];
+        const meta = getItemMeta(item);
 
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         g.setAttribute('class', 'map-pin-group');
@@ -1862,23 +2030,39 @@
           g.appendChild(outerRing);
         }
 
-        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        circle.setAttribute('r', isSelected ? '12.5' : '10.5');
-        circle.setAttribute('fill', isDone ? '#064e3b' : '#08121e');
-        circle.setAttribute('stroke', isDone ? '#10b981' : meta.color);
-        circle.setAttribute('stroke-width', isSelected ? '3' : '2.4');
-        circle.setAttribute('class', 'pin-core');
-        circle.style.color = meta.color;
-        g.appendChild(circle);
+        if (item.isCustom) {
+          const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          const sz = isSelected ? 23 : 19;
+          rect.setAttribute('x', (-sz / 2).toFixed(1));
+          rect.setAttribute('y', (-sz / 2).toFixed(1));
+          rect.setAttribute('width', String(sz));
+          rect.setAttribute('height', String(sz));
+          rect.setAttribute('rx', '5');
+          rect.setAttribute('fill', isDone ? '#064e3b' : '#08121e');
+          rect.setAttribute('stroke', isDone ? '#10b981' : meta.color);
+          rect.setAttribute('stroke-width', isSelected ? '3' : '2.3');
+          rect.setAttribute('class', 'pin-core');
+          rect.style.color = meta.color;
+          g.appendChild(rect);
+        } else {
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('r', isSelected ? '12.5' : '10.0');
+          circle.setAttribute('fill', isDone ? '#064e3b' : '#08121e');
+          circle.setAttribute('stroke', isDone ? '#10b981' : meta.color);
+          circle.setAttribute('stroke-width', isSelected ? '3' : '2.3');
+          circle.setAttribute('class', 'pin-core');
+          circle.style.color = meta.color;
+          g.appendChild(circle);
+        }
 
         const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        text.setAttribute('y', '3.5');
+        text.setAttribute('y', item.isCustom ? '4' : '3.4');
         text.setAttribute('text-anchor', 'middle');
         text.setAttribute('font-family', 'JetBrains Mono, sans-serif');
-        text.setAttribute('font-size', isSelected ? '10.5' : '9.5');
+        text.setAttribute('font-size', item.isCustom ? (isSelected ? '11.5' : '10.0') : (isSelected ? '9.8' : '8.5'));
         text.setAttribute('font-weight', '800');
         text.setAttribute('fill', isDone ? '#6ee7b7' : '#ffffff');
-        text.textContent = isDone ? '✓' : item.id;
+        text.textContent = isDone ? '✓' : (item.isCustom ? (item.icon || '★') : item.id);
         g.appendChild(text);
 
         if (item.missable && !isDone) {
@@ -1919,7 +2103,7 @@
 
         g.addEventListener('click', (e) => {
           e.stopPropagation();
-          if (state.selectedId === item.id) {
+          if (String(state.selectedId) === String(item.id)) {
             deselectItem();
           } else {
             selectItem(item.id, true, true);
@@ -1936,11 +2120,11 @@
 
     function showTooltip(e, item) {
       const tooltip = document.getElementById('map-tooltip');
-      const meta = CATEGORY_META[item.category];
+      const meta = getItemMeta(item);
       const isDone = state.completedIds.has(item.id);
 
       document.getElementById('tooltip-cat-dot').style.backgroundColor = meta.color;
-      document.getElementById('tooltip-cat-text').textContent = `#${item.id} ${meta.label}`;
+      document.getElementById('tooltip-cat-text').textContent = item.isCustom ? `커스텀 #${item.customNum}` : `#${item.id} ${meta.label}`;
       document.getElementById('tooltip-cat-text').style.color = meta.color;
 
       document.getElementById('tooltip-missable').classList.toggle('hidden', !item.missable);
@@ -1975,7 +2159,7 @@
 
     function renderInspector() {
       const panel = document.getElementById('inspector-panel');
-      const item = state.selectedId == null ? null : COLLECTIBLES.find((i) => i.id === state.selectedId);
+      const item = findItemById(state.selectedId);
       if (!item) {
         panel.innerHTML = `
           <div class="flex items-center justify-between gap-2 py-1">
@@ -1991,14 +2175,14 @@
         `;
         return;
       }
-      const meta = CATEGORY_META[item.category];
+      const meta = getItemMeta(item);
       const isDone = state.completedIds.has(item.id);
 
       panel.innerHTML = `
         <div class="flex items-center justify-between gap-2 mb-2.5">
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${meta.bgClass}">
-              #${item.id} ${meta.badgeText}
+              ${item.isCustom ? `커스텀 #${item.customNum}` : `#${item.id}`} ${meta.badgeText}
             </span>
             ${
               item.missable
@@ -2023,7 +2207,7 @@
 
         <div class="mb-2.5">
           <h2 class="text-base sm:text-lg font-extrabold text-white leading-snug">
-            ${item.nameKo}
+            ${item.isCustom ? escapeHtml(item.nameKo) : item.nameKo}
           </h2>
           <p class="text-xs font-mono text-slate-400 mt-0.5">${item.nameEn}</p>
         </div>
@@ -2074,12 +2258,12 @@
         }
 
         <div class="bg-[#08121e]/90 border border-slate-800/90 rounded-xl p-3 mb-3">
-          <p class="text-xs font-semibold text-slate-200 mb-1.5 leading-relaxed">${item.summary}</p>
+          <p class="text-xs font-semibold text-slate-200 mb-1.5 leading-relaxed">${item.isCustom ? escapeHtml(item.summary) : item.summary}</p>
           <p class="text-xs text-slate-300/90 leading-relaxed">${item.guide}</p>
         </div>
 
         <div class="flex items-center gap-2">
-          <button type="button" onclick="toggleComplete(${item.id})"
+          <button type="button" onclick="toggleComplete(${qid(item.id)})"
             class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 shadow-lg ${
               isDone
                 ? 'bg-emerald-600/25 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/50'
@@ -2093,6 +2277,18 @@
             class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition shrink-0">
             🎯 위치 포커스
           </button>
+                  ${
+            item.isCustom
+              ? `<button type="button" onclick="openCustomModalForEdit(${qid(item.id)})" title="커스텀 핀 수정"
+                  class="py-2.5 px-2.5 rounded-xl text-xs font-bold bg-sky-600/25 hover:bg-sky-600/40 text-sky-200 border border-sky-500/40 transition shrink-0">
+                  ✏️
+                </button>
+                <button type="button" onclick="deleteCustomMarker(${qid(item.id)})" title="커스텀 핀 삭제"
+                  class="py-2.5 px-2.5 rounded-xl text-xs font-bold bg-rose-600/25 hover:bg-rose-600/40 text-rose-200 border border-rose-500/40 transition shrink-0">
+                  🗑️
+                </button>`
+              : ''
+          }
         </div>
       `;
     }
@@ -2114,19 +2310,19 @@
 
       listEl.innerHTML = filtered
         .map((item) => {
-          const meta = CATEGORY_META[item.category];
+          const meta = getItemMeta(item);
           const isSelected = item.id === state.selectedId;
           const isDone = state.completedIds.has(item.id);
 
           return `
-            <div data-item-id="${item.id}" onclick="selectItem(${item.id}, true, false)"
+            <div data-item-id="${item.id}" onclick="selectItem(${qid(item.id)}, true, false)"
               class="px-4 py-2.5 cursor-pointer transition flex items-start gap-3 ${
                 isSelected
                   ? 'bg-teal-500/15 border-l-4 border-l-teal-400'
                   : 'hover:bg-slate-800/45 border-l-4 border-l-transparent'
               }">
               <button type="button"
-                onclick="event.stopPropagation(); toggleComplete(${item.id})"
+                onclick="event.stopPropagation(); toggleComplete(${qid(item.id)})"
                 title="획득 완료 토글"
                 class="mt-0.5 w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold border transition shrink-0 ${
                   isDone
@@ -2138,11 +2334,11 @@
 
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="font-mono text-[11px] font-bold" style="color: ${meta.color}">#${item.id}</span>
+                  <span class="font-mono text-[11px] font-bold" style="color: ${meta.color}">${item.isCustom ? `${item.icon || "📍"} C${item.customNum}` : `#${item.id}`}</span>
                   <span class="text-xs sm:text-sm font-bold truncate ${
                     isDone ? 'line-through text-slate-400' : 'text-slate-100'
                   }">
-                    ${item.nameKo}
+                    ${item.isCustom ? escapeHtml(item.nameKo) : item.nameKo}
                   </span>
                   ${
                     item.missable
@@ -2196,7 +2392,7 @@
 
     function selectItem(id, shouldPan = true, shouldScrollList = true) {
       state.selectedId = id;
-      const item = COLLECTIBLES.find((i) => i.id === id);
+      const item = findItemById(id);
       renderInspector();
       renderItemsList();
       renderMapPins();
@@ -2214,21 +2410,21 @@
     function navigateItem(delta) {
       const filtered = getFilteredItems();
       if (filtered.length === 0) return;
-      const idx = filtered.findIndex((i) => i.id === state.selectedId);
+      const idx = filtered.findIndex((i) => String(i.id) === String(state.selectedId));
       const nextIdx = idx === -1 ? 0 : (idx + delta + filtered.length) % filtered.length;
       selectItem(filtered[nextIdx].id, true, true);
     }
 
     function toggleComplete(id) {
-      const item = COLLECTIBLES.find((i) => i.id === id);
+      const item = findItemById(id);
       if (state.completedIds.has(id)) {
         state.completedIds.delete(id);
-        if (item) showToast(`⬜ [${item.nameKo}] 미획득 상태로 변경됨`, 'amber');
+        if (item) showToast(`⬜ [${item.isCustom ? escapeHtml(item.nameKo) : item.nameKo}] 미획득 상태로 변경됨`, 'amber');
       } else {
         state.completedIds.add(id);
-        if (item) showToast(`✅ [${item.nameKo}] 획득 완료!`, 'teal');
+        if (item) showToast(`✅ [${item.isCustom ? escapeHtml(item.nameKo) : item.nameKo}] 획득 완료!`, 'teal');
       }
-      saveCompletedState();
+      if (item.isCustom) { item.done = isDone; saveCustomMarkers(); } else { saveCompletedState(); }
       updateProgressUI();
       renderInspector();
       renderItemsList();
@@ -2345,10 +2541,24 @@
         applyCameraTransform();
       });
 
-      window.addEventListener('mouseup', () => {
+      window.addEventListener('mouseup', (e) => {
         if (!isDragging) return;
         isDragging = false;
         viewport.classList.remove('is-dragging');
+        if (state.isPlacingCustom) {
+          const moved = Math.hypot(e.clientX - dragStartClientX, e.clientY - dragStartClientY);
+          if (moved < 6 && !e.target.closest('.map-pin-group') && e.target.closest('#map-viewport')) {
+            const cam = document.getElementById('map-camera-group');
+            const pt = svg.createSVGPoint();
+            pt.x = e.clientX;
+            pt.y = e.clientY;
+            const localPt = pt.matrixTransform(cam.getScreenCTM().inverse());
+            const mx = Math.max(0, Math.min(MAP_WIDTH, Math.round(localPt.x)));
+            const my = Math.max(0, Math.min(MAP_HEIGHT, Math.round(localPt.y)));
+            setPlacingMode(false);
+            openCustomModalForCreate(mx, my);
+          }
+        }
       });
 
       viewport.addEventListener(
@@ -2416,9 +2626,25 @@
         { passive: false }
       );
 
-      viewport.addEventListener('touchend', () => {
+      viewport.addEventListener('touchend', (e) => {
+        const wasDragging = isDragging;
         isDragging = false;
         initialPinchDist = null;
+        if (wasDragging && state.isPlacingCustom && e.changedTouches && e.changedTouches.length === 1) {
+          const touch = e.changedTouches[0];
+          const moved = Math.hypot(touch.clientX - dragStartClientX, touch.clientY - dragStartClientY);
+          if (moved < 8 && !e.target.closest('.map-pin-group')) {
+            const cam = document.getElementById('map-camera-group');
+            const pt = svg.createSVGPoint();
+            pt.x = touch.clientX;
+            pt.y = touch.clientY;
+            const localPt = pt.matrixTransform(cam.getScreenCTM().inverse());
+            const mx = Math.max(0, Math.min(MAP_WIDTH, Math.round(localPt.x)));
+            const my = Math.max(0, Math.min(MAP_HEIGHT, Math.round(localPt.y)));
+            setPlacingMode(false);
+            openCustomModalForCreate(mx, my);
+          }
+        }
       });
 
       document.getElementById('btn-zoom-in').addEventListener('click', () => zoomByFactor(1.3));
@@ -2426,18 +2652,191 @@
       document.getElementById('btn-zoom-reset').addEventListener('click', () => focusSector(DEFAULT_CAM.x, DEFAULT_CAM.y, DEFAULT_CAM.scale));
     }
 
+    let editingCustomId = null;
+    let selectedCustomPreset = { icon: '📍', color: '#22c55e' };
+
+    function setPlacingMode(enabled) {
+      state.isPlacingCustom = enabled;
+      const vp = document.getElementById('map-viewport');
+      const banner = document.getElementById('placing-banner');
+      const btn = document.getElementById('btn-add-custom-pin');
+      if (vp) vp.classList.toggle('is-placing', enabled);
+      if (banner) banner.classList.toggle('hidden', !enabled);
+      if (btn) {
+        btn.setAttribute('aria-pressed', String(enabled));
+        btn.innerHTML = enabled ? '<span>📍 지도 클릭 대기 중 (취소)</span>' : '<span>📍 커스텀 핀 추가</span>';
+        btn.className = enabled
+          ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition border border-lime-300 bg-lime-600/40 text-white shadow-md flex items-center justify-center gap-1.5 shrink-0'
+          : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-lime-500/40 bg-lime-500/10 text-lime-200 hover:bg-lime-500/20 flex items-center justify-center gap-1.5 shrink-0';
+      }
+    }
+
+    function applyCustomPresetUI(icon, color) {
+      selectedCustomPreset = { icon, color };
+      document.querySelectorAll('.custom-preset-btn').forEach((b) => {
+        const match = b.dataset.icon === icon && b.dataset.color === color;
+        b.className = match
+          ? 'custom-preset-btn px-2.5 py-1.5 rounded-lg border border-emerald-400 bg-emerald-500/25 text-white font-bold'
+          : 'custom-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800/70 text-slate-300 font-semibold hover:border-slate-500';
+      });
+    }
+
+    function openCustomModalForCreate(x, y) {
+      editingCustomId = null;
+      document.getElementById('custom-modal-title').textContent = '📍 커스텀 마커 추가';
+      document.getElementById('custom-pin-name').value = '';
+      document.getElementById('custom-pin-note').value = '';
+      document.getElementById('custom-pin-x').value = x;
+      document.getElementById('custom-pin-y').value = y;
+      document.getElementById('btn-delete-custom-pin').classList.add('hidden');
+      applyCustomPresetUI('📍', '#22c55e');
+      document.getElementById('custom-pin-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('custom-pin-name').focus(), 40);
+    }
+
+    function openCustomModalForEdit(id) {
+      const item = findItemById(id);
+      if (!item || !item.isCustom) return;
+      editingCustomId = item.id;
+      document.getElementById('custom-modal-title').textContent = `✏️ 커스텀 마커 수정 (#${item.customNum})`;
+      document.getElementById('custom-pin-name').value = item.nameKo || '';
+      document.getElementById('custom-pin-note').value = item.note || item.summary || '';
+      document.getElementById('custom-pin-x').value = item.x;
+      document.getElementById('custom-pin-y').value = item.y;
+      document.getElementById('btn-delete-custom-pin').classList.remove('hidden');
+      applyCustomPresetUI(item.icon || '📍', item.color || '#22c55e');
+      document.getElementById('custom-pin-modal').classList.remove('hidden');
+    }
+
+    function deleteCustomMarker(id) {
+      state.customMarkers = state.customMarkers.filter((m) => String(m.id) !== String(id));
+      state.completedIds.delete(id);
+      if (String(state.selectedId) === String(id)) {
+        state.selectedId = null;
+      }
+      saveCustomMarkers();
+      document.getElementById('custom-pin-modal').classList.add('hidden');
+      renderInspector();
+      renderItemsList();
+      renderMapPins();
+      showToast('🗑️ 커스텀 마커가 삭제되었습니다.', 'rose');
+    }
+
+    function initCustomMarkerControls() {
+      const addBtn = document.getElementById('btn-add-custom-pin');
+      const cancelPlacingBtn = document.getElementById('btn-cancel-placing');
+      const modal = document.getElementById('custom-pin-modal');
+      if (addBtn) {
+        addBtn.addEventListener('click', () => setPlacingMode(!state.isPlacingCustom));
+      }
+      if (cancelPlacingBtn) {
+        cancelPlacingBtn.addEventListener('click', () => setPlacingMode(false));
+      }
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (state.isPlacingCustom) setPlacingMode(false);
+          if (modal && !modal.classList.contains('hidden')) modal.classList.add('hidden');
+        }
+      });
+      document.querySelectorAll('.custom-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyCustomPresetUI(btn.dataset.icon, btn.dataset.color));
+      });
+      document.getElementById('btn-close-custom-modal').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('btn-cancel-custom-pin').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('btn-delete-custom-pin').addEventListener('click', () => {
+        if (editingCustomId) deleteCustomMarker(editingCustomId);
+      });
+      document.getElementById('btn-save-custom-pin').addEventListener('click', () => {
+        const rawName = document.getElementById('custom-pin-name').value.trim();
+        const nameKo = rawName || `커스텀 핀 #${state.customMarkers.length + 1}`;
+        const note = document.getElementById('custom-pin-note').value.trim();
+        const x = Math.max(0, Math.min(MAP_WIDTH, Math.round(Number(document.getElementById('custom-pin-x').value) || 800)));
+        const y = Math.max(0, Math.min(MAP_HEIGHT, Math.round(Number(document.getElementById('custom-pin-y').value) || 1145)));
+        if (editingCustomId) {
+          const target = state.customMarkers.find((m) => String(m.id) === String(editingCustomId));
+          if (target) {
+            target.nameKo = nameKo;
+            target.note = note;
+            target.summary = note || '사용자가 직접 지도에 추가한 커스텀 메모 핀입니다.';
+            target.icon = selectedCustomPreset.icon;
+            target.color = selectedCustomPreset.color;
+            target.x = x;
+            target.y = y;
+            target.region = `사용자 지정 좌표 (${x}, ${y})`;
+          }
+          saveCustomMarkers();
+          modal.classList.add('hidden');
+          selectItem(editingCustomId, true, true);
+          showToast('✏️ 커스텀 마커가 수정되었습니다.', 'teal');
+        } else {
+          const newId = `c_${Date.now()}`;
+          const nextNum = state.customMarkers.length + 1;
+          const newMarker = {
+            id: newId,
+            category: 'custom',
+            isCustom: true,
+            customNum: nextNum,
+            origId: nextNum,
+            ch: typeof CHAPTER_NUM !== 'undefined' ? CHAPTER_NUM : 0,
+            nameKo,
+            nameEn: `Custom Pin #${nextNum}`,
+            icon: selectedCustomPreset.icon,
+            color: selectedCustomPreset.color,
+            note,
+            x,
+            y,
+            region: `사용자 지정 좌표 (${x}, ${y})`,
+            mission: '사용자 커스텀 마커 (전 지도 공유)',
+            missable: false,
+            safeCode: null,
+            summary: note || '사용자가 직접 지도에 추가한 커스텀 메모 핀입니다.',
+            guide: '인스펙터의 [✏️ 수정] 또는 [🗑️ 삭제] 버튼으로 언제든 편집할 수 있으며 브라우저에 자동 저장됩니다.',
+            done: false
+          };
+          state.customMarkers.push(newMarker);
+          saveCustomMarkers();
+          modal.classList.add('hidden');
+          if (state.activeCategories.size > 0 && !state.activeCategories.has('custom')) {
+            state.activeCategories.add('custom');
+            if (window.__syncCategoryPillsUI) window.__syncCategoryPillsUI();
+          }
+          selectItem(newId, true, true);
+          showToast(`📍 커스텀 마커 [${nameKo}] 추가 완료!`, 'teal');
+        }
+      });
+    }
+
     function initFilterControls() {
       const filterButtons = document.querySelectorAll('.filter-pill');
+      function syncCategoryPillsUI() {
+        const isAll = state.activeCategories.size === 0;
+        filterButtons.forEach((b) => {
+          const cat = b.dataset.category;
+          const active = cat === 'all' ? isAll : state.activeCategories.has(cat);
+          b.setAttribute('aria-pressed', String(active));
+          if (active) {
+            b.className = cat === 'custom'
+              ? 'filter-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-emerald-400 bg-emerald-500/25 text-emerald-100 shadow-sm'
+              : 'filter-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-teal-400/50 bg-teal-500/20 text-teal-200 shadow-sm';
+          } else {
+            b.className = cat === 'custom'
+              ? 'filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 hover:border-emerald-400 hover:bg-emerald-500/20'
+              : 'filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-700/80 bg-slate-800/60 text-slate-300 hover:border-teal-400/50 hover:text-teal-200';
+          }
+        });
+      }
+      window.__syncCategoryPillsUI = syncCategoryPillsUI;
+
       filterButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
-          state.activeCategory = btn.dataset.category;
-          filterButtons.forEach((b) => {
-            b.className =
-              'filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-700/80 bg-slate-800/60 text-slate-300 hover:border-teal-400/50 hover:text-teal-200';
-          });
-          btn.className =
-            'filter-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-teal-400/50 bg-teal-500/20 text-teal-200 shadow-sm';
-
+          const cat = btn.dataset.category;
+          if (cat === 'all') {
+            state.activeCategories.clear();
+          } else {
+            if (state.activeCategories.has(cat)) state.activeCategories.delete(cat);
+            else state.activeCategories.add(cat);
+          }
+          syncCategoryPillsUI();
           renderItemsList();
           renderMapPins();
         });
@@ -2507,7 +2906,7 @@
         resetModal.classList.add('hidden');
       });
       document.getElementById('btn-confirm-reset').addEventListener('click', () => {
-        state.completedIds.clear();
+        COLLECTIBLES.forEach((i) => state.completedIds.delete(i.id));
         saveCompletedState();
         updateProgressUI();
         renderInspector();
@@ -2523,6 +2922,7 @@
       updateProgressUI();
       initFilterControls();
       initMapInteractions();
+      initCustomMarkerControls();
       const idParam = parseInt(new URLSearchParams(window.location.search).get('id'), 10);
       const deepTarget = !Number.isNaN(idParam) ? (COLLECTIBLES.find((i) => i.id === idParam) || null) : null;
       if (deepTarget) {
