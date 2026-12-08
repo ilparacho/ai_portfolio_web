@@ -1,0 +1,3508 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GTA 6 퀘스트 전술 지도 (서브 퀘스트 · 외계인/초자연 · 랜덤 인카운터)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', '"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            ocean: {
+              950: '#040911',
+              900: '#08121e',
+              850: '#0c1929',
+              800: '#102236',
+              700: '#17314d',
+            },
+            radar: {
+              400: '#2dd4bf',
+              500: '#14b8a6',
+              600: '#0d9488',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-ocean: #08121e;
+      --accent-teal: #14b8a6;
+      --cat-stranger: #a855f7;
+      --cat-alien: #84cc16;
+      --cat-encounter: #10b981;
+      --cat-optional: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #08121e;
+      color: #e2e8f0;
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .tactical-grid-bg {
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.08) 0%, transparent 70%),
+        linear-gradient(to right, rgba(20, 184, 166, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 184, 166, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #08121e; }
+    ::-webkit-scrollbar-thumb { background: #1e3a5f; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #a855f7; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes radarPulse {
+      0% { transform: scale(0.85); opacity: 0.95; }
+      70% { transform: scale(2.35); opacity: 0; }
+      100% { transform: scale(2.35); opacity: 0; }
+    }
+
+    .pin-pulse-ring {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: radarPulse 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    #map-viewport {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    #map-viewport.is-dragging {
+      cursor: grabbing;
+    }
+    #map-viewport.is-placing {
+      cursor: crosshair;
+    }
+
+    .map-pin-group {
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+    .map-pin-group:hover .pin-core {
+      filter: brightness(1.25) drop-shadow(0 0 8px currentColor);
+    }
+  </style>
+</head>
+<body class="min-h-screen lg:h-screen flex flex-col bg-[#08121e] text-slate-100 selection:bg-purple-500/30 lg:overflow-hidden">
+
+  <!-- 상단 전술 헤더 & 진행도 바 -->
+  <header class="bg-[#07101b]/95 backdrop-blur-md border-b border-purple-500/25 px-3 sm:px-6 py-2.5 relative z-30 shadow-lg shrink-0">
+    <div class="max-w-[1800px] mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="flex flex-col gap-2">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-400/40 flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(168,85,247,0.22)]">
+            <svg class="w-6 h-6 text-purple-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider rounded bg-purple-500/20 text-purple-200 border border-purple-400/35">
+                SIDE QUESTS · ALIENS · ENCOUNTERS
+              </span>
+              <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">
+                GTA 6 퀘스트 전술 지도 (서브 · 외계인 · 인카운터)
+              </h1>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">
+              총 78종 (Strangers &amp; Freaks 22 · 외계인·초자연·괴담 17 · 랜덤 인카운터 32 · 선택·한정 의뢰 7) · 챕터 전술 지도와 체크 상태 자동 동기화
+            </p>
+          </div>
+        </div>
+
+        <!-- 네비게이션 -->
+        <nav class="flex flex-wrap items-center gap-1.5">
+          <a href="gta6_story_guide.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/50 transition shrink-0">📖 스토리·팁</a>
+          <a href="gta6_collectibles_map.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 transition shrink-0">🗂️ 수집 통합 맵</a>
+          <a href="gta6_quest_map.html" aria-current="page" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-extrabold bg-purple-500/25 text-purple-200 border border-purple-400/60 shadow-sm shrink-0">🧭 퀘스트 맵</a>
+          <a href="gta6_ch1_map.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-800/70 hover:bg-teal-500/15 text-slate-300 hover:text-teal-200 border border-slate-700/80 hover:border-teal-400/40 transition shrink-0">Ch.1 마리아나/키스</a>
+          <a href="gta6_ch2_map.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-800/70 hover:bg-teal-500/15 text-slate-300 hover:text-teal-200 border border-slate-700/80 hover:border-teal-400/40 transition shrink-0">Ch.2 포트 겔혼</a>
+          <a href="gta6_ch3_map.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-800/70 hover:bg-teal-500/15 text-slate-300 hover:text-teal-200 border border-slate-700/80 hover:border-teal-400/40 transition shrink-0">Ch.3 바이스 시티</a>
+          <a href="gta6_ch4_map.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-800/70 hover:bg-teal-500/15 text-slate-300 hover:text-teal-200 border border-slate-700/80 hover:border-teal-400/40 transition shrink-0">Ch.4 비치/레너드</a>
+          <a href="gta6_ch5_map.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-800/70 hover:bg-teal-500/15 text-slate-300 hover:text-teal-200 border border-slate-700/80 hover:border-teal-400/40 transition shrink-0">Ch.5 북부/엔딩</a>
+          <a href="index.html#guides" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition shrink-0">🏠 허브</a>
+        </nav>
+      </div>
+
+      <!-- 우측 전체 진행도 바 & 트로피 안내 -->
+      <div class="flex flex-wrap items-center gap-2 bg-[#0c1a2b] border border-slate-700/70 rounded-xl px-3.5 py-2 shrink-0 self-start lg:self-center">
+        <div class="flex flex-col min-w-[170px] sm:min-w-[210px]">
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="font-semibold text-slate-300">퀘스트·이벤트 진행률</span>
+            <span class="font-mono font-bold text-purple-300">
+              <span id="progress-count">0</span> / 78 (<span id="progress-percent">0%</span>)
+            </span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700/80">
+            <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-purple-500 via-lime-400 to-emerald-400 transition-all duration-300 rounded-full" style="width: 0%;"></div>
+          </div>
+        </div>
+        <button id="btn-trophy-guide" type="button" title="Strangers & Freaks 트로피 및 외계인 루트 요약"
+          class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 transition">
+          🏆 S&amp;F 안내
+        </button>
+        <button id="btn-reset-progress" type="button" title="진행도 초기화"
+          class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-rose-300 hover:bg-rose-500/15 border border-slate-700/80 hover:border-rose-500/40 transition">
+          초기화
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 필터 및 실시간 검색 컨트롤 바 -->
+  <section class="bg-[#0a1625] border-b border-slate-800/90 px-3 sm:px-6 py-2 z-20 shrink-0">
+    <div class="max-w-[1800px] mx-auto flex flex-col gap-2">
+      <div class="flex flex-wrap items-center gap-1.5" id="category-filters">
+        <button type="button" data-category="all" title="모든 카테고리 표시 (개별 카테고리는 중복 선택 가능)"
+          class="filter-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-teal-400/50 bg-teal-500/20 text-teal-200 shadow-sm">
+          전체 (78)
+        </button>
+        <button type="button" data-category="stranger"
+          class="filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-700/80 bg-slate-800/60 text-slate-300 hover:border-purple-400/50 hover:text-purple-200">
+          🟣 서브 퀘스트 S&amp;F (22)
+        </button>
+        <button type="button" data-category="alien"
+          class="filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-700/80 bg-slate-800/60 text-slate-300 hover:border-lime-400/50 hover:text-lime-200">
+          👽 외계인 · 초자연 · 괴담 (17)
+        </button>
+        <button type="button" data-category="encounter"
+          class="filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-700/80 bg-slate-800/60 text-slate-300 hover:border-emerald-400/50 hover:text-emerald-200">
+          🎲 랜덤 인카운터 (32)
+        </button>
+        <button type="button" data-category="optional"
+          class="filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-700/80 bg-slate-800/60 text-slate-300 hover:border-amber-400/50 hover:text-amber-200">
+          ⏳ 선택 · 한정 의뢰 (7)
+        </button>
+        <button type="button" data-category="custom"
+          class="filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 hover:border-emerald-400 hover:bg-emerald-500/20">
+          📍 커스텀 핀 (<span id="custom-count">0</span>)
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <!-- 챕터 빠른 필터 -->
+        <div class="flex flex-wrap items-center gap-1" id="chapter-filters">
+          <button type="button" data-ch="all" class="ch-pill px-2 py-1 rounded-lg text-xs font-bold border border-teal-400/50 bg-teal-500/20 text-teal-200 shrink-0">전 챕터</button>
+          <button type="button" data-ch="1" class="ch-pill px-1.5 py-1 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/60 text-slate-300 hover:border-teal-400/40 shrink-0">Ch.1</button>
+          <button type="button" data-ch="2" class="ch-pill px-1.5 py-1 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/60 text-slate-300 hover:border-teal-400/40 shrink-0">Ch.2</button>
+          <button type="button" data-ch="3" class="ch-pill px-1.5 py-1 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/60 text-slate-300 hover:border-teal-400/40 shrink-0">Ch.3</button>
+          <button type="button" data-ch="4" class="ch-pill px-1.5 py-1 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/60 text-slate-300 hover:border-teal-400/40 shrink-0">Ch.4</button>
+          <button type="button" data-ch="5" class="ch-pill px-1.5 py-1 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/60 text-slate-300 hover:border-teal-400/40 shrink-0">Ch.5</button>
+        </div>
+
+        <button id="btn-trophy-only" type="button" aria-pressed="false"
+          class="px-2.5 py-1 rounded-xl text-xs font-bold transition border border-purple-500/35 bg-purple-500/10 text-purple-200 hover:bg-purple-500/20 flex items-center justify-center gap-1 shrink-0">
+          <span>🏆 S&amp;F 트로피</span>
+          <span class="px-1.5 py-0.2 rounded-md text-[10px] bg-purple-500/25 text-purple-100 font-mono">13</span>
+        </button>
+
+        <button id="btn-missable-only" type="button" aria-pressed="false"
+          class="px-2.5 py-1 rounded-xl text-xs font-bold transition border border-rose-500/35 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20 flex items-center justify-center gap-1 shrink-0">
+          <span>⚠️ 놓치면 불가</span>
+          <span id="missable-badge-count" class="px-1.5 py-0.2 rounded-md text-[10px] bg-rose-500/25 text-rose-100 font-mono">7</span>
+        </button>
+
+        <select id="protagonist-filter" aria-label="주인공 필터"
+          class="px-2 py-1 rounded-xl text-xs font-semibold bg-[#0f1f33] border border-slate-700 text-slate-200 focus:outline-none focus:border-purple-400 shrink-0">
+          <option value="all">👤 전체 캐릭터</option>
+          <option value="jason">👨 제이슨 전용</option>
+          <option value="lucia">👩 루시아 전용</option>
+          <option value="solo">🧍 단독 방문 필수</option>
+        </select>
+
+        <button id="btn-hide-completed" type="button" aria-pressed="false"
+          class="px-2.5 py-1 rounded-xl text-xs font-bold transition border border-emerald-500/35 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20 flex items-center justify-center gap-1 shrink-0">
+          <span>🙈 완료 핀 제외</span>
+        </button>
+        <button id="btn-add-custom-pin" type="button" aria-pressed="false"
+          class="px-2.5 py-1 rounded-xl text-xs font-bold transition border border-lime-500/40 bg-lime-500/10 text-lime-200 hover:bg-lime-500/20 flex items-center justify-center gap-1 shrink-0">
+          <span>📍 커스텀 핀 추가</span>
+        </button>
+
+        <div class="relative w-full sm:w-52 lg:w-56 xl:w-64 sm:ml-auto">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input id="search-input" type="text" placeholder="퀘스트명, 외계인, 보상 검색..."
+            class="w-full pl-9 pr-8 py-1 rounded-xl text-xs bg-[#0f1f33] border border-slate-700 text-slate-100 placeholder-slate-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition" />
+          <button id="btn-clear-search" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
+            ✕
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 메인 분할 워크스페이스 (좌측 65% 전술 지도 / 우측 35% 인스펙터 & 목록) -->
+  <main class="flex-1 min-h-0 max-w-[1800px] w-full mx-auto flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- 좌측: 실제 리오나이다 지도 인터랙티브 팬/줌 SVG 뷰포트 (65%) -->
+    <section class="relative w-full lg:w-[65%] h-[54vh] sm:h-[58vh] lg:h-full bg-[#061828] border-b lg:border-b-0 lg:border-r border-slate-800 overflow-hidden tactical-grid-bg">
+
+      <!-- 상단 구역 빠른 이동 칩 -->
+      <div class="absolute top-2.5 left-2.5 right-14 z-10 flex flex-wrap items-center gap-1 pointer-events-auto">
+        <span class="text-[11px] font-mono uppercase tracking-wider text-purple-300/90 bg-[#08121e]/90 border border-purple-500/30 px-2 py-1 rounded-lg shrink-0">
+          섹터 이동:
+        </span>
+        <button type="button" onclick="focusSector(800, 1145, 0.9)" class="sector-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#08121e]/90 hover:bg-purple-500/20 text-slate-200 border border-slate-700/80 hover:border-purple-400/50 transition shrink-0">리오나이다 전체</button>
+        <button type="button" onclick="focusSector(845, 1780, 2.0)" class="sector-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#08121e]/90 hover:bg-purple-500/20 text-slate-200 border border-slate-700/80 hover:border-purple-400/50 transition shrink-0">키 렌토 · 햄릿/늪지</button>
+        <button type="button" onclick="focusSector(520, 800, 2.3)" class="sector-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#08121e]/90 hover:bg-purple-500/20 text-slate-200 border border-slate-700/80 hover:border-purple-400/50 transition shrink-0">포트 겔혼 · 켈리(UFO)</button>
+        <button type="button" onclick="focusSector(1190, 1150, 2.4)" class="sector-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#08121e]/90 hover:bg-purple-500/20 text-slate-200 border border-slate-700/80 hover:border-purple-400/50 transition shrink-0">바이스 시티 · 비치</button>
+        <button type="button" onclick="focusSector(860, 380, 2.0)" class="sector-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#08121e]/90 hover:bg-purple-500/20 text-slate-200 border border-slate-700/80 hover:border-purple-400/50 transition shrink-0">루목스 · 칼라가 북부</button>
+      </div>
+
+      <div id="placing-banner" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1.5 rounded-xl bg-emerald-950/95 border border-emerald-400 text-emerald-100 text-xs font-bold shadow-xl backdrop-blur-md flex items-center gap-2">
+        <span>📍 지도 위 원하는 위치를 클릭하세요 (드래그 이동 가능 · ESC 취소)</span>
+        <button id="btn-cancel-placing" type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px]">취소</button>
+      </div>
+
+      <!-- 우측 상단 줌 인 / 줌 아웃 / 초기화 컨트롤 -->
+      <div class="absolute top-3 right-3 z-10 flex flex-col gap-1.5 bg-[#08121e]/90 backdrop-blur-md p-1.5 rounded-xl border border-slate-700/80 shadow-xl">
+        <button id="btn-zoom-in" type="button" title="확대 (+)"
+          class="w-9 h-9 rounded-lg bg-slate-800/90 hover:bg-purple-500/25 text-slate-100 hover:text-purple-300 border border-slate-700 flex items-center justify-center font-bold text-lg transition">
+          +
+        </button>
+        <div id="zoom-level-label" class="text-[10px] font-mono text-center text-purple-300 font-bold py-0.5">
+          90%
+        </div>
+        <button id="btn-zoom-out" type="button" title="축소 (-)"
+          class="w-9 h-9 rounded-lg bg-slate-800/90 hover:bg-purple-500/25 text-slate-100 hover:text-purple-300 border border-slate-700 flex items-center justify-center font-bold text-lg transition">
+          −
+        </button>
+        <button id="btn-zoom-reset" type="button" title="전도 초기화"
+          class="w-9 h-9 rounded-lg bg-slate-800/90 hover:bg-purple-500/25 text-slate-300 hover:text-purple-300 border border-slate-700 flex items-center justify-center text-[11px] font-semibold transition">
+          리셋
+        </button>
+      </div>
+
+      <!-- 좌측 하단 범례 및 조작 안내 -->
+      <div class="absolute bottom-3 left-3 right-44 z-10 bg-[#08121e]/90 backdrop-blur-md border border-slate-700/80 rounded-xl px-3 py-1.5 text-[11px] text-slate-300 shadow-lg pointer-events-none hidden sm:flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#a855f7] inline-block"></span>서브 퀘스트(S&amp;F)</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#84cc16] inline-block"></span>외계인·초자연</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#10b981] inline-block"></span>랜덤 인카운터</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#f59e0b] inline-block"></span>선택·한정 의뢰</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#22c55e] inline-block"></span>커스텀 핀</span>
+        <span class="text-slate-500">|</span>
+        <span class="text-slate-400">빨간 점: 놓치면 불가 · 드래그: 이동 · 휠: 줌</span>
+      </div>
+
+      <!-- 우측 하단 지도 출처 표기 -->
+      <div class="absolute bottom-3 right-3 z-10 bg-[#08121e]/80 backdrop-blur-sm border border-slate-700/70 rounded-lg px-2 py-1 text-[10px] font-mono text-slate-400 pointer-events-none">
+        Leonida Real Map (gta6map.city)
+      </div>
+
+      <!-- 마우스 호버 / 모바일 탭 툴팁 -->
+      <div id="map-tooltip" class="hidden fixed z-50 pointer-events-auto max-w-[calc(100vw-20px)] sm:max-w-xs bg-[#08121e]/95 border border-purple-400/50 rounded-xl px-3 py-2 shadow-2xl backdrop-blur-md">
+        <div class="flex items-start justify-between gap-2 mb-0.5">
+          <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+            <span id="tooltip-cat-dot" class="w-2 h-2 rounded-full shrink-0"></span>
+            <span id="tooltip-cat-text" class="text-[10px] font-bold uppercase tracking-wider"></span>
+            <span id="tooltip-missable" class="hidden text-[10px] font-bold px-1.5 py-0.2 rounded bg-rose-500/25 text-rose-300">놓치면 불가</span>
+            <span id="tooltip-done" class="hidden text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-500/25 text-emerald-300">완료</span>
+          </div>
+          <button id="btn-close-tooltip" type="button" aria-label="팝업 닫기"
+            class="-mr-1 -mt-0.5 w-6 h-6 rounded-lg bg-slate-800/90 hover:bg-rose-500/30 active:bg-rose-500/40 text-slate-300 hover:text-white border border-slate-700/80 flex items-center justify-center text-xs font-bold shrink-0 transition">
+            ✕
+          </button>
+        </div>
+        <div id="tooltip-title" class="text-xs font-bold text-white leading-snug pr-1"></div>
+        <div id="tooltip-sub" class="text-[11px] text-slate-400 font-mono"></div>
+      </div>
+
+      <!-- 인터랙티브 SVG 전술 지도 뷰포트 (1600 x 2291 실제 지도 기준) -->
+      <div id="map-viewport" class="w-full h-full flex items-center justify-center">
+        <svg id="tactical-svg" viewBox="0 0 1600 2291" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
+          <g id="map-camera-group">
+            <rect x="-1200" y="-1200" width="4000" height="4700" fill="#18607e" />
+            <image href="assets/gta6_leonida_map.webp" x="0" y="0" width="1600" height="2291" preserveAspectRatio="none" />
+            <g id="tactical-grid" stroke="#a855f7" stroke-opacity="0.09" stroke-width="1" pointer-events="none">
+              <line x1="200" y1="0" x2="200" y2="2291" />
+              <line x1="400" y1="0" x2="400" y2="2291" />
+              <line x1="600" y1="0" x2="600" y2="2291" />
+              <line x1="800" y1="0" x2="800" y2="2291" />
+              <line x1="1000" y1="0" x2="1000" y2="2291" />
+              <line x1="1200" y1="0" x2="1200" y2="2291" />
+              <line x1="1400" y1="0" x2="1400" y2="2291" />
+              <line x1="0" y1="300" x2="1600" y2="300" />
+              <line x1="0" y1="600" x2="1600" y2="600" />
+              <line x1="0" y1="900" x2="1600" y2="900" />
+              <line x1="0" y1="1200" x2="1600" y2="1200" />
+              <line x1="0" y1="1500" x2="1600" y2="1500" />
+              <line x1="0" y1="1800" x2="1600" y2="1800" />
+              <line x1="0" y1="2100" x2="1600" y2="2100" />
+            </g>
+            <g id="pins-layer"></g>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 우측: 선택된 항목 상세 인스펙터 & 필터링된 전체 목록 (35%) -->
+    <aside class="w-full lg:w-[35%] lg:h-full min-h-0 flex flex-col bg-[#0a1523]">
+      <div id="inspector-panel" class="p-3 sm:p-3.5 border-b border-slate-800 bg-gradient-to-b from-[#0e1e32] to-[#0a1523] shrink-0 lg:max-h-[56%] lg:overflow-y-auto"></div>
+
+      <div class="px-4 py-2 bg-[#08111d] border-b border-slate-800/90 flex items-center justify-between text-xs shrink-0">
+        <span class="font-bold text-slate-300">
+          필터링된 퀘스트·이벤트 목록 (<span id="filtered-count" class="text-purple-300 font-mono">78</span>건)
+        </span>
+        <span class="text-slate-400 text-[11px]">항목 클릭 시 지도 자동 포커스</span>
+      </div>
+
+      <div id="items-list" class="flex-1 overflow-y-auto divide-y divide-slate-800/70"></div>
+    </aside>
+  </main>
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- S&F 트로피 & 핵심 루트 안내 모달 -->
+  <div id="trophy-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0d1c2e] border border-amber-500/40 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-mono font-bold text-amber-300 uppercase tracking-wider">TROPHY &amp; SECRET ROUTE GUIDE</span>
+          <h3 class="text-base font-extrabold text-white">🏆 Strangers &amp; Freaks 트로피 &amp; 외계인 연작 요약</h3>
+        </div>
+        <button id="btn-close-trophy-modal" type="button" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs leading-relaxed">
+        <div class="rounded-xl bg-purple-950/30 border border-purple-500/35 p-3.5 space-y-2">
+          <div class="font-bold text-purple-200 text-sm">🟣 Strangers &amp; Freaks 트로피 (8개 연작 완료 필요 · 아래 9개 연작이 카운트 확인)</div>
+          <p class="text-slate-300">임무 완료 후 며칠간 다른 활동을 해야 다음 전화/문자가 옵니다. 아래 항목을 클릭하면 지도 해당 위치로 바로 이동합니다.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+            <button type="button" onclick="jumpFromModal(18)" class="text-left px-2.5 py-2 rounded-lg bg-slate-900/80 hover:bg-purple-500/20 border border-slate-700/80 transition"><strong class="text-purple-200">1. 커크 (Ch.1~2)</strong><br><span class="text-slate-400">스컹크 에이프 3부작 (야간)</span></button>
+            <button type="button" onclick="jumpFromModal(20)" class="text-left px-2.5 py-2 rounded-lg bg-slate-900/80 hover:bg-purple-500/20 border border-slate-700/80 transition"><strong class="text-purple-200">2. Dr. 멀 (Ch.1~)</strong><br><span class="text-slate-400">QR 스캔 → 물내림 (스태미나 영구↑)</span></button>
+            <button type="button" onclick="jumpFromModal(17)" class="text-left px-2.5 py-2 rounded-lg bg-slate-900/80 hover:bg-purple-500/20 border border-slate-700/80 transition"><strong class="text-purple-200">3. 프레디 (Ch.1~)</strong><br><span class="text-slate-400">종말 벙커 재침입 (허리케인 해금)</span></button>
+            <button type="button" onclick="jumpFromModal(21)" class="text-left px-2.5 py-2 rounded-lg bg-slate-900/80 hover:bg-purple-500/20 border border-slate-700/80 transition"><strong class="text-purple-200">4. 도도스 라이징 (Ch.1~3)</strong><br><span class="text-slate-400">범고래·침팬지·프래킹·도도 4부작</span></button>
+            <button type="button" onclick="jumpFromModal(23)" class="text-left px-2.5 py-2 rounded-lg bg-slate-900/80 hover:bg-purple-500/20 border border-slate-700/80 transition"><strong class="text-purple-200">5. 카일 맥키트릭 (Ch.2~)</strong><br><span class="text-slate-400">농약·변이 딸기(스태미나↑)·Buddy?</span></button>
+            <button type="button" onclick="jumpFromModal(24)" class="text-left px-2.5 py-2 rounded-lg bg-slate-900/80 hover:bg-purple-500/20 border border-slate-700/80 transition"><strong class="text-purple-200">6. 알반 웨스트 (Ch.2~)</strong><br><span class="text-slate-400">실종 관광객 → 2차 단독 방문 구출</span></button>
+            <button type="button" onclick="jumpFromModal(26)" class="text-left px-2.5 py-2 rounded-lg bg-slate-900/80 hover:bg-purple-500/20 border border-slate-700/80 transition"><strong class="text-purple-200">7. 야고 (Ch.3~)</strong><br><span class="text-slate-400">스트리트 레이스 4연작 (3차 시간제한!)</span></button>
+            <button type="button" onclick="jumpFromModal(27)" class="text-left px-2.5 py-2 rounded-lg bg-slate-900/80 hover:bg-purple-500/20 border border-slate-700/80 transition"><strong class="text-purple-200">8. 파파 오다시티 (Ch.3~)</strong><br><span class="text-slate-400">6연작 · DacityCoin 램프 정점 매도</span></button>
+            <button type="button" onclick="jumpFromModal(29)" class="text-left px-2.5 py-2 rounded-lg bg-slate-900/80 hover:bg-purple-500/20 border border-slate-700/80 transition sm:col-span-2"><strong class="text-purple-200">9. 파일럿 피트 (Ch.4~ · 제이슨 전용)</strong><br><span class="text-slate-400">KZ-59 소총 + 금고 3718 + 공중 투하 5회 ($92,000)</span></button>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-lime-950/25 border border-lime-500/35 p-3.5 space-y-2">
+          <div class="font-bold text-lime-300 text-sm">👽 외계인 UFO 납치 3단계 &amp; 영구 스탯 업그레이드 루트</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+            <button type="button" onclick="jumpFromModal(1)" class="text-left px-2.5 py-2 rounded-lg bg-slate-900/80 hover:bg-lime-500/20 border border-slate-700/80 transition"><strong class="text-lime-200">1단계: UFO 납치</strong><br><span class="text-slate-400">Ch.2+ 02:00 단독 · 트로피 해금</span></button>
+            <button type="button" onclick="jumpFromModal(2)" class="text-left px-2.5 py-2 rounded-lg bg-slate-900/80 hover:bg-lime-500/20 border border-slate-700/80 transition"><strong class="text-lime-200">2단계: 악몽 꿈</strong><br><span class="text-slate-400">동일 캐릭 수면 · 4자리 코드 확인</span></button>
+            <button type="button" onclick="jumpFromModal(3)" class="text-left px-2.5 py-2 rounded-lg bg-slate-900/80 hover:bg-lime-500/20 border border-slate-700/80 transition"><strong class="text-lime-200">3단계: 벙커 구출</strong><br><span class="text-slate-400">체력·스태미나·포커스 영구↑</span></button>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-900/80 border border-slate-700 p-3.5 space-y-1.5">
+          <div class="font-bold text-amber-300">🎖️ 개별 트로피 보유 캐릭터 &amp; 놓침 주의</div>
+          <ul class="list-disc pl-4 space-y-1 text-slate-300">
+            <li><strong>개별 트로피 연작:</strong> 켄튼(난파선·해양 분쟁), 빌리(더트바이크 5연작), 앤디(셀레리카 5연작 · 루시아), 칼(2lbs 낚시 · 제이슨), 랜디(차량 15대), 타이론(키티 랩 14곳)</li>
+            <li><strong>영구 스탯 강화:</strong> UFO 3단계(체력·스태미나·포커스↑), 사탄 격퇴(최대 체력↑ + 무한탄창 샷건), Dr. 멀(스태미나↑), 카일 2차 변이 딸기(스태미나↑), 환각 버섯 코스(스태미나↑), 사냥꾼 구조(포커스 +3%), 불타는 남자(포커스 +1%)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 커스텀 마커 모달 (전 지도 공유) -->
+  <div id="custom-pin-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0d1c2e] border border-emerald-500/40 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 id="custom-modal-title" class="text-base font-extrabold text-white">📍 커스텀 마커 추가</h3>
+        <button id="btn-close-custom-modal" type="button" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1" for="custom-pin-name">마커 이름 *</label>
+          <input id="custom-pin-name" type="text" maxlength="50" placeholder="예: UFO 출현 스팟 / 내 퀘스트 메모"
+            class="w-full px-3 py-2 rounded-xl bg-[#08121e] border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+        </div>
+        <div>
+          <span class="block text-slate-300 font-semibold mb-1">아이콘 · 색상</span>
+          <div id="custom-preset-row" class="flex flex-wrap gap-1.5">
+            <button type="button" data-icon="📍" data-color="#22c55e" class="custom-preset-btn px-2.5 py-1.5 rounded-lg border border-emerald-400 bg-emerald-500/20 text-emerald-200 font-bold">📍 그린</button>
+            <button type="button" data-icon="⭐" data-color="#facc15" class="custom-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800/70 text-yellow-200 font-semibold">⭐ 골드</button>
+            <button type="button" data-icon="👽" data-color="#84cc16" class="custom-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800/70 text-lime-200 font-semibold">👽 외계인</button>
+            <button type="button" data-icon="💎" data-color="#2dd4bf" class="custom-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800/70 text-teal-200 font-semibold">💎 파밍</button>
+            <button type="button" data-icon="⚠️" data-color="#f43f5e" class="custom-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800/70 text-rose-200 font-semibold">⚠️ 주의</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1" for="custom-pin-note">메모 / 공략 설명</label>
+          <textarea id="custom-pin-note" rows="2" maxlength="300" placeholder="시간대, 조건, 보상 메모 등을 자유롭게 적으세요."
+            class="w-full px-3 py-2 rounded-xl bg-[#08121e] border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-400"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-slate-400 text-[11px] mb-1" for="custom-pin-x">X 좌표 (0~1600)</label>
+            <input id="custom-pin-x" type="number" min="0" max="1600" class="w-full px-2.5 py-1.5 rounded-lg bg-[#08121e] border border-slate-700 font-mono text-slate-200" />
+          </div>
+          <div>
+            <label class="block text-slate-400 text-[11px] mb-1" for="custom-pin-y">Y 좌표 (0~2291)</label>
+            <input id="custom-pin-y" type="number" min="0" max="2291" class="w-full px-2.5 py-1.5 rounded-lg bg-[#08121e] border border-slate-700 font-mono text-slate-200" />
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button id="btn-delete-custom-pin" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-rose-600/25 hover:bg-rose-600/40 text-rose-200 border border-rose-500/40 transition">🗑️ 삭제</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="btn-cancel-custom-pin" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">취소</button>
+          <button id="btn-save-custom-pin" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white transition">💾 저장</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0d1c2e] border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+      <h3 class="text-base font-bold text-white mb-1.5">퀘스트 진행도를 초기화할까요?</h3>
+      <p class="text-xs text-slate-300 leading-relaxed mb-4">
+        브라우저에 저장된 퀘스트 전술 지도(78개 항목)의 완료 체크 기록이 모두 미완료 상태로 되돌아갑니다. (챕터 지도와 연동된 인카운터·한정 항목도 함께 해제됩니다)
+      </p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-cancel-reset" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+          취소
+        </button>
+        <button id="btn-confirm-reset" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition">
+          모두 초기화
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MAP_WIDTH = 1600;
+    const MAP_HEIGHT = 2291;
+    const VIEW_CX = MAP_WIDTH / 2;
+    const VIEW_CY = MAP_HEIGHT / 2;
+    const MIN_SCALE = 0.65;
+    const MAX_SCALE = 14.0;
+    const DEFAULT_CAM = { x: 800, y: 1145, scale: 0.9 };
+
+    const QUEST_ITEMS = [
+      {
+            "id": 1,
+            "category": "alien",
+            "ch": 2,
+            "syncCh": 2,
+            "syncOrigId": 24,
+            "questGiver": "미확인 비행물체 (UFO)",
+            "protagonist": "단독 필수 (제이슨 또는 루시아)",
+            "triggerTime": "새벽 02:00 이후 (일부 22:00+) · Ch.2~",
+            "payout": "트로피 'The Truth Is Out There' + 2단계 꿈 해금",
+            "trophyType": "고유 트로피",
+            "nameKo": "UFO 납치 1단계: 점멸 차량 & 여성 구출",
+            "nameEn": "UFO Abduction Pt.1 (Blinking Car & Woman)",
+            "region": "켈리 카운티 스타렛 모텔 북서쪽 비포장 갈림길",
+            "mission": "외계인 퀘스트라인 1단계 · The Truth Is Out There",
+            "missable": false,
+            "safeCode": null,
+            "x": 574,
+            "y": 812,
+            "summary": "챕터 2 이후 심야에 혼자서 켈리 카운티 숲길을 주행하면 비상등이 점멸하며 라디오 노이즈를 내는 차량과 함께 UFO 납치 이벤트가 시작됩니다.",
+            "guide": "① 반드시 파트너 없이 단독으로 새벽 02:00 이후(일부 제보 22:00+) 스타렛 모텔 북서쪽 숲길 갈림길로 이동하세요(안 뜨면 구역 이탈 후 재진입). ② Focus(L3+R3)로 글리치 파동이 일는 차량을 확인하고, 손전등으로 바닥 옷가지 흔적을 따라 숲으로 진입하세요. ③ 파란 빛 아래 여성을 구출한 뒤 그녀의 부탁대로 차로 돌아가면 주인공이 UFO에 납치되어 3일 뒤 깨어납니다. (UFO에 총을 쏘면 사라지므로 사격 금지!)"
+      },
+      {
+            "id": 2,
+            "category": "alien",
+            "ch": 2,
+            "questGiver": "외계인 악몽 (세이프하우스)",
+            "protagonist": "1단계 피납 동일 캐릭터 필수",
+            "triggerTime": "피납 며칠 후 은신처 취침 시 발동",
+            "payout": "회차별 무작위 4자리 키패드 코드 해독",
+            "trophyType": "연계 단계",
+            "nameKo": "UFO 납치 2단계: 세이프하우스 악몽 & 코드 해독",
+            "nameEn": "UFO Abduction Pt.2 (The Alien Dream & Random Code)",
+            "region": "스타렛 모텔 등 피납 캐릭터 은신처 침대",
+            "mission": "외계인 퀘스트라인 2단계 (무작위 4자리 코드)",
+            "missable": false,
+            "safeCode": null,
+            "x": 587,
+            "y": 815,
+            "summary": "UFO에 납치됐던 동일 캐릭터로 며칠 뒤 침대에서 자면 외계인 꿈 시퀀스가 시작되며, 본인의 세이브 파일 전용 4자리 벙커 코드를 확인하게 됩니다.",
+            "guide": "① 하얀 방 뒤쪽 어둠으로 진입해 알 방에서는 반드시 앉아서(포기 버튼 금지) 왼쪽 벽을 따라 천천히 이동하세요(노란·빨간 알에 닿으면 촉수에 잡혀 재시작). ② 행성 모형 지구본을 돌려 벙커 위치를 확인합니다. ③ 키패드 위 흰 선 묶음 4개를 왼쪽부터 세면 본인만의 코드(1~4 숫자 조합, 예: 2134·3142 등)가 나옵니다(폰 메모 자동 저장). ④ 패널 퍼즐은 버튼 4-3-4-3-1 또는 3-2-4-4-3-2-2-1 순서로 불빛 4개를 전부 파랑/초록으로 맞춘 뒤 레버를 당기세요. ⑤ 가운데 문(방사능 피해)은 피하고 왼쪽 방 우유를 오른쪽 방 장치에 넣으면 기상합니다."
+      },
+      {
+            "id": 3,
+            "category": "alien",
+            "ch": 2,
+            "questGiver": "버려진 외계인 연구 시설",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "2단계 악몽 후 맵 '?' 표식 (상시)",
+            "payout": "최대 체력·스태미나·포커스 영구 증가 (두 주인공 공유)",
+            "trophyType": "핵심 보상",
+            "nameKo": "UFO 납치 3단계: 펠리칸 밸리 외계인 벙커 구출",
+            "nameEn": "UFO Abduction Pt.3 (Abandoned Alien Research Facility)",
+            "region": "슈리스 키스 다리 북단 ~ 햄릿 남부 펠리칸 밸리 늪지 (Abandoned Site)",
+            "mission": "외계인 퀘스트라인 완결 · 영구 스탯 3종 업그레이드",
+            "missable": false,
+            "safeCode": null,
+            "x": 845,
+            "y": 1705,
+            "summary": "꿈에서 본 철조망과 대형 안테나 시설(Abandoned Site)에 잠입해 회차별 꿈 코드로 지하 연구소에 내려가 생체 실험 중인 외계인을 구출하는 대단원입니다.",
+            "guide": "① 슈리스 키스 다리를 건너 햄릿 방면 왼쪽 늪지(코튼마우스 호수 북동쪽) 폐시설 정문을 차량으로 들이받거나, 뒤쪽 송신탑 환기구·지붕 사다리 해치로 침입하세요. ② 지하 계단 제한구역 문에 꿈에서 본 4자리 코드를 입력(벽 낙서는 페이크!). ③ 지하에서 꿈과 동일하게 패널 불빛을 맞춘 뒤 왼쪽 탱크실 우유를 오른쪽 캡슐에 투입하세요. ④ 기절한 외계인을 안고 가스 경보를 뚫고 지상으로 탈출하면 모선이 요원 차량을 레이저로 폭파하고 구출하며 체력·스태미나·포커스 최대치가 영구 상승합니다!"
+      },
+      {
+            "id": 4,
+            "category": "alien",
+            "ch": 5,
+            "syncCh": 5,
+            "syncOrigId": 15,
+            "questGiver": "비밀 연구소 / 벙커",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시 (꿈 코드 연계)",
+            "payout": "운석 파편 (고액 매각 & 수집)",
+            "trophyType": null,
+            "nameKo": "칼라가 폐공장 비밀 벙커 + 운석 파편",
+            "nameEn": "Mount Kalaga Secret Bunker & Meteorite",
+            "region": "마운트 칼라가 동부 콘크리트 폐공장 인근 (799, 434)",
+            "mission": "비밀 키패드 엘리베이터 & 운석 파편",
+            "missable": false,
+            "safeCode": null,
+            "x": 799,
+            "y": 434,
+            "summary": "마운트 칼라가 동부 콘크리트 폐공장 일대에 숨겨진 비밀 엘리베이터 벙커와 운석 파편 스팟입니다.",
+            "guide": "회차별 무작위 키패드 코드 단서를 확인해 엘리베이터 리프트를 개방하고 내부 운석 파편을 회수하세요(남부 펠리칸 밸리 외계인 연구 시설과 함께 북부 탐험 필수 포인트입니다)."
+      },
+      {
+            "id": 5,
+            "category": "alien",
+            "ch": 2,
+            "syncCh": 2,
+            "syncOrigId": 43,
+            "questGiver": "외계인 사냥꾼 버드 (Bud)",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "저녁 19:00 전후 (버드)",
+            "payout": "특수 대화 · 위성 추락지(Satellite Crash Site) 힌트",
+            "trophyType": null,
+            "nameKo": "외계인 사냥꾼 버드(Bud) & 팔레오 브로",
+            "nameEn": "Bud the UFO Believer & Paleo Bro",
+            "region": "마운트 마운틴 천문대(717, 585) · 포트 겔혼 해변 · 알파 주유소(609, 762)",
+            "mission": "랜덤 인카운터 (UFO 떡밥 & 위성 추락)",
+            "missable": false,
+            "safeCode": null,
+            "x": 717,
+            "y": 585,
+            "summary": "저녁 19시경 마운트 마운틴 천문대와 남부 켈리 카운티 해변에서 픽업트럭 보닛 위에 올라 하늘을 향해 'woo woo' 외치는 외계인 신봉자 버드 조우 이벤트입니다.",
+            "guide": "버드와 대화해 밤을 보내라고 하면 같은 날 밤 켈리 카운티 UFO 점멸 차량 스폰이 잘 이어지며, 인근에 위성 추락 잔해 이벤트도 연결됩니다. 알파 주유소 옆(609, 762)에서는 원시인 유튜버 팔레오 브로도 만날 수 있습니다."
+      },
+      {
+            "id": 6,
+            "category": "alien",
+            "ch": 5,
+            "syncCh": 5,
+            "syncOrigId": 30,
+            "questGiver": "심야 UFO & 프램프턴 습격자",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "야간 / 심야",
+            "payout": "북부 UFO 납치 이스터에그 & 조우",
+            "trophyType": null,
+            "nameKo": "돔드 힐스 UFO 납치 & 프램프턴 습격자",
+            "nameEn": "UFO Van Abduction (Domed Hills) & Frampton Attacker",
+            "region": "돔드 힐스(667, 511) · 마운트 와플스(553, 534) · 프램프턴 섬(907, 148)",
+            "mission": "심야 UFO 납치 & 섬 랜덤 조우",
+            "missable": false,
+            "safeCode": null,
+            "x": 667,
+            "y": 511,
+            "summary": "돔드 힐스·마운트 와플스 일대 도로에서 발생하는 심야 UFO 밴 납치 이벤트와 최북단 프램프턴 섬의 의문의 습격자 조우입니다.",
+            "guide": "북부 산악·섬 지역 야간 탐험 시 차량 이동 중 상공의 이상 광원과 갑작스러운 기습에 대비하세요."
+      },
+      {
+            "id": 7,
+            "category": "alien",
+            "ch": 2,
+            "questGiver": "데이브 & 바알세불 (Circles of Hell)",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "심야 22:00 ~ 01:00 (차고 개방 시)",
+            "payout": "Hellspawn Comshot 12(무한탄창 샷건) + 최대 체력 영구 증가 + 타투/상의",
+            "trophyType": "숨겨진 비밀 퀘스트",
+            "nameKo": "사탄 격퇴 (Defeat Satan — 지옥의 원 차고)",
+            "nameEn": "Defeat Satan (Circles of Hell Garage)",
+            "region": "북부 포트 겔혼 급수탑 남쪽 한 블록 ('Welcome to the Hellhole!' 주택)",
+            "mission": "무표식 비밀 서브 퀘스트 · 사탄 보스전",
+            "missable": false,
+            "safeCode": null,
+            "x": 456,
+            "y": 742,
+            "summary": "밤 10시~새벽 1시 사이 붉은 빛이 새어 나오는 사탄숭배자 차고에 들어가면 밴에 실려 의식 장소로 이동하고, 실제 지옥 차원에서 악마들과 사탄을 상대하는 초자연 미션입니다.",
+            "guide": "① 차고가 닫혀 있으면 주변 경찰 인카운터를 처리하거나 구역을 벗어났다 재진입(차량을 문에서 멀리 주차). ② 데이브·바알세불과 시비 걸지 말고 친절히 대화('Having fun?' / 'It's good')한 뒤 밴 뒤에 타세요. ③ 지옥 차원에서는 거대한 해골 왼쪽 초록 포탈 → 갈비뼈 우회전 경로로 이동해 사탄(검은 체력바 무적 시 잡몹 우선 처치, 자폭 악마 주의!)을 쓰러뜨리세요. ④ 깨어난 뒤 왕좌 옆 'Hellspawn Comshot 12' 샷건을 반드시 직접 줍고(최대 체력 영구 증가+의상+타투 해금), 사망 시 왕좌에서 재도전 가능합니다."
+      },
+      {
+            "id": 8,
+            "category": "alien",
+            "ch": 1,
+            "questGiver": "스컹크 에이프 (빅풋)",
+            "protagonist": "제이슨 또는 루시아 (Ch.1 초반 가능)",
+            "triggerTime": "상시 (소리 집중 L3+R3 추적)",
+            "payout": "비밀 컷신 + 커크 S&F 퀘스트라인 연결",
+            "trophyType": "이스터에그",
+            "nameKo": "스컹크 에이프 (빅풋) 오픈월드 조우",
+            "nameEn": "Bigfoot / Skunk Ape Open-World Encounter",
+            "region": "햄릿 남쪽 코튼마우스 호수 도로변 / 터키 크릭 / 슈리스 키스",
+            "mission": "전설 괴물 조우 · 포자 기절 이벤트",
+            "missable": false,
+            "safeCode": null,
+            "x": 840,
+            "y": 1690,
+            "summary": "그래스리버스와 햄릿 남쪽 코튼마우스 호수 주변 도로에서 사슴 사체를 뜯어먹고 있는 빅풋(스컹크 에이프)을 목격하고 추적하는 비밀 이벤트입니다.",
+            "guide": "수풀에서 굵은 으르렁 소리가 들리면 Focus(L3+R3)로 방향을 잡아 도보로 추적하세요(공격해도 도망침). 빅풋이 사라진 숲속 나무에 매달린 뿔 달린 나무 인형과 초록 포자 꽃에 다가가면 기절하며 빅풋의 거대한 발이 다가오는 비밀 컷신이 재생됩니다. 이후 햄릿 술집 등에서 커크의 전단지를 확인하세요."
+      },
+      {
+            "id": 9,
+            "category": "alien",
+            "ch": 2,
+            "questGiver": "스칼렛 선 (Scarlet Sun)",
+            "protagonist": "제이슨 또는 루시아 (2차 단독 방문)",
+            "triggerTime": "1차 상담 며칠 후 문자 수신 시",
+            "payout": "제4의 벽 공포 컷신 + 팁 통 현금 ~$30",
+            "trophyType": "Strangers & Freaks",
+            "nameKo": "스칼렛 선 오라 리딩 (제4의 벽 괴담)",
+            "nameEn": "Scarlet Sun (Aura Reading)",
+            "region": "그레이슨 도로변 주차장 (밀포트 · 스틸 드롭 바 해변에도 출몰)",
+            "mission": "무표식 심령술사 S&F 미션",
+            "missable": false,
+            "safeCode": null,
+            "x": 565,
+            "y": 400,
+            "summary": "보라색 간판과 무지개 파라솔 노점에서 무료 오라 리딩을 받은 뒤, 며칠 후 문자를 받고 재방문하면 충격적인 메타 호러 연출이 펼쳐집니다.",
+            "guide": "그레이슨(없으면 밀포트나 스틸 드롭 바 해변)에서 첫 오라 측정을 마친 뒤 문자가 오면 혼자 방문해 의자에 앉으세요. 스칼렛이 수호천사를 불러내다 카메라 너머 '플레이어 본인'의 시선을 직시하고 비명을 지르며 도주하는 게임 최고 공포 이스터에그입니다."
+      },
+      {
+            "id": 10,
+            "category": "alien",
+            "ch": 1,
+            "questGiver": "수상한 컨테이너 환각 버섯",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시 (Ch.1~)",
+            "payout": "최대 스태미나 영구 증가 + 'Mind Maze' 타투 해금",
+            "trophyType": "비밀 인카운터",
+            "nameKo": "탈랄로코 환각 버섯 장애물 코스 (Mushroom Trip)",
+            "nameEn": "Mushroom Trip Obstacle Course",
+            "region": "루목스 카운티 밀포트 북쪽 건설현장 (탈랄로코 호수 남동단 주황 컨테이너)",
+            "mission": "비밀 챌린지 · 영구 스태미나 보상",
+            "missable": false,
+            "safeCode": null,
+            "x": 1110,
+            "y": 430,
+            "summary": "주황색 선적 컨테이너 안 테이블의 '???' 버섯을 먹으면 초현실적인 기괴한 미로 차원으로 빨려 들어가는 비밀 장애물 코스입니다.",
+            "guide": "① 첫 막다른 벽 레버 작동 후 반대편으로 이동해 매달린 통나무 방 → 분홍빛 컨테이너 복도 → 붉은 문으로 진입하세요. ② 거대한 창고에서 공중 부유 물체와 파란 구멍, Exit 표지판 점프를 통과하면 침수 터널로 떨어집니다. ③ 수중에서는 호흡이 무한이므로 침착하게 빛을 따라 탈출하면 스태미나가 영구 증가하고 다리 타투가 해금됩니다."
+      },
+      {
+            "id": 11,
+            "category": "alien",
+            "ch": 1,
+            "syncCh": 1,
+            "syncOrigId": 44,
+            "questGiver": "늪지의 마녀 & 인어 스트리머",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시",
+            "payout": "특수 반응 · 현금 소량",
+            "trophyType": null,
+            "nameKo": "늪지의 마녀 & 갬빗 만 인어 스트리머",
+            "nameEn": "Witch of the Swamp & Merman Streamer",
+            "region": "남부 그래스리버스 늪지(806, 1739) & 갬빗 만 해변(762, 1900)",
+            "mission": "랜덤 인카운터 (기이 현상 2종)",
+            "missable": false,
+            "safeCode": null,
+            "x": 806,
+            "y": 1739,
+            "summary": "남부 늪지의 기괴한 마녀(선제공격 시 악어 떼 소환)와 갬빗 만 해변에서 인어 꼬리를 달고 방송 중인 인어 스트리머 조우입니다.",
+            "guide": "늪지 마녀와 대화 중 실수로 공격하면 주변 악어들이 덤비니 주의하세요. 갬빗 만 해변의 인어 스트리머는 물가로 옮겨주거나 사진 촬영에 반응합니다."
+      },
+      {
+            "id": 12,
+            "category": "alien",
+            "ch": 2,
+            "questGiver": "에메랄드 유령 소녀",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "심야 (야간 도로변)",
+            "payout": "호러 이스터에그",
+            "trophyType": null,
+            "nameKo": "에메랄드 스프링스 심야 유령 소녀",
+            "nameEn": "Emerald Springs Ghost Girl",
+            "region": "켈리 카운티 에메랄드 스프링스 (701, 902)",
+            "mission": "심야 공포 랜덤 인카운터",
+            "missable": false,
+            "safeCode": null,
+            "x": 701,
+            "y": 902,
+            "summary": "에메랄드 스프링스 외곽 어두운 밤길에 서 있다가 접근하면 소름 끼치는 연출과 함께 사라지는 유령 소녀 인카운터입니다.",
+            "guide": "야간에 에메랄드 스프링스 남서부 도로를 천천히 주행할 때 등장합니다."
+      },
+      {
+            "id": 13,
+            "category": "alien",
+            "ch": 3,
+            "syncCh": 3,
+            "syncOrigId": 8,
+            "questGiver": "마벨 호텔 & 크라켄",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시",
+            "payout": "Crowex 시계 · 현금 · 크라켄 목격",
+            "trophyType": null,
+            "nameKo": "마벨 유령 호텔 (955214) & 심해 크라켄",
+            "nameEn": "Marbelle Haunted Hotel & Deep Sea Kraken",
+            "region": "크로스타운 남부 마벨 호텔 (NW 8th St) / 글로리아나 키 남동 심해",
+            "mission": "호러 이스터에그 & 금고 (955214)",
+            "missable": false,
+            "safeCode": "955214",
+            "x": 1175,
+            "y": 1158,
+            "summary": "사일런트 힐 오마주 유령 호텔 금고(955214)와 글로리아나 키 남동쪽 심해 난파선 주변 거대 크라켄 이스터에그입니다.",
+            "guide": "마벨 호텔 뒷문으로 진입해 금고에 955214를 입력하면 Crowex 시계와 현금을 얻습니다(뒤 계단 캐비닛 Ratface 카드 확인). 글로리아나 키(1315, 1390) 남동쪽 심해에서는 스쿠버 장비로 크라켄을 관찰할 수 있습니다."
+      },
+      {
+            "id": 14,
+            "category": "alien",
+            "ch": 3,
+            "syncCh": 3,
+            "syncOrigId": 53,
+            "questGiver": "세인트 루시아 유령선",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "야간 (등대 주변)",
+            "payout": "고유 근접무기 Cursed Knife (1328, 458)",
+            "trophyType": null,
+            "nameKo": "리틀 하딘 섬 유령선 등대 (야간) & 저주받은 단검",
+            "nameEn": "Ghost Ship Lighthouse & Cursed Knife",
+            "region": "북동부 리틀 하딘 섬 동단 등대 (1333, 455)",
+            "mission": "야간 심령 인카운터 & 고유 무기 연동",
+            "missable": false,
+            "safeCode": null,
+            "x": 1333,
+            "y": 455,
+            "summary": "밤에 리틀 하딘 섬 세인트 루시아 등대 주변을 탐색하면 유령선 단서가 나타나고, 동쪽 해안 침몰 보트에서 고유 단검 'Cursed Knife'를 회수할 수 있습니다.",
+            "guide": "밤 시간대에 등대 불빛과 해안가 단서를 확인한 뒤 바로 동쪽 곶 바위 부근 침몰 보트(1328, 458)로 잠수해 저주받은 단검을 챙기세요."
+      },
+      {
+            "id": 15,
+            "category": "alien",
+            "ch": 3,
+            "syncCh": 3,
+            "syncOrigId": 54,
+            "questGiver": "모로 유령 여인 & 라 요로나",
+            "protagonist": "단독 필수 (라 요로나)",
+            "triggerTime": "새벽 01:00 ~ 04:00 (야간)",
+            "payout": "유령 차량 · 심령 대사",
+            "trophyType": null,
+            "nameKo": "북부 모로 유령 여인 & 우는 여인 라 요로나",
+            "nameEn": "Moreau Ghost Woman & La Llorona",
+            "region": "루목스 카운티 모로(905, 303) · 킬텔리전스 북쪽(902, 337)",
+            "mission": "심야 호러 랜덤 인카운터 2종",
+            "missable": false,
+            "safeCode": null,
+            "x": 905,
+            "y": 303,
+            "summary": "모로 도로를 달리다 갑자기 차 시동이 꺼지며 유령 여인이 기어오는 이벤트와, 새벽 1~4시 단독 진입 시 우는 여인 라 요로나가 출몰하는 공포 조우입니다.",
+            "guide": "라 요로나는 파트너와 떨어진 상태(Split Up)로 새벽 01:00~04:00 사이에만 트리거됩니다. 그레이슨(530, 489) 유령 여인 차량도 심야에 함께 목격됩니다."
+      },
+      {
+            "id": 16,
+            "category": "alien",
+            "ch": 4,
+            "syncCh": 4,
+            "syncOrigId": 31,
+            "questGiver": "오션 비치 기괴 현상",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시",
+            "payout": "영화 '그것(IT)' 이스터에그 & 사고 현장 루팅",
+            "trophyType": null,
+            "nameKo": "오션 비치 페니와이즈 광대 & 해변 사하라 트럭",
+            "nameEn": "Pennywise Clown in Lift & Sahara Truck Crash",
+            "region": "오션 비치 리프트(1492, 1192) · 서부 오션 비치(1449, 1155)",
+            "mission": "호러 이스터에그 & 랜덤 인카운터",
+            "missable": false,
+            "safeCode": null,
+            "x": 1492,
+            "y": 1192,
+            "summary": "바이스 비치 리프트에 숨어 지켜보는 영화 '그것(IT)' 오마주 페니와이즈 광대와 인근 해변 사하라 트럭 추돌 현장을 함께 볼 수 있습니다.",
+            "guide": "Y 호텔 남쪽 오션 비치 해안가 거리를 도보로 이동하며 리프트 아래를 확인하세요."
+      },
+      {
+            "id": 17,
+            "category": "alien",
+            "ch": 5,
+            "syncCh": 5,
+            "syncOrigId": 16,
+            "questGiver": "프레디 (Freddie)",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "1차 침입 며칠 후 문자 (상시)",
+            "payout": "$5,000~$10,000 + 허리케인 날씨 해금 + S&F 트로피",
+            "trophyType": "S&F 트로피 카운트",
+            "nameKo": "[S&F 트로피] 프레디 종말 벙커 침입 & 방어 재시험",
+            "nameEn": "Retest Freddie's Defenses (Apocalypse Bunker)",
+            "region": "북부 레너드 카운티 숲 (레오니다 호수 북쪽, 948, 580)",
+            "mission": "Strangers & Freaks · 허리케인 날씨 해금",
+            "missable": false,
+            "safeCode": null,
+            "x": 948,
+            "y": 580,
+            "summary": "초록 철조망과 지뢰·폭발 드론으로 요새화된 종말론자 프레디의 벙커를 두 차례 돌파하면 보상금과 함께 게임 내 허리케인 날씨가 해금됩니다.",
+            "guide": "① 1차(무표식): 동쪽 중장비(로더)로 바닥 컨테이너를 밀어 지하 터널로 진입하고, 근접 지뢰(붉은 불빛/경고음)와 지붕 드론 2대를 사격해 인터콤과 대화하세요. ② 며칠 후 문자 수신 시(2차): 자동화기를 챙겨 북동쪽 급수탑을 타고 담을 넘은 뒤 드론 5대와 지뢰를 뚫고 벙커 투어를 마치면 완료됩니다(S&F 트로피 카운트)."
+      },
+      {
+            "id": 18,
+            "category": "stranger",
+            "ch": 1,
+            "questGiver": "커크 (Kirk)",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "야간 전용 (전단지 확인 후 전화)",
+            "payout": "$1,000 + 2차 나무 인형 3곳 해금",
+            "trophyType": "S&F 트로피 카운트",
+            "nameKo": "[S&F 트로피] 커크 1~2차: 스컹크 에이프 & 나무 인형",
+            "nameEn": "Kirk Pt.1-2: Skunk Apeology 101 & Tree Effigies",
+            "region": "햄릿 스키터스 바 전단지 → 펠리칸 리버 & 펠리칸 밸리 늪지",
+            "mission": "커크 3연작 (1·2차) · S&F 트로피 필수",
+            "missable": false,
+            "safeCode": null,
+            "x": 952,
+            "y": 1658,
+            "summary": "햄릿 스키터스 바(또는 플리카 은행) 벽의 스컹크 에이프 전단지를 읽고 커크에게 전화하면 시작되는 3부작 괴물 추적 퀘스트입니다.",
+            "guide": "① 1차(야간 전용): 펠리칸 리버 늪지에서 커크의 드론을 따라 사슴 사체·나무 발톱 흔적을 조사하고, 멧돼지 돌진 후 트럭으로 복귀하면 $1,000를 받습니다. ② 2차(문자 후): 펠리칸 밸리 수색 구역 내 나무에 조각된 스컹크 에이프 인형 3개를 찾아 조사하면 자동 완료됩니다."
+      },
+      {
+            "id": 19,
+            "category": "stranger",
+            "ch": 2,
+            "questGiver": "커크 (Kirk)",
+            "protagonist": "제이슨 또는 루시아 (일부 가이드 루시아 권장)",
+            "triggerTime": "야간 전용 (2차 완료 수일 후 문자)",
+            "payout": "Mister Mangrove Laird 350 + 생포 시 +$10,000",
+            "trophyType": "S&F 트로피 카운트",
+            "nameKo": "[S&F 트로피] 커크 3차 완결: 미스터 맹그로브",
+            "nameEn": "Kirk Pt.3: Help Kirk Find Mr. Mangrove",
+            "region": "코튼마우스 호수 늪지 (815, 1790)",
+            "mission": "커크 3연작 최종장 · 선택 분기",
+            "missable": false,
+            "safeCode": null,
+            "x": 815,
+            "y": 1790,
+            "summary": "커크의 헬기를 타고 고유 마취총 'Mister Mangrove Laird 350'으로 정체불명의 괴물 미스터 맹그로브의 진실을 마주하는 3부작 결말입니다.",
+            "guide": "헬기 추격 후 오두막에서 포자에 중독되면 개구리(파리 3마리 섭취)와 파리 시점으로 변해 커크의 음모(맹그로브의 정체는 10년 전 실종자 해리 셰릭)를 엿듣게 됩니다. 깨어난 뒤 맹그로브를 쏘면 헬기 추락으로 둘 다 죽지만 +$10,000 보상, 커크를 쏘거나 안 쏘면 맹그로브가 생존하고 커크만 사망합니다(어느 결말이든 S&F 트로피 카운트!)."
+      },
+      {
+            "id": 20,
+            "category": "stranger",
+            "ch": 1,
+            "questGiver": "Dr. 멀 (No Flushers)",
+            "protagonist": "제이슨 또는 루시아 (1인만 완료 가능)",
+            "triggerTime": "야간 전용 (프랭크스 와플 부스)",
+            "payout": "최대 스태미나 영구 증가 + S&F 트로피",
+            "trophyType": "S&F 트로피 카운트",
+            "nameKo": "[S&F 트로피] Dr. 멀: 최후의 물내림 (The Final Flush)",
+            "nameEn": "Dr. Merle: The Final Flush (No Flushers)",
+            "region": "코르세어 키 QR → 테퀘스타 프랭크스 와플 → 글로리아나 키 하수처리장",
+            "mission": "QR 스캔 해금 미션 (암호: 00-00-02)",
+            "missable": false,
+            "safeCode": "00-00-02",
+            "x": 1218,
+            "y": 1365,
+            "summary": "공중화장실 'Stop, Don't Flush!' 포스터 QR을 WAiNK 앱으로 스캔해 'TRUTH'로 답장하면 시작되는 음모론자 Dr. 멀의 기상천외한 단독 미션입니다.",
+            "guide": "① 코르세어 키(1099, 1733)·왓슨 베이 캠핑장·Nine1Nine 화장실에서 QR 스캔 후 문자에 'TRUTH' 답장(암호 00-00-02 기억). ② 밤에 테퀘스타 프랭크스 와플에 앉아 있는 멀에게 암호로 답한 뒤 밴을 운전해 글로리아나 키 하수처리장으로 이동(경비 차량 오면 L2+ㅁ로 경고). ③ 상단 패널 중간·하단 버튼을 눌러 3개 전부 초록불로 맞춘 뒤 레버를 당겨 지하 챔버에 진입하고, 경고를 무시하고 직접 챔버 안에 들어가면 스태미나 최대치가 영구 증가합니다!"
+      },
+      {
+            "id": 21,
+            "category": "stranger",
+            "ch": 3,
+            "questGiver": "로즈버드 & 노아 (Dodos Rising)",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "Ch.1~3 시위 마커 발견 후 문자",
+            "payout": "범고래·침팬지 해방 · 후속 Twin Flames 해금",
+            "trophyType": "S&F 트로피 카운트",
+            "nameKo": "[S&F 트로피] 도도스 라이징 1~2차: 범고래 & 침팬지",
+            "nameEn": "Dodos Rising Pt.1-2: Sisters of the Sea & Bring Out the Chimp",
+            "region": "카탈란 키 오션아리움(1055, 1580) & 남부 VCIA 고속도로(1120, 1410)",
+            "mission": "도도스 라이징 4연작 (1·2차)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1055,
+            "y": 1580,
+            "summary": "과격 동물해방단체 도도스 라이징의 시위대(보라색 ? 마커)와 접촉해 수족관 범고래와 VCIA 연구소 침팬지를 구출하는 도입부 2개 미션입니다.",
+            "guide": "① Sisters of the Sea: 카탈란 키 수족관 시위에서 로즈버드와 대화 → 야간 잠입해 범고래를 바다로 몰아 방류(결말 충격 주의!). ② Bring Out the Chimp: 남부 VCIA 고가도로 노아와 대화 → 보트로 잠입해 원숭이 우리 7곳 촬영 후 지게차로 침팬지 우리를 들어 구출하세요."
+      },
+      {
+            "id": 22,
+            "category": "stranger",
+            "ch": 3,
+            "questGiver": "타일러 & 이본 (Dodos Rising)",
+            "protagonist": "4차 'Dodo, Rise!' 루시아 중심",
+            "triggerTime": "1~2차 완료 후 문자 수신 시",
+            "payout": "$5,000 + S&F 트로피 카운트",
+            "trophyType": "S&F 트로피 카운트",
+            "nameKo": "[S&F 트로피] 도도스 라이징 3~4차 완결: 도도새 알 탈취",
+            "nameEn": "Dodos Rising Pt.3-4: Twin Flames & Dodo, Rise!",
+            "region": "왓슨 베이(680, 1600) → 에메랄드 스프링스 동물원(708, 895)",
+            "mission": "도도스 라이징 4연작 완결 (3·4차)",
+            "missable": false,
+            "safeCode": null,
+            "x": 708,
+            "y": 895,
+            "summary": "왓슨 베이 프래킹 시추공을 폐쇄하는 'Twin Flames'와 에메랄드 스프링스 동물원에서 전설의 도도새 알을 훔쳐 부화시키는 충격의 최종장 'Dodo, Rise!'입니다.",
+            "guide": "① Twin Flames: 왓슨 베이 시추 현장에서 화재경보기 작동 → 빨간 줄 검은 파이프·분홍 파이프 두 번째 밸브 조작 후 스티브(구조 시 타일러 사망) vs 타일러 선택 분기. ② Dodo, Rise!: 에메랄드 스프링스 유리관 알 탈취(에어보트 도주) → 제프의 RV 부화 → 아기 도도에게 Sprunk 자판기 음료 먹이고 카프리 PetPep 동물병원 난투 후 전망탑에서 이본과 조우하면 추후 입막음비 $5,000가 입금됩니다."
+      },
+      {
+            "id": 23,
+            "category": "stranger",
+            "ch": 2,
+            "syncCh": 2,
+            "syncOrigId": 23,
+            "questGiver": "카일 맥키트릭 (Kyle McKittrick)",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "Ch.2 스탈렛 모텔 전단지 확인 시 시작",
+            "payout": "$400~$6,400 + 변이 딸기 최대 스태미나 영구 증가",
+            "trophyType": "S&F 트로피 카운트",
+            "nameKo": "[S&F 트로피] 카일 맥키트릭 3연작 (변이 딸기 스태미나)",
+            "nameEn": "Kyle McKittrick 3-Part Strand (Buddy?)",
+            "region": "프로그스워터 맥키트릭 농장 & 비행장 (697, 733)",
+            "mission": "카일 3연작 (농약 살포 → 화학물질 → Buddy?)",
+            "missable": false,
+            "safeCode": null,
+            "x": 697,
+            "y": 733,
+            "summary": "스탈렛 모텔 리셉션 앞 전단지로 시작해 경비행기 농약 살포와 변이 딸기 재배를 돕다가, 3차에서 끔찍한 변이 괴물 결말을 맞이하는 3연작입니다.",
+            "guide": "① 1차: 비행기로 농약 살포($400). ② 2차: 파이널 챕터 창고에서 $5,000를 내거나 그냥 총격전으로 화학물질 밴을 훔쳐 돌아오면 카일이 건네는 변이 딸기를 반드시 먹으세요(최대 스태미나 영구 증가! 쟁반은 나중에 빌 수 있음). ③ 3차 'Buddy?': 경찰에 협조해 변이 카일을 처치하면 +$5,000(시신 줍기 금지, 압사함), 방관해 살려두면 추후 2차 화학물질 창고에서 고유 바이크·샷건을 챙길 수 있습니다."
+      },
+      {
+            "id": 24,
+            "category": "stranger",
+            "ch": 2,
+            "questGiver": "켈리 카운티 제보 전화 (Alvan West)",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "Ch.2 실종자 포스터 조사 시 시작",
+            "payout": "파트 2 'Missing Person' 해금",
+            "trophyType": "S&F 트로피 카운트",
+            "nameKo": "[S&F 트로피] 알반 웨스트 1차: 겔혼 실종 관광객 수사",
+            "nameEn": "Alvan West Pt.1: Gellhorn's Missing Tourists",
+            "region": "포트 겔혼 모세 차고 맞은편 폐창고 (455, 828)",
+            "mission": "연쇄살인범 추적 1차 · 사진 단서 3종",
+            "missable": false,
+            "safeCode": null,
+            "x": 455,
+            "y": 828,
+            "summary": "스탈렛 모텔 사무실이나 딜라이츠 남쪽 24/7 벽의 실종자 전단지를 조사해 제보 번호를 얻고, 포트 겔혼 폐창고의 전리품 방(Trophy Room)을 파헤치는 수사 퀘스트입니다.",
+            "guide": "모세 오토샵 건너편 긴 폐창고 뒤편 구멍으로 들어가 사물함 사진 3장을 촬영하세요: ① 비행장-시내 사이 C자 연못(나무 사진), ② 페이앤스프레이 동쪽 폐차장 핑크색 차량 트렁크, ③ 행크스 와플 서쪽 급수탑 옆 폐트레일러 마룻바닥 아래 시신 3구를 모두 신고하면 2차가 열립니다."
+      },
+      {
+            "id": 25,
+            "category": "stranger",
+            "ch": 2,
+            "questGiver": "알반 웨스트 (Alvan West)",
+            "protagonist": "반드시 단독(파트너 제외) 방문 필수!",
+            "triggerTime": "1차 완료 후 트로피 룸 복귀",
+            "payout": "제이슨·루시아 관계도 상승 + S&F 트로피 카운트",
+            "trophyType": "S&F 트로피 카운트",
+            "nameKo": "[S&F 트로피] 알반 웨스트 2차 완결: 폐광산 구출",
+            "nameEn": "Alvan West Pt.2: Missing Person (Kalaga Mine)",
+            "region": "도슨 댐 남서부 칼라가 저수지 폐광산 (885, 402)",
+            "mission": "연쇄살인범 추적 최종장 · 단독 진입 필수",
+            "missable": false,
+            "safeCode": null,
+            "x": 885,
+            "y": 402,
+            "summary": "트로피 룸에 혼자 돌아가면 클로로포름에 당해 생매장당하고, 다른 주인공이 칼라가 저수지 폐광산으로 달려가 파트너를 구하고 연쇄살인범 알반을 처단하는 스릴러 미션입니다.",
+            "guide": "⚠️ 포트 겔혼 폐창고에 2인 동행으로 가면 납치를 막아버려 미션이 즉시 종료되며 관계도 상승도 놓칩니다! 반드시 혼자 방문하세요. 전환된 파트너로 칼라가 저수지 남서쪽 폐광산에 손전등을 켜고 진입해 관 속의 파트너를 구한 뒤, 갈림길 뒤쪽에서도 덮쳐오는 알반의 목소리를 들어 사살하세요."
+      },
+      {
+            "id": 26,
+            "category": "stranger",
+            "ch": 3,
+            "syncCh": 3,
+            "syncOrigId": 5,
+            "questGiver": "야고 (Yago)",
+            "protagonist": "2·3·4차 제이슨 전용 (1차 공용)",
+            "triggerTime": "3차 'Race Against Yago' 모래시계 시간제한!",
+            "payout": "총 $4,300+ + S&F 트로피 카운트",
+            "trophyType": "S&F 트로피 카운트",
+            "nameKo": "[S&F 트로피] 야고 4연작 (3차 레이스 놓침 주의!)",
+            "nameEn": "Yago 4-Part Strand (Race Against Yago Timed)",
+            "region": "바이스 시티 살튼 ~ 리틀 쿠바 (1185, 1235)",
+            "mission": "스트리트 레이스 4연작 (시간제한 포함)",
+            "missable": true,
+            "safeCode": null,
+            "x": 1185,
+            "y": 1235,
+            "summary": "살튼 스트리트 레이스 입문 후 제이슨이 야고의 차량 튜닝과 레이스를 도우며 이어지는 4연작으로, 3차 '야고와의 레이스'는 모래시계 시간제한 미션입니다.",
+            "guide": "① Join a Street Race(살튼) → ② Bumper to Bumper(리틀 쿠바, 제이슨 전용, 무료 풀튜닝+니트로) → ③ Race Against Yago: 며칠 뒤 모래시계 아이콘이 뜨면 스토리를 밀지 말고 제이슨으로 즉시 참가해 $3,800 우승! → ④ Brother to Brother(제이슨 전용) 완료 시 S&F 트로피가 카운트됩니다."
+      },
+      {
+            "id": 27,
+            "category": "stranger",
+            "ch": 3,
+            "questGiver": "파파 오다시티 (Papa Audacity)",
+            "protagonist": "1·2차 동일 캐릭터 · 3차 둘 다 동행 필수",
+            "triggerTime": "베이사이드 로비 포스터 확인 시 시작",
+            "payout": "AudaCity Sandking(매각 $10k+) · 후속 4~6차 해금",
+            "trophyType": "S&F 트로피 카운트",
+            "nameKo": "[S&F 트로피] 파파 오다시티 1~3차: 스턴트맨 ~ 스카이다이빙",
+            "nameEn": "Papa Audacity Pt.1-3: Unknown Stuntman / Trial by Tire / Skydiving",
+            "region": "오션 비치 남단 공원(1470, 1225) · 라 페를 · 피콕 베이 콘도",
+            "mission": "파파 오다시티 6연작 전반부 (1~3차)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1470,
+            "y": 1225,
+            "summary": "베이사이드 아파트 로비의 스턴트 쇼 포스터로 시작해 코인 홍보용 50배속 바이크 점프와 카탈란 키 스타디움 헬기 스카이다이빙까지 이어지는 전반부 3개 미션입니다.",
+            "guide": "① 1차(오션 비치 남단): 가스통 고정·도화선 점화 후 엔지니어와 대화. ② 2차(라 페를 주차타워): 반드시 1차를 한 동일 캐릭터로 진행! 2층 점프로 10배수씩 모아 x50 달성 후 바다로 다이빙. ③ 3차(피콕 베이 콘도): 반드시 제이슨+루시아 함께 방문! 고공 헬기 스카이다이빙 후 부상당한 파파를 AudaCity Sandking에 태워 병원으로 이송하면 커스텀 차량을 소유하거나 $10,000 이상에 팔 수 있습니다."
+      },
+      {
+            "id": 28,
+            "category": "stranger",
+            "ch": 3,
+            "questGiver": "파파 오다시티 (Papa Audacity)",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "3차 완료 후 7대 스턴트 → 비행장 → 파티",
+            "payout": "DacityCoin 5,000개 정점 매도 ~$25,250 + S&F 트로피",
+            "trophyType": "S&F 트로피 카운트",
+            "nameKo": "[S&F 트로피] 파파 오다시티 4~6차 완결: 7대 스턴트 & 코인 러그풀",
+            "nameEn": "Papa Audacity Pt.4-6: AudaCity Stunts / Whale / The Audacity",
+            "region": "테퀘스타 네오 팔로마 아파트 (1142, 1358) & 선다운 비행장",
+            "mission": "파파 오다시티 6연작 후반부 (4~6차) · 코인 매도 타이밍",
+            "missable": false,
+            "safeCode": null,
+            "x": 1142,
+            "y": 1358,
+            "summary": "전용 산체스 바이크 7대 스턴트(4차)와 선다운 비행장 곡예비행(5차)을 거쳐, 런칭 파티에서 암호화폐 DacityCoin 러그풀 직전에 코인을 털어먹는 대미의 6차 미션입니다.",
+            "guide": "④ AudaCity Stunts: 5곳 전용 산체스 점프 후 해금되는 다운타운·VCIA 2곳 완수(트로피 250 스턴트와는 별개). ⑤ Catching a Whale: 선다운 비행장에서 랜드마크 비행 후 요트 낙하. ⑥ ⚠️ The Audacity(수동 세이브 권장!): 엘리베이터가 아니라 '헬기 타고 올라간 램프 꼭대기'에서 시세 약 $5.05일 때 바이크를 타기 직전 DacityCoin 5,000개를 전량 매도(~$25,250)하세요! 점프 후엔 코인이 0원으로 폭락합니다."
+      },
+      {
+            "id": 29,
+            "category": "stranger",
+            "ch": 4,
+            "questGiver": "파일럿 피트 (Pilot Pete)",
+            "protagonist": "제이슨 전용",
+            "triggerTime": "Ch.4 'Pool Day' 직후 전화 해금",
+            "payout": "고유 소총 KZ-59 + 금고(3718) + 5회 배송 총 $92,000 + S&F 트로피",
+            "trophyType": "S&F 트로피 카운트",
+            "nameKo": "[S&F 트로피] 파일럿 피트 5연작: 밀수 공중 투하 ($92k)",
+            "nameEn": "Pilot Pete 5-Part Strand (The Last Mile & Deliveries)",
+            "region": "레너드 카운티 선다운 개인 비행장 (1150, 697)",
+            "mission": "제이슨 전용 비행 밀수 5연작 · S&F 트로피 필수",
+            "missable": false,
+            "safeCode": "3718",
+            "x": 1150,
+            "y": 697,
+            "summary": "Ch.4 초반 'Pool Day' 이후 파일럿 피트에게 연락이 오면 시작되는 제이슨 전용 항공 밀수 5연작으로, 고유 소총과 막대한 항공 배달 수익을 얻습니다.",
+            "guide": "① 1차(Passing the Torch): 선다운 격납고 빨간 문 뒷방에서 고유 소총 'KZ-59'와 금고(3718)를 털고 3곳 공중 투하 후 포트 겔혼 남쪽 착륙($12,000). ②~⑤ 와일드 호그 수상기(랜딩기어 L3 접고 저공비행)·사우스포인트(총격전 무시하고 가방만 픽업)·에이버리 앨런·레너드 카운티 각 2시간 제한 내 7곳 투하(빨간 해안경비대 원 회피!) 후 격납고 반납 시 회당 $20,000씩 총 $92,000와 S&F 트로피를 달성합니다."
+      },
+      {
+            "id": 30,
+            "category": "stranger",
+            "ch": 1,
+            "questGiver": "켄튼 리스 (Kenton Rees)",
+            "protagonist": "제이슨 전용",
+            "triggerTime": "Ch.1 'Island Dreams' 후 → Ch.3 전화 완결",
+            "payout": "난파선 보물 41개 고가 매각 + 'This Was No Boat Accident' 트로피",
+            "trophyType": "고유 트로피",
+            "nameKo": "[고유 트로피] 켄튼 난파선 7곳 & Ch.3 해양 분쟁",
+            "nameEn": "Kenton Rees: Search the Dive Sites & Maritime Disputes",
+            "region": "키 렌토 켄튼 다이빙 샵 (1003, 1929)",
+            "mission": "수중 난파선 7곳 탐사 + Ch.3 선상 구출전",
+            "missable": false,
+            "safeCode": null,
+            "x": 1003,
+            "y": 1929,
+            "summary": "보물 감정사 켄튼의 다이빙 샵에서 해금되는 제이슨 전용 보물찾기 퀘스트로, 난파선 3곳 이상을 털고 챕터 3까지 진행하면 대형 선상 구출전이 이어집니다.",
+            "guide": "Ch.1 스토리 '아일랜드 드림즈' 이후 7곳의 난파선(총 41개 보물) 중 3곳 이상을 수거해 가게에 들르면 켄튼이 사라졌다가 Ch.3에 연락합니다. 선박 화물칸 D의 갱단을 처치하고 침몰 전 켄튼을 구출하면 'This Was No Boat Accident' 트로피와 함께 마지막 2개 난파선 위치가 열립니다."
+      },
+      {
+            "id": 31,
+            "category": "stranger",
+            "ch": 2,
+            "questGiver": "브렛 보겔 (Bret Vogel)",
+            "protagonist": "제이슨 전용",
+            "triggerTime": "Ch.2 'Coffee Break' 이후 전화 해금",
+            "payout": "고유 저격총 Killtelligence SM-69 + 15대 사냥 계약 + 100% 필수",
+            "trophyType": "100% 필수 · 고유 무기",
+            "nameKo": "[100% 필수] 브렛 보겔: 베테랑 헌팅 & 15대 사냥 덱",
+            "nameEn": "Bret Vogel: Veteran Hunted & 15 Target Decks",
+            "region": "북부 루목스 카운티 킬텔리전스 프로비전스 (902, 337)",
+            "mission": "제이슨 전용 사냥 튜토리얼 & 15종 표적 덱",
+            "missable": false,
+            "safeCode": null,
+            "x": 902,
+            "y": 337,
+            "summary": "Ch.2 '커피 브레이크' 이후 제이슨의 옛 전우 브렛 보겔을 찾아가 사냥 시스템을 해금하고, 15단계 희귀 동물 사냥 덱을 완수하는 100% 필수 콘텐츠입니다.",
+            "guide": "반드시 루시아 없이 제이슨 혼자 북부 킬텔리전스 오두막에 가야 튜토리얼('Veteran Hunted')이 시작되며 고유 소총 'Killtelligence SM-69'를 받습니다. 이후 문자(Target Decks)에 적힌 활동 시간(주간/야간)에 맞춰 최상급·양호 상태 사체/분비샘을 수거하세요."
+      },
+      {
+            "id": 32,
+            "category": "stranger",
+            "ch": 2,
+            "questGiver": "빌리 (Billy)",
+            "protagonist": "3차 'Mall Rats' 단독 필수 (나머지 공용)",
+            "triggerTime": "Ch.2 머드 클럽 → Ch.3 오션 비치 → 암브로시아",
+            "payout": "총 ~$24,500 + 'The Lone Rider' 트로피",
+            "trophyType": "고유 트로피",
+            "nameKo": "[고유 트로피] 빌리 5연작: 스릴빌리 ~ 홈타운 히어로즈",
+            "nameEn": "Billy 5-Part Strand (Thrillbillies to Hometown Heroes)",
+            "region": "켈리 카운티 스릴빌리 머드 클럽 (722, 715)",
+            "mission": "더트바이크 크루 5연작 · 트로피 The Lone Rider",
+            "missable": false,
+            "safeCode": "4207",
+            "x": 722,
+            "y": 715,
+            "summary": "스릴빌리 머드 클럽의 바이크 크루 리더 빌리와 함께 흙길 레이스, 쇼핑몰 보석상 습격, 경찰 압류장 털이, 설탕 공장 대규모 교전까지 치르는 5연작입니다.",
+            "guide": "① Thrillbillies(Ch.2 커피 브레이크 후, 꼴찌만 면하면 통과·1위 $2,500) → ② Twist Wrist, Smash, Grab → ③ Mall Rats(Ch.3 오션 비치 말리부 뒤편 **단독 방문**, 쇼핑몰 질주 후 금고 코드 4207 또는 폭파, $12,000) → ④ The Impaler(암브로시아 경찰 압류장 임팔러 탈취) → ⑤ Hometown Heroes(머드 클럽 재집결, 레이스웨이+설탕 공장 교전 후 $10,000 & 트로피)."
+      },
+      {
+            "id": 33,
+            "category": "stranger",
+            "ch": 3,
+            "questGiver": "앤디 (Andy)",
+            "protagonist": "루시아 전용",
+            "triggerTime": "Ch.3 'Mami Knows Best' 이후 전화 해금",
+            "payout": "순수익 $11,800 (+가입비 $5k 환불) + 'Road to Rehabilitation' 트로피",
+            "trophyType": "고유 트로피",
+            "nameKo": "[고유 트로피] 앤디 5연작: 셀레리카 다단계 폭로",
+            "nameEn": "Andy 5-Part Strand (Cellerica Cult)",
+            "region": "레너드 카운티 벨빌 앤디 집 & 캠퍼스 (1072, 882)",
+            "mission": "루시아 전용 5연작 · 트로피 Road to Rehabilitation",
+            "missable": false,
+            "safeCode": null,
+            "x": 1072,
+            "y": 882,
+            "summary": "루시아의 지인 앤디가 웰니스 전자담배 다단계 '셀레리카(Cellerica)'에 빠지면서 벌어지는 코믹·스릴러 5연작입니다.",
+            "guide": "① Climbing the Cellerichain(3회 배달, 집 차고 잡지 회수 가능!) → ② Pay the Cellerica Fee(BuckMe로 $5,000 송금) → ③ Peach!(벨빌 캠퍼스 입단식·거절 없이 수락 시 칭찬) → ④ Read the Label(밴 회수 $1,800) → ⑤ Puff Puff Pass(벨빌 페이퍼 보이스 창고에 크랙 원료 적발 → 세실리아 저택 급습 처치 시 $10,000+가입비 $5,000 환불 & 트로피)."
+      },
+      {
+            "id": 34,
+            "category": "stranger",
+            "ch": 1,
+            "questGiver": "칼 햄프턴 (Cal Hampton)",
+            "protagonist": "제이슨 전용",
+            "triggerTime": "Ch.1 'Feng Shui' 완료 후 문자 (이후 챕터도 가능)",
+            "payout": "'Baited My Tackle' 트로피 + 낚시 보상",
+            "trophyType": "고유 트로피",
+            "nameKo": "[고유 트로피] 칼 햄프턴: 더 큰 물고기 잡기",
+            "nameEn": "Cal Hampton: Catch a Bigger Fish",
+            "region": "마리아나 카운티 갬빗 만 해상 포인트 (928, 1852)",
+            "mission": "제이슨 전용 낚시 대결 · Baited My Tackle",
+            "missable": false,
+            "safeCode": null,
+            "x": 928,
+            "y": 1852,
+            "summary": "Ch.1 '풍수(Feng Shui)' 이후 칼이 갬빗 만에서 2파운드가 넘는 스토플라이트 패럿피시를 잡아보라며 내기를 거는 낚시 챌린지입니다.",
+            "guide": "러스티 앵커 부두 등에서 보트를 타고 갬빗 만 마커에 도착한 뒤 차량 메뉴에서 닻(Anchor)을 내리세요. 기본 소형 해수 루어(Small Saltwater Lure)로 2 lbs 초과 Stoplight Parrotfish를 낚아 전송하면 트로피가 해금됩니다(Ch.1 이후에도 완료 가능)."
+      },
+      {
+            "id": 35,
+            "category": "stranger",
+            "ch": 2,
+            "questGiver": "모세 (Moses)",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "Ch.2 'Moses' 스토리 이후",
+            "payout": "모세 커스텀 술탄 무료 수령 + 1회 무트래커 무료 등록",
+            "trophyType": null,
+            "nameKo": "모세 차량 절도 6종 & 커스텀 술탄 선물",
+            "nameEn": "Steal Vehicles for Moses & Collect Gift",
+            "region": "남부 포트 겔혼 모세 오토샵 (454, 835)",
+            "mission": "차량 조달 의뢰 6종 + 최종 보상",
+            "missable": false,
+            "safeCode": null,
+            "x": 454,
+            "y": 835,
+            "summary": "모세의 오토샵에서 요청하는 6대의 차량(푸토·요세미티·헬리온·크롤러·반디토·나이트블레이드)을 한 대씩 배달하면 커스텀 술탄을 선물로 받습니다.",
+            "guide": "Ch.2 전술 지도의 차량 핀(#53~#55)을 참고해 6대를 모두 납품한 뒤 정비소를 재방문하면 보상 차량을 획득합니다."
+      },
+      {
+            "id": 36,
+            "category": "stranger",
+            "ch": 2,
+            "questGiver": "와이먼 (Wyman)",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "Ch.2 이후 (클래식 폐차 복원)",
+            "payout": "'67 트랜스그레서 등 복원 클래식카 5종",
+            "trophyType": null,
+            "nameKo": "와이먼 클래식 폐차 5종 복원 컬렉션",
+            "nameEn": "Wyman's Classic Car Collection",
+            "region": "포트 겔혼 탱글우드 Ln & 와이먼 폐차장 (435, 772)",
+            "mission": "클래식카 잔해 5종 탐색·복원",
+            "missable": false,
+            "safeCode": null,
+            "x": 435,
+            "y": 772,
+            "summary": "올드카 애호가 와이먼을 위해 레오니다 각지에 버려진 클래식 차량 잔해 5대를 회수해 부활시키는 수집형 사이드 퀘스트입니다.",
+            "guide": "포트 겔혼 Tanglewood Ln 인근 잔해부터 시작해 와이먼의 폐차장으로 연결됩니다(얼티밋 에디션 추가 연동 포함)."
+      },
+      {
+            "id": 37,
+            "category": "stranger",
+            "ch": 3,
+            "questGiver": "랜디 (Randy)",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "Ch.3 '열쇠도 복사, 돈도 복사' 완료 후",
+            "payout": "고액 수수료 + Pegassi Tempesta + 'Supply & Demand' 트로피",
+            "trophyType": "고유 트로피",
+            "nameKo": "랜디 고급차 위시리스트 15대 & 델리버리 데이",
+            "nameEn": "Randy's Wish List (15 Cars) & Delivery Day",
+            "region": "서부 발세로 랜디 차고 (923, 1130)",
+            "mission": "슈퍼카 15대 탈취 + 항구 선적 임무",
+            "missable": false,
+            "safeCode": null,
+            "x": 923,
+            "y": 1130,
+            "summary": "키 복제기(Key Cloner) 폰 앱을 이용해 바이스 시티 최고급 슈퍼카·럭셔리카 15대를 훔쳐 랜디에게 납품하는 대형 차량 절도 퀘스트입니다.",
+            "guide": "리프 링크스(Mamba GT 열쇠 절취)·달튼 섬 스파(Truffade Thrax) 등 특수 의뢰를 포함해 15대를 모으면 'Delivery Day' 선적 미션과 함께 트로피 'Supply & Demand' 및 템페스타 보상이 이어집니다."
+      },
+      {
+            "id": 38,
+            "category": "stranger",
+            "ch": 3,
+            "questGiver": "타이론 (Tyrone)",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "Ch.3 '이리 온, 야옹아' 완료 후",
+            "payout": "마약 전리품 고가 매입 + 'Spin On This!' 트로피",
+            "trophyType": "고유 트로피",
+            "nameKo": "타이론: 키티 리터 14개 마약 제조실 소탕",
+            "nameEn": "Tyrone: Take Out Kitty Litter & Spin On This",
+            "region": "라 페를 타이론 암시장 (1157, 1058)",
+            "mission": "14개 키티 리터 마약 랩 연쇄 파괴",
+            "missable": false,
+            "safeCode": null,
+            "x": 1157,
+            "y": 1058,
+            "summary": "바이스 시티 전역(테퀘스타·데코 디스트릭트·크로스타운·발세로 1999·살튼·록리지 등)에 퍼진 14개의 키티 리터 합성 마약 제조실을 모두 정리하는 연작 의뢰입니다.",
+            "guide": "Ch.4 전술 지도(#21~#24)에 상세 침입 루트(창문 침입·발세로 키패드 1999 등)가 정리되어 있으며, 14곳 완수 시 'Spin On This!' 트로피가 열립니다."
+      },
+      {
+            "id": 39,
+            "category": "stranger",
+            "ch": 3,
+            "questGiver": "야스마니 (Yasmani)",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "Ch.3~4 연쇄 해금",
+            "payout": "건당 $10k~$80k+ 고수익 강도 루트",
+            "trophyType": null,
+            "nameKo": "야스마니 7단계 강도 의뢰 (보석·ATM·소액대출·금고)",
+            "nameEn": "Yasmani's 7 Robbery Jobs",
+            "region": "리틀 쿠바 야스마니 아지트 (1100, 1222)",
+            "mission": "연쇄 대형 절도 의뢰 7종",
+            "missable": false,
+            "safeCode": null,
+            "x": 1100,
+            "y": 1222,
+            "summary": "보석상 털이를 시작으로 견인차 ATM 강탈, 소액대출소, 록리지 골드 블래머 목걸이, 은행 및 현금수송차 미행까지 단계별로 커지는 범죄 청부 7연작입니다.",
+            "guide": "Ch.4 VCIA 테이크다운 이후에는 개당 $80,000 이상을 쥐여주는 8대 대형 금고 털이(카페 오르퀴데아 등)로 직결되므로 자금 확보의 핵심입니다."
+      },
+      {
+            "id": 40,
+            "category": "optional",
+            "ch": 1,
+            "questGiver": "셜리 (Shirley)",
+            "protagonist": "제이슨 전용",
+            "triggerTime": "Ch.1 '배관 작업' 전후 ~ '관광 사기' 전 마감",
+            "payout": "이국적 동물 밀수 아지트(Three Sheets) 힌트 해금",
+            "trophyType": "한정 선택 미션",
+            "nameKo": "[Ch.1 한정] 셜리의 부탁 2종 (럼 & 스쿠터 절도)",
+            "nameEn": "Shirley: Get Shirley's Rum & Steal the Scooter",
+            "region": "키 렌토 제이슨 집 이웃 셜리 집 (952, 1908)",
+            "mission": "챕터 1 전용 놓치면 불가 선택 미션 2연작",
+            "missable": true,
+            "safeCode": null,
+            "x": 952,
+            "y": 1908,
+            "summary": "제이슨의 이웃 할머니 셜리가 럼주를 사다 달라고 부탁하고, 다음 날 이웃 페기의 전동 스쿠터를 훔쳐 달라고 시키는 Ch.1 한정 유머 미션 2연작입니다.",
+            "guide": "⚠️ Ch.1 '관광 사기(Tourist Trap)' 시작 시 영구 소멸됩니다! 1차에서 Three Sheets 주류상점 점원에게 뒤쪽 새 소리를 추궁하면 밀수 아지트 거점이 지도에 찍힙니다. 2차는 물 건너 페기 집에서 스쿠터를 몰래 타고 돌아오면 완료됩니다."
+      },
+      {
+            "id": 41,
+            "category": "optional",
+            "ch": 3,
+            "syncCh": 3,
+            "syncOrigId": 6,
+            "questGiver": "핼리팩스 & 에블린 앤드류스",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "Ch.3 '카르텔 습격' 전 마감",
+            "payout": "Crowex 시계 + ~$2,500 + '32 Hustler 차량",
+            "trophyType": "한정 선택 미션",
+            "nameKo": "[Ch.3 한정] 수상한 출처 파트 2·3 (동상 정산)",
+            "nameEn": "Dubious Provenance Parts 2 & 3",
+            "region": "카프리 에블린 앤드류스 골동품점 (395, 1200)",
+            "mission": "핼리팩스 후속 정산 (카르텔 습격 전 마감)",
+            "missable": true,
+            "safeCode": null,
+            "x": 395,
+            "y": 1200,
+            "summary": "파트 1에서 동상을 직접 보관하거나 모텔에서 핼리팩스의 제안을 보류했을 경우, Ch.3 종료 전에 전화로 마무리해야 보상 차량을 받는 한정 퀘스트입니다.",
+            "guide": "⚠️ 모텔 2차 선택은 어느 쪽을 골라도 결말이 같지만, 1차 거절 후 방치한 채 Ch.3을 끝내면 핼리팩스 연락이 만료됩니다. 카르텔 습격 전 반드시 전화해 동상을 넘기고 '32 Hustler 차량과 ~$2,500를 챙기세요."
+      },
+      {
+            "id": 42,
+            "category": "optional",
+            "ch": 4,
+            "syncCh": 4,
+            "syncOrigId": 4,
+            "questGiver": "샤이나 (Shayna)",
+            "protagonist": "루시아 전용",
+            "triggerTime": "모래시계 시간제한 (햄릿 부근 주행 시 발동)",
+            "payout": "최대 ~$6,500 (장물 + 마약 가방)",
+            "trophyType": "한정 선택 미션",
+            "nameKo": "[시간제한] 샤이나 긴급 픽업 (수신자 부담 전화)",
+            "nameEn": "Pick Up Shayna (This is a Free Call From...)",
+            "region": "바이스-데일 교도소/햄릿 픽업 지점 (1040, 1255)",
+            "mission": "루시아 전용 모래시계 시간제한 선택 미션",
+            "missable": true,
+            "safeCode": null,
+            "x": 1040,
+            "y": 1255,
+            "summary": "Ch.3~4 중 루시아 혼자 햄릿 부근을 지날 때 출소하는 교도소 친구 샤이나가 픽업을 요청하며, 모래시계 마커가 뜨면 일정 스토리 진행 후 사라집니다.",
+            "guide": "라프의 사우스사이드 집에서 말다툼하는 사이 부엌·오른쪽 침실에서 귀중품($1,500)을 챙기세요. 갱단 3명이 난입하면 말로 돌려보내는 것($1,200)보다 즉시 3명 모두 제압하고 몫을 나누는 루트가 마약 약 $5,000(총 ~$6,500)로 최대 수익입니다."
+      },
+      {
+            "id": 43,
+            "category": "optional",
+            "ch": 4,
+            "syncCh": 4,
+            "syncOrigId": 3,
+            "questGiver": "펠리페 (Felipe)",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "Ch.3 펠리페 도주 시에만 발생 · '파워 플레이' 전 마감",
+            "payout": "처치 시 $20,000 / 살려줄 시 '80 디클라스 임페일러",
+            "trophyType": "한정 분기 미션",
+            "nameKo": "[Ch.4 한정] 난폭 운전 (`Bad Driver!`) 생사 선택",
+            "nameEn": "Bad Driver! (Felipe Choice)",
+            "region": "루목스 카운티 밀포트 술집 (1115, 453)",
+            "mission": "펠리페 생사 분기 (파워 플레이 전 마감)",
+            "missable": true,
+            "safeCode": null,
+            "x": 1115,
+            "y": 453,
+            "summary": "Ch.3 '완벽한 실패'에서 펠리페가 도망쳤을 때만 Ch.4에 발생하는 한정 추격 미션으로, '파워 플레이' 진입 전까지 처리해야 합니다.",
+            "guide": "밀포트 술집에서 추격해 제압한 뒤 처치하면 $20,000를 얻고, 살려주면 추후 워싱턴 비치 북부(1453, 955)로 차량('80 디클라스 임페일러)을 선물받습니다."
+      },
+      {
+            "id": 44,
+            "category": "optional",
+            "ch": 4,
+            "syncCh": 4,
+            "syncOrigId": 6,
+            "questGiver": "에디 아코스타 (Eddie Acosta)",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "Ch.4 '석양(Sunset)' 진입 전 참석",
+            "payout": "스토리 이벤트",
+            "trophyType": "한정 선택 이벤트",
+            "nameKo": "[Ch.4 한정] 에디 아코스타 루프톱 파티 참석",
+            "nameEn": "Attend Eddie Acosta's Party",
+            "region": "워싱턴 비치 Y 호텔 일대 (1495, 1010)",
+            "mission": "챕터 4 한정 파티 초대 이벤트",
+            "missable": true,
+            "safeCode": null,
+            "x": 1495,
+            "y": 1010,
+            "summary": "Ch.4 진행 중 에디 아코스타의 파티 초대에 응하는 선택 이벤트로, '석양(Sunset)' 전환점 이전에 참석해야 합니다.",
+            "guide": "Y 호텔 프론트 메모 확인(석양)으로 Ch.5에 넘어가기 전에 챙기세요."
+      },
+      {
+            "id": 45,
+            "category": "optional",
+            "ch": 2,
+            "questGiver": "덩크 (Dunk)",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "Ch.2 '슬램 덩크' 이후",
+            "payout": "포트 겔혼 강도 거점 팁 & 장물아비 해금",
+            "trophyType": null,
+            "nameKo": "덩크의 강도 팁 (Dunk's Robbery Tips)",
+            "nameEn": "Dunk's Robbery Tips",
+            "region": "포트 겔혼 시내 덩크 전당포/장물아비 (452, 791)",
+            "mission": "선택 강도 팁 연계",
+            "missable": false,
+            "safeCode": null,
+            "x": 452,
+            "y": 791,
+            "summary": "포트 겔혼의 장물아비 덩크를 해금한 뒤 들을 수 있는 주요 강도 목표 및 금고 정보 팁 미션입니다.",
+            "guide": "덩크 해금 이후 전당포 및 인근 상점 털이 루트를 함께 돌면 초반 자금이 빠르게 모입니다."
+      },
+      {
+            "id": 46,
+            "category": "optional",
+            "ch": 1,
+            "questGiver": "잭슨 (Jackson)",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "그리핀 사격장 금메달 3개 달성 후 출현",
+            "payout": "$10,000 송금",
+            "trophyType": "숨겨진 스트레인저",
+            "nameKo": "잭슨 방탄 속옷 테스트 ($10,000 투자 시연)",
+            "nameEn": "Jackson (Bulletproof Underwear Demo)",
+            "region": "그리핀 사격장 (1140, 1210)",
+            "mission": "사격장 금메달 3종 달성 후 숨은 이벤트",
+            "missable": false,
+            "safeCode": null,
+            "x": 1140,
+            "y": 1210,
+            "summary": "사격장 챌린지 1종목에서 금메달 3개를 모두 따면 밖에서 기다리는 발명가 잭슨을 비즈니스 미팅에 데려다주는 유머러스한 숨은 이벤트입니다.",
+            "guide": "미팅 장소에 도착하면 잭슨이 직접 개발한 방탄 속옷을 증명해 달라며 자기 사타구니에 총을 쏴달라고 요구합니다! 주저 없이 쏘면 투자자들이 감탄해 $10,000를 보냅니다."
+      },
+      {
+            "id": 47,
+            "category": "encounter",
+            "ch": 1,
+            "syncCh": 1,
+            "syncOrigId": 39,
+            "questGiver": "술 취한 노선원",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "새벽 02:00 ~ 04:00",
+            "payout": "고유 무소음 작살총 'Arras Bullhead'",
+            "trophyType": null,
+            "nameKo": "술 취한 노선원 (무소음 작살총 Arras Bullhead)",
+            "nameEn": "Drunk Old Sailor (Arras Bullhead Harpoon)",
+            "region": "키 렌토 제이슨 집 남서쪽 술집 앞 (922, 1980)",
+            "mission": "랜덤 인카운터 (새벽 한정 스폰)",
+            "missable": false,
+            "safeCode": null,
+            "x": 922,
+            "y": 1980,
+            "summary": "새벽 2~4시 사이 키 렌토 술집 앞에서 술 취한 노선원을 만나 무소음 수중 작살총 'Arras Bullhead'를 영구 획득합니다.",
+            "guide": "제이슨 수상 가옥 남서쪽 술집 주변을 새벽 2시~4시에 배회해 대화하면 얻습니다. 상어 방어와 무소음 잠입 모두에 최강입니다."
+      },
+      {
+            "id": 48,
+            "category": "encounter",
+            "ch": 1,
+            "syncCh": 1,
+            "syncOrigId": 40,
+            "questGiver": "해상 밀수 폭발 사고",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시 (해상 항해 중)",
+            "payout": "약 $2,000+ (마약 가방)",
+            "trophyType": null,
+            "nameKo": "마약 운반선 폭발 & 상어 습격",
+            "nameEn": "Cocaine Yacht Shark Attack",
+            "region": "밥캣 키 서쪽 외해 (407, 1494)",
+            "mission": "해상 랜덤 인카운터",
+            "missable": false,
+            "safeCode": null,
+            "x": 407,
+            "y": 1494,
+            "summary": "밥캣 키 서쪽 바다를 보트로 지나갈 때 폭발음과 함께 불타는 밀수 요트에서 약 $2,000 상당의 마약 패키지를 줍습니다.",
+            "guide": "상어 떼가 몰려드니 수중 작살총이나 빠른 수영으로 수면/선체 주변 마약을 챙겨 장물아비 도니에게 파세요."
+      },
+      {
+            "id": 49,
+            "category": "encounter",
+            "ch": 1,
+            "syncCh": 1,
+            "syncOrigId": 41,
+            "questGiver": "밀수 경비행기 추락",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시 (주변 주행 시)",
+            "payout": "$1,000 ~ $2,000 (마약 보따리)",
+            "trophyType": null,
+            "nameKo": "비행기 추락 밀수품 수색",
+            "nameEn": "Plane Crash Drug Drop",
+            "region": "북부 그래스리버스 늪지 (702, 1549)",
+            "mission": "랜덤 인카운터 (고수익 초반 파밍)",
+            "missable": false,
+            "safeCode": null,
+            "x": 702,
+            "y": 1549,
+            "summary": "그래스리버스 상공에서 연기를 뿜던 밀수 경비행기가 추락하며 늪지 주변에 $1,000~$2,000 상당의 코카인 패키지를 흩뿌립니다.",
+            "guide": "경쟁 갱이나 경찰이 몰려오기 전에 Focus(L3+R3)로 잔해 반경 수십 미터 내 패키지를 싹쓸이해 이탈하세요."
+      },
+      {
+            "id": 50,
+            "category": "encounter",
+            "ch": 1,
+            "syncCh": 1,
+            "syncOrigId": 42,
+            "questGiver": "부상당한 사냥꾼 2명",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시 (총성 추적)",
+            "payout": "고유 사냥총 Hunter's Laird 350 + 영구 포커스 +3%",
+            "trophyType": null,
+            "nameKo": "오발 사고 사냥꾼 병원 이송 (포커스 +3%)",
+            "nameEn": "Two Hunters / Hunter Shoots Friend",
+            "region": "햄릿 남쪽~그래스리버스 비포장도로 (918, 1668)",
+            "mission": "랜덤 인카운터 (고유 무기 & 스탯 버프)",
+            "missable": false,
+            "safeCode": null,
+            "x": 918,
+            "y": 1668,
+            "summary": "숲에서 들리는 총성을 따라가 다친 사냥꾼 두 명을 병원으로 이송하면 고유 사냥총 'Hunter's Laird 350'과 영구 포커스 +3%를 받습니다.",
+            "guide": "한 명이 아닌 두 명을 함께 태워야 하므로 4인승 이상 차량(트럭·SUV 등)으로 접근해 시간 내 병원에 도착하세요."
+      },
+      {
+            "id": 51,
+            "category": "encounter",
+            "ch": 1,
+            "syncCh": 1,
+            "syncOrigId": 43,
+            "questGiver": "M7 갱단 & LTD 인질",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시",
+            "payout": "노바 오토 폐차장 금고(7777) 위치 해금",
+            "trophyType": null,
+            "nameKo": "햄릿 M7 신고식 & LTD 주유소 트렁크 인질",
+            "nameEn": "M7 Initiation & Store Hostage Rescue",
+            "region": "햄릿 북부 상가(965, 1650) · LTD 주유소(937, 1676)",
+            "mission": "랜덤 인카운터 2종 (거점 위치 힌트)",
+            "missable": false,
+            "safeCode": "7777",
+            "x": 965,
+            "y": 1650,
+            "summary": "햄릿 시내에서 M7 갱단이 신입을 구타하는 현장을 목격하면 노바 오토 폐차장(#38)과 금고(7777) 힌트가 찍히며, 인근 주유소 트렁크 인질 구출도 뜹니다.",
+            "guide": "LTD 주유소 열린 트렁크의 핏자국을 따라가면 인질 구출 인카운터도 함께 클리어할 수 있습니다."
+      },
+      {
+            "id": 52,
+            "category": "encounter",
+            "ch": 1,
+            "syncCh": 1,
+            "syncOrigId": 45,
+            "questGiver": "키 렌토 점쟁이 & 악어 게리",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시",
+            "payout": "$1~$1,000 선택지 (미래 복선 대사)",
+            "trophyType": null,
+            "nameKo": "점쟁이 천막 미래 예언 & 악어 게리 중고세일",
+            "nameEn": "Fortune Teller & Yard Sale (Alligator Gary)",
+            "region": "키 렌토 서남단(851, 2050) / 중부(970, 1915)",
+            "mission": "랜덤 인카운터 (스토리 복선 & 유머)",
+            "missable": false,
+            "safeCode": null,
+            "x": 851,
+            "y": 2050,
+            "summary": "점쟁이에게 금액을 내고 주인공의 앞날에 대한 복선을 듣거나, 키 렌토 마당세일에서 반려악어 게리를 만나는 이벤트입니다.",
+            "guide": "점쟁이에게 최고액인 $1,000를 지불하면 향후 챕터의 운명을 암시하는 특별 대사를 들을 수 있습니다."
+      },
+      {
+            "id": 53,
+            "category": "encounter",
+            "ch": 1,
+            "syncCh": 1,
+            "syncOrigId": 28,
+            "questGiver": "선글라스 쓴 개 (Cool Dog)",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시 (해상 접근)",
+            "payout": "약 $1,200 + 전용 선글라스 + '개들의 섬' 해금",
+            "trophyType": "숨은 이스터에그",
+            "nameKo": "제트스키 타는 개 (Cool Dog & 개들의 섬)",
+            "nameEn": "Jet-Skiing Cool Dog Easter Egg",
+            "region": "남부 그래스리버스 ~ 갬빗 만 해역 (920, 1868)",
+            "mission": "해상 이스터에그 (비밀 섬 해금)",
+            "missable": false,
+            "safeCode": null,
+            "x": 920,
+            "y": 1868,
+            "summary": "선글라스를 끼고 제트스키를 타는 개를 추적해 약 $1,200와 전용 선글라스, 비밀 구역 '개들의 섬'을 여는 유명 이스터에그입니다.",
+            "guide": "키 렌토 남쪽 갬빗 만 외해 물속으로 뛰어들어 개 짖는 소리가 들리는 방향으로 헤엄쳐 쿨 독을 따라가세요."
+      },
+      {
+            "id": 54,
+            "category": "encounter",
+            "ch": 1,
+            "questGiver": "고장난 차 관광객 앨런",
+            "protagonist": "제이슨 (또는 공용)",
+            "triggerTime": "상시",
+            "payout": "현금 보상 · 실종자 수색",
+            "trophyType": null,
+            "nameKo": "앨런의 실종된 아내 재닛 (선벨트 하이웨이)",
+            "nameEn": "Alan's Missing Wife (Janet)",
+            "region": "키 렌토 선벨트 하이웨이 도로변 (890, 1960)",
+            "mission": "랜덤 인카운터 (도움 요청)",
+            "missable": false,
+            "safeCode": null,
+            "x": 890,
+            "y": 1960,
+            "summary": "차가 고장 난 관광객 앨런이 사라진 아내 재닛(Janet)을 찾아달라고 부탁하는 키 렌토 초반 랜덤 인카운터입니다.",
+            "guide": "표식이나 말소리를 따라 L2 조준 후 대화(Talk) → 수락(Accept)하여 주변에서 재닛을 찾아 데려다주세요."
+      },
+      {
+            "id": 55,
+            "category": "encounter",
+            "ch": 1,
+            "questGiver": "진흙 구덩이 고립 밴",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시 (다발 지역)",
+            "payout": "소정의 사례금 / 대화 이벤트",
+            "trophyType": null,
+            "nameKo": "진흙에 빠진 밴 구조 (전 지역 다발)",
+            "nameEn": "Van Stuck in the Mud",
+            "region": "왓슨 베이(685, 1620) · 키 렌토 · 햄릿 · 포트 겔혼",
+            "mission": "도로변 다발 랜덤 인카운터",
+            "missable": false,
+            "safeCode": null,
+            "x": 685,
+            "y": 1620,
+            "summary": "비포장도로 진흙에 바퀴가 빠진 밴 운전자가 차량 견인/밀어주기를 요청하는 리오니다 전역 다발 인카운터입니다.",
+            "guide": "윈치가 달린 픽업트럭(카린 컨텐더 등)이나 차량으로 밀어/끌어내 주면 사례를 받습니다."
+      },
+      {
+            "id": 56,
+            "category": "encounter",
+            "ch": 2,
+            "syncCh": 2,
+            "syncOrigId": 39,
+            "questGiver": "마당세일 상인",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시 (주간)",
+            "payout": "고유 의상 '아서 모건 가죽 모자'",
+            "trophyType": null,
+            "nameKo": "아서 모건 모자 마당세일 (RDR2 오마주)",
+            "nameEn": "Yard Sale (Arthur Morgan's Hat)",
+            "region": "남부 포트 겔혼 주택가 (432, 907)",
+            "mission": "랜덤 인카운터 (특별 의상 획득)",
+            "missable": false,
+            "safeCode": null,
+            "x": 432,
+            "y": 907,
+            "summary": "레드 데드 리뎀션 2의 주인공 아서 모건이 쓰던 전설의 가죽 모자를 파는 마당세일 랜덤 인카운터입니다.",
+            "guide": "남부 포트 겔혼 마당세일 좌판에서 대화를 걸어 아서 모건 모자를 구매해 옷장에 영구 등록하세요."
+      },
+      {
+            "id": 57,
+            "category": "encounter",
+            "ch": 2,
+            "syncCh": 2,
+            "syncOrigId": 40,
+            "questGiver": "살 (Sal)",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "1차 치료 후 2차 복수 연계",
+            "payout": "현금 보상 · 콜트사 관련 복수전",
+            "trophyType": null,
+            "nameKo": "총격 피해자 '살' 치료 & 콜트사 복수 2연작",
+            "nameEn": "Sal, Shooting Victim & Kolt Revenge",
+            "region": "포트 겔혼 중심가(462, 771) → 남부(448, 858)",
+            "mission": "연계형 랜덤 인카운터 2연작",
+            "missable": false,
+            "safeCode": null,
+            "x": 462,
+            "y": 771,
+            "summary": "지갑 강도에게 총을 맞고 쓰러진 '살(Sal)'에게 진통제(Zombix)를 건네 살려주면, 나중에 남부 포트 겔혼에서 복수를 의뢰하는 2연작 인카운터입니다.",
+            "guide": "인벤토리에 진통제를 항상 1개 이상 챙겨두세요. 치료 후 나중에 살이 부커(Booker)를 응징해 달라며 후속 사건을 줍니다."
+      },
+      {
+            "id": 58,
+            "category": "encounter",
+            "ch": 2,
+            "syncCh": 2,
+            "syncOrigId": 41,
+            "questGiver": "이구아나 사격 도전자",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시 (주간)",
+            "payout": "$250 상금",
+            "trophyType": null,
+            "nameKo": "이구아나 사격 내기 ($250)",
+            "nameEn": "Iguana Target Practice",
+            "region": "노스 겔혼 힐스 (스타렛 모텔 서쪽 도로, 504, 773)",
+            "mission": "랜덤 인카운터 (사격 미니게임)",
+            "missable": false,
+            "safeCode": null,
+            "x": 504,
+            "y": 773,
+            "summary": "주변에 기어다니는 이구아나를 제한 시간 내 더 많이 맞히는 사격 내기로 $250를 따는 이벤트입니다.",
+            "guide": "Focus(L3+R3)를 켜고 사격하면 단 한 발도 빗나가지 않고 쉽게 우승합니다."
+      },
+      {
+            "id": 59,
+            "category": "encounter",
+            "ch": 2,
+            "syncCh": 2,
+            "syncOrigId": 42,
+            "questGiver": "스탈렛 모텔 뒤편 노숙자",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "Ch.2 스탈렛 모텔 거주 중 한정",
+            "payout": "아이템 · 현금 이벤트",
+            "trophyType": null,
+            "nameKo": "[Ch.2 한정] 스탈렛 모텔 덤프스터 다이버",
+            "nameEn": "Dumpster Diver (Starlet Motel · Ch.2)",
+            "region": "스타렛 모텔 뒤편 쓰레기통 (587, 809)",
+            "mission": "랜덤 인카운터 (챕터 2 놓치면 불가)",
+            "missable": true,
+            "safeCode": null,
+            "x": 587,
+            "y": 809,
+            "summary": "챕터 2 동안 스탈렛 모텔 뒤편 쓰레기통을 뒤지고 있는 특수 덤프스터 다이버 이벤트입니다.",
+            "guide": "체크아웃 미션으로 바이스 시티로 떠나기 전 모텔 뒤편을 한 번 둘러보세요."
+      },
+      {
+            "id": 60,
+            "category": "encounter",
+            "ch": 2,
+            "syncCh": 2,
+            "syncOrigId": 44,
+            "questGiver": "만취 트랙터 운전자 케일럽",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시",
+            "payout": "이송 사례금",
+            "trophyType": null,
+            "nameKo": "만취 트랙터 케일럽 귀가 & 바나나 트럭 강도",
+            "nameEn": "Caleb Drunk Tractor & Banana Truck",
+            "region": "사우스 암브로시아 (788, 851)",
+            "mission": "랜덤 인카운터 (이송 & 길거리 강도)",
+            "missable": false,
+            "safeCode": null,
+            "x": 788,
+            "y": 851,
+            "summary": "트랙터를 몰다 만취한 케일럽을 집까지 데려다주는 이송 인카운터입니다.",
+            "guide": "인근 남부 암브로시아 도로(785, 875)에서는 바나나 트럭 강도 인카운터도 빈번히 뜹니다."
+      },
+      {
+            "id": 61,
+            "category": "encounter",
+            "ch": 2,
+            "syncCh": 2,
+            "syncOrigId": 45,
+            "questGiver": "소파 옮기기 함정 행인",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시",
+            "payout": "납치 함정 체험 (하이드 섬 연계 주의)",
+            "trophyType": null,
+            "nameKo": "벨빌 소파 함정 (납치 주의)",
+            "nameEn": "Couch Trap in Belville",
+            "region": "레너드 카운티 벨빌 동남부 (1100, 873)",
+            "mission": "랜덤 인카운터 (함정 납치 이벤트)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1100,
+            "y": 873,
+            "summary": "소파를 트럭에 싣는 걸 도와달라는 낯선 사람을 도우면 기절한 뒤 컨테이너에서 깨어나는 악명 높은 함정 인카운터입니다.",
+            "guide": "소지품이나 타던 차량과 멀어질 수 있으니 미리 수동 세이브 후 체험하는 것이 안전합니다."
+      },
+      {
+            "id": 62,
+            "category": "encounter",
+            "ch": 2,
+            "questGiver": "미인대회 소 주인",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시",
+            "payout": "추격 미니 이벤트 · 사례금",
+            "trophyType": null,
+            "nameKo": "탈출한 미인대회 소 '투시(Tootsie)' 추격",
+            "nameEn": "Escaped Cow (Tootsie)",
+            "region": "에메랄드 스프링스 구불구불한 시골길 (745, 890)",
+            "mission": "랜덤 인카운터 (동물 추적)",
+            "missable": false,
+            "safeCode": null,
+            "x": 745,
+            "y": 890,
+            "summary": "트레일러에서 탈출해 도로를 질주하는 미인대회 우승 소 '투시(Tootsie)'를 잡아달라고 주인이 애원하는 유쾌한 이벤트입니다.",
+            "guide": "소를 쏘지 말고 진로를 막아 주인 트레일러 쪽으로 몰아주세요."
+      },
+      {
+            "id": 63,
+            "category": "encounter",
+            "ch": 3,
+            "syncCh": 3,
+            "syncOrigId": 47,
+            "questGiver": "여우 퍼리 NPC",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "야간 21:00 ~ 04:00",
+            "payout": "고유 권총 'Furry DW-9' (or 현금)",
+            "trophyType": null,
+            "nameKo": "야간 도주 여우 퍼리 (고유 무기 Furry DW-9)",
+            "nameEn": "Furry on the Run (Furry DW-9)",
+            "region": "크로스타운 미라마 드라이브 (1181, 1130)",
+            "mission": "랜덤 인카운터 (고유 권총 획득)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1181,
+            "y": 1130,
+            "summary": "밤 9시~새벽 4시 사이 크로스타운 베이사이드 아파트 맞은편에서 여우 탈을 쓰고 도망치는 인물을 쫓아 고유 권총 'Furry DW-9'를 얻습니다.",
+            "guide": "추격해 제압하거나 선택지에 따라 분홍·네온 포인트가 들어간 특수 권총 Furry DW-9을 손에 넣으세요."
+      },
+      {
+            "id": 64,
+            "category": "encounter",
+            "ch": 3,
+            "syncCh": 3,
+            "syncOrigId": 48,
+            "questGiver": "압류업자 & 차주",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "오후 13:00 전후",
+            "payout": "Pegassi Tempesta 슈퍼카 무료 탈취",
+            "trophyType": null,
+            "nameKo": "압류업자와 페가시 템페스타 탈취 (13:00)",
+            "nameEn": "Repo Man & Pegassi Tempesta",
+            "region": "바이스 시티 NE 3rd Street (1117, 1196)",
+            "mission": "랜덤 인카운터 (고급 슈퍼카)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1117,
+            "y": 1196,
+            "summary": "오후 1시경 차주와 압류업자가 말다툼하는 틈을 타 고성능 슈퍼카 'Pegassi Tempesta'를 공짜로 낚아채는 이벤트입니다.",
+            "guide": "탈취한 차량은 랜디 위시리스트 납품용이나 바이스 시티 주행용으로 바로 활용하기 좋습니다."
+      },
+      {
+            "id": 65,
+            "category": "encounter",
+            "ch": 3,
+            "syncCh": 3,
+            "syncOrigId": 49,
+            "questGiver": "해변 그래플러",
+            "protagonist": "제이슨 단독 · 도보 이동 필수",
+            "triggerTime": "주간 (도보)",
+            "payout": "$1,000 격투 상금",
+            "trophyType": null,
+            "nameKo": "해변 그래플러 격투 내기 ($1,000 · 제이슨 전용)",
+            "nameEn": "Beach Grappler ($1,000 Fight)",
+            "region": "바이스 시티 산책로 잔디밭 (1123, 1175)",
+            "mission": "랜덤 인카운터 (제이슨 단독 격투)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1123,
+            "y": 1175,
+            "summary": "낮에 제이슨 혼자 해변 산책로를 걸어가면 그래플러가 판돈 $1,000를 걸고 맨손 레슬링 내기를 신청합니다.",
+            "guide": "루시아 동행 중이거나 차에 탄 상태에서는 잘 안 뜨니 혼자 걸어가세요. 회피(ㅁ/X)+카운터로 제압하면 $1,000를 챙깁니다."
+      },
+      {
+            "id": 66,
+            "category": "encounter",
+            "ch": 3,
+            "syncCh": 3,
+            "syncOrigId": 50,
+            "questGiver": "덤프스터 변호사",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시 (경찰 추격 중 잘 발생)",
+            "payout": "거액 현금 보상 (Zombix 전달 시)",
+            "trophyType": null,
+            "nameKo": "덤프스터 변호사 / 수염 약물 거래",
+            "nameEn": "Dumpster Man (Dumpster Lawyer)",
+            "region": "베이사이드(1188, 1089) · 피콕 베이(1094, 1448) · 다운타운(1171, 1252)",
+            "mission": "도심 골목 쓰레기통 인카운터",
+            "missable": false,
+            "safeCode": null,
+            "x": 1188,
+            "y": 1089,
+            "summary": "자신을 변호사라 우기며 쓰레기통에 숨어 사는 괴짜에게 진통제(Zombix)를 건네면 쏠쏠한 사례금을 쥐여주는 시그니처 랜덤 이벤트입니다.",
+            "guide": "바이스 시티 골목 쓰레기통 옆을 지나거나 경찰에 쫓길 때 불쑥 튀어나오며 여러 구역에서 반복 조우합니다."
+      },
+      {
+            "id": 67,
+            "category": "encounter",
+            "ch": 3,
+            "syncCh": 3,
+            "syncOrigId": 51,
+            "questGiver": "라 페를 함정 / 묶인 경찰관",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시",
+            "payout": "무기/현금 & 경찰 구출",
+            "trophyType": null,
+            "nameKo": "라 페를 소파 함정 & 살튼 의자에 묶인 경찰",
+            "nameEn": "La Perle Couch Trap & Cop Tied to Chair",
+            "region": "라 페를(1151, 1045) & 살튼 골목(1039, 1197)",
+            "mission": "랜덤 인카운터 2종",
+            "missable": false,
+            "safeCode": null,
+            "x": 1151,
+            "y": 1045,
+            "summary": "라 페를 Jeudy's Food Depot 옆의 소파 함정과 살튼 골목에서 의자에 포박당한 채 방치된 경찰관 구출 이벤트입니다.",
+            "guide": "살튼 골목(1039, 1197)에서 묶인 경찰의 결박을 풀어주거나, 주변 스트리트 레이스 도전도 함께 살펴보세요."
+      },
+      {
+            "id": 68,
+            "category": "encounter",
+            "ch": 3,
+            "syncCh": 3,
+            "syncOrigId": 52,
+            "questGiver": "동물권 시위대",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시",
+            "payout": "북극곰/흑곰 해방 난투 이벤트",
+            "trophyType": null,
+            "nameKo": "고속도로 북극곰 해방 시위대 (살튼/바이스데일)",
+            "nameEn": "Polar Bear Protest (Salton Freeway)",
+            "region": "살튼 고속도로(999, 1206) · 리틀 쿠바(1129, 1166)",
+            "mission": "랜덤 인카운터 (동물 수송 트럭)",
+            "missable": false,
+            "safeCode": null,
+            "x": 999,
+            "y": 1206,
+            "summary": "도로를 막아선 시위대가 동물 수송 트럭 속 곰을 풀어달라고 외치는 돌발 이벤트입니다.",
+            "guide": "트럭 뒷문을 열거나 자물쇠를 쏘면 북극곰(리틀 쿠바는 흑곰)이 튀어나와 아수라장이 됩니다."
+      },
+      {
+            "id": 69,
+            "category": "encounter",
+            "ch": 3,
+            "questGiver": "불타는 차량의 남자 (Burned Man)",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "Ch.3~ 바이스 시티 고가 아래",
+            "payout": "최대 $18,750 (협박 루트) + 포커스 +1%",
+            "trophyType": "최고액 랜덤 인카운터",
+            "nameKo": "불타는 차량의 남자 (최대 $18,750 협박 루트!)",
+            "nameEn": "Burned Man ($18,750 Blackmail Payout)",
+            "region": "바이스 시티 North Vice Ave & 3rd St 고가 아래 (FlyCity 앞, 1170, 1215)",
+            "mission": "무표식 고수익 랜덤 인카운터 (선택지 주의)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1170,
+            "y": 1215,
+            "summary": "사하라 미라지 트럭이 들이받은 불타는 세단에서 운전자를 꺼내주면(포커스 +1%), 거액 소송 합의금을 노리고 스스로 불속에 다시 들어갔다 나오는 기막힌 이벤트입니다.",
+            "guide": "① 불타는 차 문을 뜯어 구출(세모 → L2+R2 → X 연타)하면 포커스 +1%! ② 남자가 사하라 로고를 보고 다시 차에 들어갔다 화상을 더 입고 나와 증인 매수(뇌물 수락/거절)를 제안합니다. ③ ⚠️ 바로 떠나지 말고 남자가 통화할 때까지 기다리세요! 통화 중 뜨는 '협박(Blackmail)'을 선택하면 추후 BuckMe로 최대 $18,750(일반 격려 시 $10k~$12k)이 입금됩니다."
+      },
+      {
+            "id": 70,
+            "category": "encounter",
+            "ch": 3,
+            "questGiver": "전복된 SUV 사고 현장",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "주간 (바이스 시티 교차로)",
+            "payout": "$5,400 상당 마약 가방",
+            "trophyType": null,
+            "nameKo": "전복된 SUV 마약 가방 회수 ($5,400)",
+            "nameEn": "Car Crash ($5,400 Stash Bag)",
+            "region": "바이스 시티 중부 교차로 가로등 앞 (1140, 1135)",
+            "mission": "무표식 사고 현장 파밍",
+            "missable": false,
+            "safeCode": null,
+            "x": 1140,
+            "y": 1135,
+            "summary": "낮에 바이스 시티 시내를 주행하다 보면 가로등을 들이받고 전복된 SUV 옆 아스팔트 위에 검은 마약 가방이 떨어져 있습니다.",
+            "guide": "가방에 장물아비 판매가 $5,400 상당의 마약이 들어 있으니 경찰이 오기 전 빠르게 회수해 타이론/야스마니에게 넘기세요."
+      },
+      {
+            "id": 71,
+            "category": "encounter",
+            "ch": 3,
+            "questGiver": "고가 아래 마약 거래단",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "야간 (바이스 시티 고가 하단)",
+            "payout": "마크된 지폐 + 코카인 가방",
+            "trophyType": null,
+            "nameKo": "바이스 시티 야간 마약 거래 붕괴 난전",
+            "nameEn": "Drug Deal Gone Wrong (Under Elevated Road)",
+            "region": "바이스 시티 고가도로 아래 어두운 공터 (1195, 1190)",
+            "mission": "야간 무표식 총격전 파밍",
+            "missable": false,
+            "safeCode": null,
+            "x": 1195,
+            "y": 1190,
+            "summary": "밤에 바이스 시티 고가 아래에서 두 조직이 돈 계산 시비로 총격전을 벌이다 자멸하는 현장입니다.",
+            "guide": "교전이 어느 정도 끝난 뒤 잔당을 정리하고 밴 옆에 떨어진 지폐와 코카인 가방을 챙기세요(키 렌토 아비스모 키 도로 632, 2107에서도 야간 거래가 뜹니다)."
+      },
+      {
+            "id": 72,
+            "category": "encounter",
+            "ch": 3,
+            "questGiver": "SAN4SAN 거리 강도",
+            "protagonist": "제이슨 (도보)",
+            "triggerTime": "상시 (도보 이동 중)",
+            "payout": "강도 권총 탈취 + 현금 ~$270+",
+            "trophyType": null,
+            "nameKo": "SAN4SAN 거리 노상강도 역습 (권총 빼앗기)",
+            "nameEn": "Vice City Street Mugging (SAN4SAN)",
+            "region": "바이스 시티 고층 빌딩가 골목 (1158, 1112)",
+            "mission": "도보 노상강도 반격 이벤트",
+            "missable": false,
+            "safeCode": null,
+            "x": 1158,
+            "y": 1112,
+            "summary": "후드를 쓴 SAN4SAN 조직원이 길을 막고 권총을 겨누며 소지 현금을 전부 요구하는 도심 돌발 이벤트입니다.",
+            "guide": "거절(ㅁ/X)을 누르면 육탄전으로 총을 빼앗는 링 QTE가 발동합니다. 권총을 뺏은 뒤 도망치는 강도를 때려눕혀 세모(Loot)로 현금과 탄약을 털어가세요(바이크/ATM 주변 다발)."
+      },
+      {
+            "id": 73,
+            "category": "encounter",
+            "ch": 4,
+            "syncCh": 4,
+            "syncOrigId": 29,
+            "questGiver": "도도스 라이징 시위대",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시",
+            "payout": "북극곰 해방 · 혼란 이벤트",
+            "trophyType": null,
+            "nameKo": "도도스 라이징 (사발 팜스 북극곰 트럭 시위)",
+            "nameEn": "Dodos Rising Freeway Protest",
+            "region": "사발 팜스 / 살튼 고속도로 일대 (1015, 1195)",
+            "mission": "고속도로 시위 랜덤 인카운터",
+            "missable": false,
+            "safeCode": null,
+            "x": 1015,
+            "y": 1195,
+            "summary": "고속도로 한복판에서 동물 운송 트럭을 막아선 도도스 라이징 시위대와의 돌발 조우입니다.",
+            "guide": "트럭 문을 열면 곰이 풀려나 현장이 순식간에 아수라장이 되며, 관련 대화를 나누면 도도스 라이징 세계관 떡밥을 볼 수 있습니다."
+      },
+      {
+            "id": 74,
+            "category": "encounter",
+            "ch": 4,
+            "syncCh": 4,
+            "syncOrigId": 30,
+            "questGiver": "사하라 트럭 운전사",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시",
+            "payout": "뇌물/사례금 (거짓 증언 선택)",
+            "trophyType": null,
+            "nameKo": "벨빌 사하라 트럭 충돌 거짓 증언",
+            "nameEn": "Car Accident Lie (Belville)",
+            "region": "레너드 카운티 벨빌 시내 (1080, 891)",
+            "mission": "랜덤 인카운터 (선택지)",
+            "missable": false,
+            "safeCode": null,
+            "x": 1080,
+            "y": 891,
+            "summary": "사고를 낸 Sahara Mirage 트럭 기사가 경찰/상대방에게 자신이 잘못하지 않았다고 거짓 증언을 해달라며 부탁하는 인카운터입니다.",
+            "guide": "선다운 비행장과 벨빌 사이 도로를 오갈 때 자주 조우합니다."
+      },
+      {
+            "id": 75,
+            "category": "encounter",
+            "ch": 4,
+            "syncCh": 4,
+            "syncOrigId": 32,
+            "questGiver": "골프 클럽 활동",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "주간",
+            "payout": "100% 체크리스트 활동 수치",
+            "trophyType": "100% 활동",
+            "nameKo": "리프 링크스 & 마운트 헤일스 골프 챌린지",
+            "nameEn": "Leaf Links & Mount Hailes Golf Challenges",
+            "region": "리프 링크스(1323, 926) · 웨이닝 샌즈 서부(1115, 555)",
+            "mission": "레저 액티비티 & 100% 체크리스트 활동",
+            "missable": false,
+            "safeCode": null,
+            "x": 1323,
+            "y": 926,
+            "summary": "바이스 비치 명문 골프장 Leaf Links와 북부 Mount Hailes 클럽의 골프 챌린지입니다.",
+            "guide": "100% 완료도의 선택 활동 수치를 채울 때 유용하며, 리프 링크스 맨션(1328, 923)은 랜디 위시리스트 차량 스폰지이기도 합니다."
+      },
+      {
+            "id": 76,
+            "category": "encounter",
+            "ch": 5,
+            "syncCh": 5,
+            "syncOrigId": 27,
+            "questGiver": "등산객 & 지크/핌플",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시 (주간)",
+            "payout": "현금 송금 · 내기 상금",
+            "trophyType": null,
+            "nameKo": "북부 곰 조우 & 지크·핌플 사격 내기 3곳",
+            "nameEn": "Man vs Bear & Zeke & Pimple Target Practice",
+            "region": "본안자(956, 255) · 모로(782, 268 / 816, 306) · 탈랄로코(920, 380)",
+            "mission": "북부 랜덤 인카운터 (구조 & 사격 내기)",
+            "missable": false,
+            "safeCode": null,
+            "x": 956,
+            "y": 255,
+            "summary": "북부 숲에서 곰과 대치 중인 등산객의 곰을 쫓아내 주면 감사의 현금을 송금해 주며, 본안자·모로·탈랄로코에서는 지크 & 핌플과 사격 내기를 겨룰 수 있습니다.",
+            "guide": "북부 도로를 돌며 등산객을 도와주고 3곳의 사격 내기를 모두 휩쓸어 보세요."
+      },
+      {
+            "id": 77,
+            "category": "encounter",
+            "ch": 5,
+            "syncCh": 5,
+            "syncOrigId": 28,
+            "questGiver": "그레이슨 함정 & 마약단",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시",
+            "payout": "마약 물자 가로채기",
+            "trophyType": null,
+            "nameKo": "그레이슨 소파 함정 & 키티 리터 마약단 급습",
+            "nameEn": "Grayson Couch Trap & Kitty Litter Raid",
+            "region": "그레이슨(570, 385) · 남쪽(555, 407)",
+            "mission": "북부 랜덤 인카운터 2종",
+            "missable": false,
+            "safeCode": null,
+            "x": 570,
+            "y": 385,
+            "summary": "그레이슨 윌리엄스 게스트하우스 근처의 소파 함정과, 경찰이 합성 마약 제조범을 덮칠 때 난입해 마약 물자를 가로채는 돌발 이벤트입니다.",
+            "guide": "야간에는 그레이슨 남쪽(530, 489) 유령 여인 차량 인카운터도 함께 뜹니다."
+      },
+      {
+            "id": 78,
+            "category": "encounter",
+            "ch": 5,
+            "syncCh": 5,
+            "syncOrigId": 29,
+            "questGiver": "하이드 섬 맨헌트 사냥꾼",
+            "protagonist": "제이슨 또는 루시아",
+            "triggerTime": "상시 (하이드 섬 방문 또는 소파 납치)",
+            "payout": "$30,000 ($15k 송금+$15k 현금) + 고유 저격총 Island Poacher FF-50",
+            "trophyType": "대형 숨은 이벤트",
+            "nameKo": "하이드 섬 맨헌트 (생존 인간 사냥 · $30k + FF-50)",
+            "nameEn": "Hyde Island Manhunt Kidnapping",
+            "region": "최북단 하이드 섬 (949, 191 · 모로 강 부두 보트 이동)",
+            "mission": "숨겨진 생존 배틀 · $30,000 & 고유 저격총",
+            "missable": false,
+            "safeCode": null,
+            "x": 949,
+            "y": 191,
+            "summary": "하이드 섬에 상륙하거나 바이스 시티 소파 함정에 걸리면 모든 장비를 빼앗긴 채 야간투시경을 쓴 중무장 저격수와 사냥개에게 쫓기는 생존 게임이 시작됩니다.",
+            "guide": "① 컨테이너가 열리면 앞쪽 불빛 아래 권총(2발)을 먼저 줍고 북서쪽 컨테이너 위 샷건·남쪽 상자 아드레날린을 확보해 Focus로 사냥개를 즉시 처치하세요. ② 초록 야간투시경 빛을 보며 중무장 사냥꾼의 다리를 샷건으로 쏴 넘어뜨린 뒤 헤드샷으로 제압하고 시체에서 'Island Poacher FF-50' 저격총을 반드시 주우세요! ③ 보트하우스 가방을 회수하면 장비 복구와 함께 $30,000를 얻습니다."
+      }
+];
+
+    const CHAPTER_STORAGE_KEYS = {
+      1: "gta6_ch1_tactical_map_completed_v1",
+      2: "gta6_ch2_tactical_map_completed_v1",
+      3: "gta6_ch3_tactical_map_completed_v1",
+      4: "gta6_ch4_tactical_map_completed_v1",
+      5: "gta6_ch5_tactical_map_completed_v1"
+    };
+    const QUEST_STORAGE_KEY = "gta6_quest_map_completed_v1";
+    const CUSTOM_MARKERS_KEY = "gta6_custom_markers_v1";
+    const HIDE_PREF_KEY = "gta6_map_hide_completed_v1";
+
+    const CATEGORY_META = {
+      stranger: {
+        label: "서브 퀘스트 (S&F)",
+        badgeText: "🟣 서브 퀘스트",
+        color: "#a855f7",
+        bgClass: "bg-purple-500/15 text-purple-300 border-purple-500/35",
+        icon: "🟣"
+      },
+      alien: {
+        label: "외계인 · 초자연 · 괴담",
+        badgeText: "👽 외계인 · 초자연",
+        color: "#84cc16",
+        bgClass: "bg-lime-500/15 text-lime-300 border-lime-500/35",
+        icon: "👽"
+      },
+      encounter: {
+        label: "랜덤 인카운터",
+        badgeText: "🎲 랜덤 인카운터",
+        color: "#10b981",
+        bgClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/35",
+        icon: "🎲"
+      },
+      optional: {
+        label: "선택 · 한정 의뢰",
+        badgeText: "⏳ 선택 · 한정",
+        color: "#f59e0b",
+        bgClass: "bg-amber-500/15 text-amber-300 border-amber-500/35",
+        icon: "⏳"
+      }
+    };
+
+    function qid(id) {
+      return typeof id === 'string' ? `'${id.replace(/'/g, "\\'")}'` : id;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function loadCustomMarkers() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_MARKERS_KEY);
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) return [];
+        return arr.map((m, i) => ({
+          ...m,
+          id: String(m.id),
+          category: 'custom',
+          isCustom: true,
+          customNum: m.customNum || i + 1,
+          icon: m.icon || '📍',
+          color: m.color || '#22c55e',
+          x: Math.max(0, Math.min(MAP_WIDTH, Number(m.x) || 800)),
+          y: Math.max(0, Math.min(MAP_HEIGHT, Number(m.y) || 1145)),
+          region: `사용자 지정 좌표 (${Math.round(Number(m.x) || 800)}, ${Math.round(Number(m.y) || 1145)})`,
+          mission: '사용자 커스텀 마커 (전 지도 공유)',
+          missable: false,
+          safeCode: null,
+          summary: m.note || '사용자가 직접 지도에 추가한 커스텀 메모 핀입니다.',
+          guide: '인스펙터의 [✏️ 수정] 또는 [🗑️ 삭제] 버튼으로 언제든 편집할 수 있으며 브라우저에 자동 저장됩니다.',
+          ch: 0
+        }));
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCustomMarkers() {
+      try {
+        const clean = state.customMarkers.map((m, i) => ({
+          id: String(m.id),
+          customNum: i + 1,
+          nameKo: m.nameKo,
+          nameEn: m.nameEn || `Custom Pin #${i + 1}`,
+          icon: m.icon || '📍',
+          color: m.color || '#22c55e',
+          note: m.note || m.summary || '',
+          x: m.x,
+          y: m.y,
+          done: state.completedIds.has(m.id)
+        }));
+        localStorage.setItem(CUSTOM_MARKERS_KEY, JSON.stringify(clean));
+        const cntEl = document.getElementById('custom-count');
+        if (cntEl) cntEl.textContent = clean.length;
+      } catch (e) {
+        console.warn('커스텀 마커 저장 실패:', e);
+      }
+    }
+
+    function getAllItems() {
+      return [...QUEST_ITEMS, ...state.customMarkers];
+    }
+
+    function findItemById(id) {
+      if (id == null) return null;
+      return getAllItems().find((i) => String(i.id) === String(id)) || null;
+    }
+
+    function getItemMeta(item) {
+      if (item.category === 'custom') {
+        return {
+          label: '커스텀 핀',
+          badgeText: `${item.icon || '📍'} 커스텀 핀`,
+          color: item.color || '#22c55e',
+          bgClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+          icon: item.icon || '📍'
+        };
+      }
+      return CATEGORY_META[item.category];
+    }
+
+    let state = {
+      completedIds: new Set(),
+      selectedId: 1,
+      activeCategories: new Set(),
+      customMarkers: [],
+      isPlacingCustom: false,
+      activeChapter: 'all',
+      trophyOnly: false,
+      missableOnly: false,
+      protagonistFilter: 'all',
+      hideCompleted: false,
+      searchQuery: '',
+      panX: VIEW_CX - DEFAULT_CAM.x * DEFAULT_CAM.scale,
+      panY: VIEW_CY - DEFAULT_CAM.y * DEFAULT_CAM.scale,
+      scale: DEFAULT_CAM.scale
+    };
+
+    function loadCompletedState() {
+      state.completedIds.clear();
+      state.customMarkers = loadCustomMarkers();
+      state.customMarkers.forEach((m) => { if (m.done) state.completedIds.add(m.id); });
+      const cntEl = document.getElementById('custom-count');
+      if (cntEl) cntEl.textContent = state.customMarkers.length;
+
+      try {
+        const chSets = {};
+        for (let ch = 1; ch <= 5; ch++) {
+          const raw = localStorage.getItem(CHAPTER_STORAGE_KEYS[ch]);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) chSets[ch] = new Set(parsed);
+          }
+        }
+        const qRaw = localStorage.getItem(QUEST_STORAGE_KEY);
+        const qSet = new Set(qRaw && Array.isArray(JSON.parse(qRaw)) ? JSON.parse(qRaw) : []);
+
+        QUEST_ITEMS.forEach((item) => {
+          if (item.syncCh && item.syncOrigId && chSets[item.syncCh]?.has(item.syncOrigId)) {
+            state.completedIds.add(item.id);
+          } else if (!item.syncCh && qSet.has(item.id)) {
+            state.completedIds.add(item.id);
+          }
+        });
+      } catch (e) {
+        console.warn('localStorage 읽기 제한 환경:', e);
+      }
+    }
+
+    function syncItemCompletion(item, isDone) {
+      try {
+        if (item.syncCh && item.syncOrigId) {
+          const key = CHAPTER_STORAGE_KEYS[item.syncCh];
+          const raw = localStorage.getItem(key);
+          const arr = raw ? JSON.parse(raw) : [];
+          const s = new Set(Array.isArray(arr) ? arr : []);
+          if (isDone) s.add(item.syncOrigId);
+          else s.delete(item.syncOrigId);
+          localStorage.setItem(key, JSON.stringify(Array.from(s)));
+        } else {
+          const raw = localStorage.getItem(QUEST_STORAGE_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          const s = new Set(Array.isArray(arr) ? arr : []);
+          if (isDone) s.add(item.id);
+          else s.delete(item.id);
+          localStorage.setItem(QUEST_STORAGE_KEY, JSON.stringify(Array.from(s)));
+        }
+      } catch (e) {
+        console.warn('localStorage 쓰기 제한 환경:', e);
+      }
+    }
+
+    function showToast(message, type = 'teal') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colorStyle =
+        type === 'rose'
+          ? 'border-rose-500/50 bg-[#1a0d16]/95 text-rose-200'
+          : type === 'amber'
+          ? 'border-amber-500/50 bg-[#1a150b]/95 text-amber-200'
+          : 'border-purple-500/50 bg-[#150e24]/95 text-purple-100';
+
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border ${colorStyle} text-xs font-semibold shadow-2xl backdrop-blur-md transition-all duration-300 transform translate-y-2 opacity-0`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    function copySafeCode(codeText) {
+      const cleanCode = String(codeText).trim();
+      const tempInput = document.createElement('textarea');
+      tempInput.value = cleanCode;
+      tempInput.setAttribute('readonly', '');
+      tempInput.style.position = 'fixed';
+      tempInput.style.left = '-9999px';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(`📋 코드 [${cleanCode}] 클립보드에 복사되었습니다!`, 'teal');
+      } catch (err) {
+        showToast(`코드: ${cleanCode} (수동 입력 필요)`, 'amber');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function getFilteredItems() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return getAllItems().filter((item) => {
+        if (!item.isCustom && state.activeChapter !== 'all' && item.ch !== Number(state.activeChapter)) {
+          return false;
+        }
+        if (state.activeCategories.size > 0 && !state.activeCategories.has(item.category)) {
+          return false;
+        }
+        if (state.trophyOnly && item.trophyType !== 'S&F 트로피 카운트') {
+          return false;
+        }
+        if (state.missableOnly && !item.missable) {
+          return false;
+        }
+        if (state.protagonistFilter !== 'all' && !item.isCustom) {
+          const p = item.protagonist || '';
+          if (state.protagonistFilter === 'jason' && !p.includes('제이슨 전용')) return false;
+          if (state.protagonistFilter === 'lucia' && !p.includes('루시아 전용') && !p.includes('루시아 중심')) return false;
+          if (state.protagonistFilter === 'solo' && !p.includes('단독')) return false;
+        }
+        if (state.hideCompleted && state.completedIds.has(item.id)) {
+          return false;
+        }
+        if (q) {
+          const haystack = [
+            `ch.${item.ch}`,
+            `챕터 ${item.ch}`,
+            item.nameKo,
+            item.nameEn,
+            item.region,
+            item.mission,
+            item.summary,
+            item.guide,
+            item.questGiver || '',
+            item.protagonist || '',
+            item.triggerTime || '',
+            item.payout || '',
+            item.trophyType || '',
+            item.safeCode || ''
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateProgressUI() {
+      const total = QUEST_ITEMS.length;
+      const done = QUEST_ITEMS.filter((i) => state.completedIds.has(i.id)).length;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById('progress-count').textContent = done;
+      document.getElementById('progress-percent').textContent = `${pct}%`;
+      document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+    }
+
+    function renderMapPins() {
+      const pinsLayer = document.getElementById('pins-layer');
+      pinsLayer.innerHTML = '';
+
+      const filtered = getFilteredItems();
+      const filteredIds = new Set(filtered.map((i) => i.id));
+
+      const sortedForRender = [...getAllItems()].sort((a, b) => {
+        if (String(a.id) === String(state.selectedId)) return 1;
+        if (String(b.id) === String(state.selectedId)) return -1;
+        if (a.isCustom && !b.isCustom) return 1;
+        if (!a.isCustom && b.isCustom) return -1;
+        return (Number(a.id) || 0) - (Number(b.id) || 0);
+      });
+
+      const invScale = 2.4 / Math.pow(state.scale, 0.72);
+
+      sortedForRender.forEach((item) => {
+        const isVisible = filteredIds.has(item.id);
+        const isSelected = String(item.id) === String(state.selectedId);
+        const isDone = state.completedIds.has(item.id);
+        if (state.hideCompleted && isDone) return;
+        const meta = getItemMeta(item);
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'map-pin-group');
+        g.setAttribute('transform', `translate(${item.x}, ${item.y}) scale(${invScale.toFixed(4)})`);
+        g.style.opacity = isVisible ? (isDone && !isSelected ? '0.62' : '1') : '0.08';
+        g.style.pointerEvents = isVisible ? 'auto' : 'none';
+        g.style.filter = 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85))';
+
+        if (isSelected) {
+          const pulseCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          pulseCircle.setAttribute('r', '15');
+          pulseCircle.setAttribute('fill', 'none');
+          pulseCircle.setAttribute('stroke', meta.color);
+          pulseCircle.setAttribute('stroke-width', '2.6');
+          pulseCircle.setAttribute('class', 'pin-pulse-ring');
+          g.appendChild(pulseCircle);
+
+          const outerRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          outerRing.setAttribute('r', '17');
+          outerRing.setAttribute('fill', meta.color);
+          outerRing.setAttribute('fill-opacity', '0.25');
+          outerRing.setAttribute('stroke', '#ffffff');
+          outerRing.setAttribute('stroke-width', '2.2');
+          g.appendChild(outerRing);
+        }
+
+        if (item.isCustom) {
+          const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          const sz = isSelected ? 23 : 19;
+          rect.setAttribute('x', (-sz / 2).toFixed(1));
+          rect.setAttribute('y', (-sz / 2).toFixed(1));
+          rect.setAttribute('width', String(sz));
+          rect.setAttribute('height', String(sz));
+          rect.setAttribute('rx', '5');
+          rect.setAttribute('fill', isDone ? '#064e3b' : '#08121e');
+          rect.setAttribute('stroke', isDone ? '#10b981' : meta.color);
+          rect.setAttribute('stroke-width', isSelected ? '3' : '2.3');
+          rect.setAttribute('class', 'pin-core');
+          rect.style.color = meta.color;
+          g.appendChild(rect);
+        } else {
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('r', isSelected ? '12.5' : '10.2');
+          circle.setAttribute('fill', isDone ? '#064e3b' : '#08121e');
+          circle.setAttribute('stroke', isDone ? '#10b981' : meta.color);
+          circle.setAttribute('stroke-width', isSelected ? '3' : '2.3');
+          circle.setAttribute('class', 'pin-core');
+          circle.style.color = meta.color;
+          g.appendChild(circle);
+        }
+
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('y', item.isCustom ? '4' : '3.4');
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('font-family', 'JetBrains Mono, sans-serif');
+        text.setAttribute('font-size', item.isCustom ? (isSelected ? '11.5' : '10.0') : (isSelected ? '9.8' : '8.5'));
+        text.setAttribute('font-weight', '800');
+        text.setAttribute('fill', isDone ? '#6ee7b7' : '#ffffff');
+        text.textContent = isDone ? '✓' : (item.isCustom ? (item.icon || '★') : item.id);
+        g.appendChild(text);
+
+        if (item.missable && !isDone) {
+          const warnDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          warnDot.setAttribute('cx', '8');
+          warnDot.setAttribute('cy', '-8');
+          warnDot.setAttribute('r', '3.6');
+          warnDot.setAttribute('fill', '#f43f5e');
+          warnDot.setAttribute('stroke', '#08121e');
+          warnDot.setAttribute('stroke-width', '1.1');
+          g.appendChild(warnDot);
+        }
+
+        if (isSelected) {
+          const labelBg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          const labelTextStr = item.isCustom ? `${item.icon || '📍'} ${escapeHtml(item.nameKo)}` : `[Ch.${item.ch}] ${item.nameKo}`;
+          const labelWidth = Math.max(125, labelTextStr.length * 9.8 + 22);
+          labelBg.setAttribute('x', -labelWidth / 2);
+          labelBg.setAttribute('y', '-39');
+          labelBg.setAttribute('width', labelWidth);
+          labelBg.setAttribute('height', '21');
+          labelBg.setAttribute('rx', '6');
+          labelBg.setAttribute('fill', '#08121e');
+          labelBg.setAttribute('fill-opacity', '0.95');
+          labelBg.setAttribute('stroke', meta.color);
+          labelBg.setAttribute('stroke-width', '1.5');
+          g.appendChild(labelBg);
+
+          const labelText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          labelText.setAttribute('y', '-25');
+          labelText.setAttribute('text-anchor', 'middle');
+          labelText.setAttribute('font-family', 'Noto Sans KR, sans-serif');
+          labelText.setAttribute('font-size', '10.2');
+          labelText.setAttribute('font-weight', '700');
+          labelText.setAttribute('fill', '#ffffff');
+          labelText.textContent = labelTextStr;
+          g.appendChild(labelText);
+        }
+
+        g.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (String(state.selectedId) === String(item.id)) {
+            deselectItem();
+          } else {
+            selectItem(item.id, true, true);
+          }
+        });
+
+        g.addEventListener('mouseenter', (e) => showTooltip(e, item));
+        g.addEventListener('mousemove', (e) => moveTooltip(e));
+        g.addEventListener('mouseleave', hideTooltip);
+
+        pinsLayer.appendChild(g);
+      });
+    }
+
+    function showTooltip(e, item) {
+      const tooltip = document.getElementById('map-tooltip');
+      const meta = getItemMeta(item);
+      const isDone = state.completedIds.has(item.id);
+
+      document.getElementById('tooltip-cat-dot').style.backgroundColor = meta.color;
+      document.getElementById('tooltip-cat-text').textContent = item.isCustom ? `커스텀 #${item.customNum}` : `Ch.${item.ch} #${item.id} · ${meta.label}`;
+      document.getElementById('tooltip-cat-text').style.color = meta.color;
+
+      document.getElementById('tooltip-missable').classList.toggle('hidden', !item.missable);
+      document.getElementById('tooltip-done').classList.toggle('hidden', !isDone);
+
+      document.getElementById('tooltip-title').textContent = item.nameKo;
+      document.getElementById('tooltip-sub').textContent = `${item.nameEn} · ${item.region}`;
+
+      tooltip.classList.remove('hidden');
+      moveTooltip(e);
+    }
+
+    function moveTooltip(e) {
+      const tooltip = document.getElementById('map-tooltip');
+      const offset = 14;
+      const tipW = tooltip.offsetWidth || 260;
+      const tipH = tooltip.offsetHeight || 92;
+      let left = e.clientX + offset;
+      let top = e.clientY + offset;
+
+      if (left + tipW + 10 > window.innerWidth) left = e.clientX - tipW - offset;
+      if (top + tipH + 10 > window.innerHeight) top = e.clientY - tipH - offset;
+      left = Math.max(10, Math.min(left, window.innerWidth - tipW - 10));
+      top = Math.max(10, Math.min(top, window.innerHeight - tipH - 10));
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${top}px`;
+    }
+
+    function hideTooltip() {
+      document.getElementById('map-tooltip').classList.add('hidden');
+    }
+
+    function renderInspector() {
+      const panel = document.getElementById('inspector-panel');
+      const item = findItemById(state.selectedId);
+      if (!item) {
+        panel.innerHTML = `
+          <div class="flex items-center justify-between gap-2 py-1">
+            <div class="text-xs text-slate-300 leading-relaxed">
+              <span class="font-bold text-purple-300">📌 선택된 퀘스트 없음</span>
+              <span class="text-slate-400 block sm:inline sm:ml-2">지도 핀이나 아래 목록에서 항목을 클릭하면 상세 공략이 표시됩니다.</span>
+            </div>
+            <button type="button" onclick="navigateItem(1)" title="첫 번째 항목 보기"
+              class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition shrink-0">
+              첫 항목 ▶
+            </button>
+          </div>
+        `;
+        return;
+      }
+      const meta = getItemMeta(item);
+      const isDone = state.completedIds.has(item.id);
+
+      panel.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${
+              item.isCustom
+                ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">
+                    ${escapeHtml(item.icon || '📍')} 커스텀 #${item.customNum}
+                  </span>`
+                : item.syncCh
+                ? `<a href="gta6_ch${item.syncCh}_map.html?id=${item.syncOrigId}"
+                    class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-teal-500/20 hover:bg-teal-500/35 text-teal-200 border border-teal-400/40 transition"
+                    title="해당 챕터 전술 지도에서 보기 (체크 상태 자동 동기화)">
+                    Ch.${item.syncCh} #${item.syncOrigId} ↗
+                  </a>`
+                : `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-slate-800 text-purple-200 border border-slate-700">
+                    Ch.${item.ch} 해금
+                  </span>`
+            }
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${meta.bgClass}">
+              #${item.id} ${meta.badgeText}
+            </span>
+            ${
+              item.trophyType
+                ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">
+                    🏆 ${item.trophyType}
+                  </span>`
+                : ''
+            }
+            ${
+              item.missable
+                ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                    ⚠️ 놓치면 불가
+                  </span>`
+                : ''
+            }
+          </div>
+
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="navigateItem(-1)" title="이전 항목"
+              class="px-2 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+              ◀
+            </button>
+            <button type="button" onclick="navigateItem(1)" title="다음 항목"
+              class="px-2 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+              ▶
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-2.5">
+          <h2 class="text-base sm:text-lg font-extrabold text-white leading-snug">
+            ${item.isCustom ? escapeHtml(item.nameKo) : item.nameKo}
+          </h2>
+          <p class="text-xs font-mono text-slate-400 mt-0.5">${item.nameEn} · 좌표 (${item.x}, ${item.y})</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mb-2 text-xs">
+          <div class="bg-[#08121e] border border-slate-800 rounded-xl px-2.5 py-1.5">
+            <span class="text-[10px] text-slate-400 block">📍 상세 위치</span>
+            <span class="font-semibold text-teal-300">${item.region}</span>
+          </div>
+          <div class="bg-[#08121e] border border-slate-800 rounded-xl px-2.5 py-1.5">
+            <span class="text-[10px] text-slate-400 block">🎯 의뢰인 / 유형</span>
+            <span class="font-semibold text-slate-200">${item.questGiver ? `${item.questGiver} · ` : ''}${item.mission}</span>
+          </div>
+        </div>
+
+        ${
+          item.protagonist || item.triggerTime || item.payout
+            ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mb-2.5 text-xs">
+                ${item.protagonist ? `<div class="bg-sky-950/25 border border-sky-500/30 rounded-xl px-2.5 py-1.5"><span class="text-[10px] text-sky-300/80 block">👤 플레이 가능 캐릭터</span><span class="font-semibold text-sky-200">${item.protagonist}</span></div>` : ''}
+                ${item.triggerTime ? `<div class="bg-pink-950/25 border border-pink-500/30 rounded-xl px-2.5 py-1.5"><span class="text-[10px] text-pink-300/80 block">🕒 발생 시간 / 해금 조건</span><span class="font-semibold text-pink-200">${item.triggerTime}</span></div>` : ''}
+                ${item.payout ? `<div class="bg-emerald-950/25 border border-emerald-500/30 rounded-xl px-2.5 py-1.5 sm:col-span-2"><span class="text-[10px] text-emerald-300/80 block">💵 주요 보상 / 해금 요소</span><span class="font-bold text-emerald-200">${item.payout}</span></div>` : ''}
+              </div>`
+            : ''
+        }
+
+        ${
+          item.safeCode
+            ? `<div class="mb-2.5 bg-purple-950/35 border border-purple-500/40 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10px] uppercase tracking-wider font-bold text-purple-300 block">🔐 금고 / 키패드 / 암호</span>
+                  <span class="font-mono text-base font-extrabold text-white tracking-widest">${item.safeCode}</span>
+                </div>
+                <button type="button" onclick="copySafeCode('${item.safeCode}')"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white shadow-md transition flex items-center gap-1.5 shrink-0">
+                  <span>코드 복사</span>
+                </button>
+              </div>`
+            : ''
+        }
+
+        <div class="bg-[#08121e]/90 border border-slate-800/90 rounded-xl p-3 mb-3 space-y-1.5">
+          <p class="text-xs font-semibold text-slate-200 leading-relaxed">${item.isCustom ? escapeHtml(item.summary) : item.summary}</p>
+          <p class="text-xs text-slate-300/90 leading-relaxed">${item.guide}</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleComplete(${qid(item.id)})"
+            class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 shadow-lg ${
+              isDone
+                ? 'bg-emerald-600/25 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/50'
+                : 'bg-purple-600 hover:bg-purple-500 text-white border border-purple-400/50'
+            }">
+            <span>${isDone ? '✅ 완료됨 (클릭 시 해제)' : '⬜ 완료 체크'}</span>
+          </button>
+
+          <button type="button" onclick="focusSector(${item.x}, ${item.y}, Math.max(state.scale, 3.4))"
+            title="지도에서 이 핀 위치로 확대 이동"
+            class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition shrink-0">
+            🎯 위치 포커스
+          </button>
+          ${
+            item.isCustom
+              ? `<button type="button" onclick="openCustomModalForEdit(${qid(item.id)})" title="커스텀 핀 수정"
+                  class="py-2.5 px-2.5 rounded-xl text-xs font-bold bg-sky-600/25 hover:bg-sky-600/40 text-sky-200 border border-sky-500/40 transition shrink-0">
+                  ✏️
+                </button>
+                <button type="button" onclick="deleteCustomMarker(${qid(item.id)})" title="커스텀 핀 삭제"
+                  class="py-2.5 px-2.5 rounded-xl text-xs font-bold bg-rose-600/25 hover:bg-rose-600/40 text-rose-200 border border-rose-500/40 transition shrink-0">
+                  🗑️
+                </button>`
+              : ''
+          }
+        </div>
+      `;
+    }
+
+    function renderItemsList() {
+      const listEl = document.getElementById('items-list');
+      const filtered = getFilteredItems();
+      document.getElementById('filtered-count').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-8 text-center text-slate-400 text-xs">
+            <p class="text-sm font-bold text-slate-300 mb-1">일치하는 퀘스트·이벤트가 없습니다.</p>
+            <p>검색어나 필터 조건을 초기화해 보세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((item) => {
+          const meta = getItemMeta(item);
+          const isSelected = String(item.id) === String(state.selectedId);
+          const isDone = state.completedIds.has(item.id);
+
+          return `
+            <div data-item-id="${item.id}" onclick="selectItem(${qid(item.id)}, true, false)"
+              class="px-4 py-2.5 cursor-pointer transition flex items-start gap-3 ${
+                isSelected
+                  ? 'bg-purple-500/15 border-l-4 border-l-purple-400'
+                  : 'hover:bg-slate-800/45 border-l-4 border-l-transparent'
+              }">
+              <button type="button"
+                onclick="event.stopPropagation(); toggleComplete(${qid(item.id)})"
+                title="완료 토글"
+                class="mt-0.5 w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold border transition shrink-0 ${
+                  isDone
+                    ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300'
+                    : 'bg-slate-900 border-slate-600 text-transparent hover:border-purple-400'
+                }">
+                ✓
+              </button>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-1.5 py-0.2 rounded text-[10px] font-mono font-bold bg-slate-800 text-teal-300 border border-slate-700 shrink-0">${item.isCustom ? "커스텀" : `Ch.${item.ch}`}</span>
+                  <span class="font-mono text-[11px] font-bold" style="color: ${meta.color}">${item.isCustom ? (item.icon || "📍") : `#${item.id}`}</span>
+                  <span class="text-xs sm:text-sm font-bold truncate ${
+                    isDone ? 'line-through text-slate-400' : 'text-slate-100'
+                  }">
+                    ${item.isCustom ? escapeHtml(item.nameKo) : item.nameKo}
+                  </span>
+                  ${
+                    item.missable
+                      ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/35 shrink-0">놓치면 불가</span>`
+                      : ''
+                  }
+                  ${
+                    item.trophyType === 'S&F 트로피 카운트'
+                      ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-500/35 shrink-0">🏆 S&amp;F</span>`
+                      : ''
+                  }
+                </div>
+                <div class="text-[11px] text-slate-400 truncate mt-0.5">
+                  ${item.payout ? `<span class="text-emerald-300/90">${item.payout}</span> · ` : ''}<span class="text-slate-300/80">${item.region}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function scrollChecklistToItem(id) {
+      const listEl = document.getElementById('items-list');
+      if (!listEl) return;
+      const targetRow = listEl.querySelector(`[data-item-id="${id}"]`);
+      if (!targetRow) return;
+      const listRect = listEl.getBoundingClientRect();
+      const rowRect = targetRow.getBoundingClientRect();
+      const desiredTop = listEl.scrollTop + (rowRect.top - listRect.top) - (listEl.clientHeight / 2) + (rowRect.height / 2);
+      listEl.scrollTop = Math.max(0, desiredTop);
+    }
+
+    function deselectItem() {
+      state.selectedId = null;
+      hideTooltip();
+      renderInspector();
+      renderItemsList();
+      renderMapPins();
+    }
+
+    function selectItem(id, shouldPan = true, shouldScrollList = true) {
+      state.selectedId = id;
+      const item = findItemById(id);
+      renderInspector();
+      renderItemsList();
+      renderMapPins();
+
+      if (shouldScrollList) {
+        scrollChecklistToItem(id);
+      }
+
+      if (item && shouldPan) {
+        const targetZoom = Math.max(state.scale, 3.0);
+        focusSector(item.x, item.y, targetZoom);
+      }
+    }
+
+    function navigateItem(delta) {
+      const filtered = getFilteredItems();
+      if (filtered.length === 0) return;
+      const idx = filtered.findIndex((i) => String(i.id) === String(state.selectedId));
+      const nextIdx = idx === -1 ? 0 : (idx + delta + filtered.length) % filtered.length;
+      selectItem(filtered[nextIdx].id, true, true);
+    }
+
+    function toggleComplete(id) {
+      const item = findItemById(id);
+      if (!item) return;
+      let isDone;
+      if (state.completedIds.has(id)) {
+        state.completedIds.delete(id);
+        isDone = false;
+        showToast(`⬜ [${item.isCustom ? '커스텀' : 'Ch.' + item.ch} ${item.isCustom ? escapeHtml(item.nameKo) : item.nameKo}] 미완료로 변경됨`, 'amber');
+      } else {
+        state.completedIds.add(id);
+        isDone = true;
+        showToast(`✅ [${item.isCustom ? '커스텀' : 'Ch.' + item.ch} ${item.isCustom ? escapeHtml(item.nameKo) : item.nameKo}] 완료 체크!`, 'teal');
+      }
+      if (item.isCustom) { item.done = isDone; saveCustomMarkers(); } else { syncItemCompletion(item, isDone); }
+      updateProgressUI();
+      renderInspector();
+      renderItemsList();
+      renderMapPins();
+    }
+
+    function jumpFromModal(id) {
+      const modal = document.getElementById('trophy-modal');
+      if (modal) modal.classList.add('hidden');
+      state.activeCategories.clear();
+      state.activeChapter = 'all';
+      state.trophyOnly = false;
+      state.missableOnly = false;
+      state.protagonistFilter = 'all';
+      if (window.__resetAllFiltersUI) window.__resetAllFiltersUI();
+      selectItem(id, true, true);
+    }
+
+    let cameraAnimFrame = null;
+
+    function applyCameraTransform() {
+      const camGroup = document.getElementById('map-camera-group');
+      camGroup.setAttribute(
+        'transform',
+        `translate(${state.panX.toFixed(2)}, ${state.panY.toFixed(2)}) scale(${state.scale.toFixed(4)})`
+      );
+      document.getElementById('zoom-level-label').textContent = `${Math.round(state.scale * 100)}%`;
+      renderMapPins();
+    }
+
+    function focusSector(mapX, mapY, targetScale = 2.4) {
+      if (cameraAnimFrame) cancelAnimationFrame(cameraAnimFrame);
+
+      const clampedScale = Math.min(Math.max(targetScale, MIN_SCALE), MAX_SCALE);
+      const targetPanX = VIEW_CX - mapX * clampedScale;
+      const targetPanY = VIEW_CY - mapY * clampedScale;
+
+      const startPanX = state.panX;
+      const startPanY = state.panY;
+      const startScale = state.scale;
+      const duration = 420;
+      const startTime = performance.now();
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(elapsed / duration, 1);
+        const ease = 1 - Math.pow(1 - t, 3);
+
+        state.panX = startPanX + (targetPanX - startPanX) * ease;
+        state.panY = startPanY + (targetPanY - startPanY) * ease;
+        state.scale = startScale + (clampedScale - startScale) * ease;
+
+        applyCameraTransform();
+
+        if (t < 1) {
+          cameraAnimFrame = requestAnimationFrame(step);
+        } else {
+          cameraAnimFrame = null;
+        }
+      }
+
+      cameraAnimFrame = requestAnimationFrame(step);
+    }
+
+    function zoomByFactor(factor) {
+      if (cameraAnimFrame) cancelAnimationFrame(cameraAnimFrame);
+      const newScale = Math.min(Math.max(state.scale * factor, MIN_SCALE), MAX_SCALE);
+      const ratio = newScale / state.scale;
+
+      state.panX = VIEW_CX - (VIEW_CX - state.panX) * ratio;
+      state.panY = VIEW_CY - (VIEW_CY - state.panY) * ratio;
+      state.scale = newScale;
+      applyCameraTransform();
+    }
+
+    function initMapInteractions() {
+      const viewport = document.getElementById('map-viewport');
+      const svg = document.getElementById('tactical-svg');
+
+      let isDragging = false;
+      let dragStartClientX = 0;
+      let dragStartClientY = 0;
+      let dragStartPanX = 0;
+      let dragStartPanY = 0;
+
+      function clientDeltaToSvgDelta(dx, dy) {
+        const rect = svg.getBoundingClientRect();
+        const scaleX = MAP_WIDTH / Math.max(rect.width, 1);
+        const scaleY = MAP_HEIGHT / Math.max(rect.height, 1);
+        const uniform = Math.max(scaleX, scaleY);
+        return { svgDx: dx * uniform, svgDy: dy * uniform };
+      }
+
+      const closeTooltipBtn = document.getElementById('btn-close-tooltip');
+      if (closeTooltipBtn) {
+        closeTooltipBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          hideTooltip();
+        });
+        closeTooltipBtn.addEventListener('touchend', (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          hideTooltip();
+        }, { passive: false });
+      }
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        if (!e.target.closest('.map-pin-group')) hideTooltip();
+        if (cameraAnimFrame) cancelAnimationFrame(cameraAnimFrame);
+        isDragging = true;
+        viewport.classList.add('is-dragging');
+        dragStartClientX = e.clientX;
+        dragStartClientY = e.clientY;
+        dragStartPanX = state.panX;
+        dragStartPanY = state.panY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - dragStartClientX;
+        const dy = e.clientY - dragStartClientY;
+        const { svgDx, svgDy } = clientDeltaToSvgDelta(dx, dy);
+        state.panX = dragStartPanX + svgDx;
+        state.panY = dragStartPanY + svgDy;
+        applyCameraTransform();
+      });
+
+      window.addEventListener('mouseup', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        viewport.classList.remove('is-dragging');
+        if (state.isPlacingCustom) {
+          const moved = Math.hypot(e.clientX - dragStartClientX, e.clientY - dragStartClientY);
+          if (moved < 6 && !e.target.closest('.map-pin-group') && e.target.closest('#map-viewport')) {
+            const cam = document.getElementById('map-camera-group');
+            const pt = svg.createSVGPoint();
+            pt.x = e.clientX;
+            pt.y = e.clientY;
+            const localPt = pt.matrixTransform(cam.getScreenCTM().inverse());
+            const mx = Math.max(0, Math.min(MAP_WIDTH, Math.round(localPt.x)));
+            const my = Math.max(0, Math.min(MAP_HEIGHT, Math.round(localPt.y)));
+            setPlacingMode(false);
+            openCustomModalForCreate(mx, my);
+          }
+        }
+      });
+
+      viewport.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          hideTooltip();
+          const zoomFactor = e.deltaY < 0 ? 1.18 : 0.85;
+          zoomByFactor(zoomFactor);
+        },
+        { passive: false }
+      );
+
+      let initialPinchDist = null;
+      let initialPinchScale = 1;
+
+      viewport.addEventListener(
+        'touchstart',
+        (e) => {
+          if (!e.target.closest('.map-pin-group')) hideTooltip();
+          if (cameraAnimFrame) cancelAnimationFrame(cameraAnimFrame);
+          if (e.touches.length === 1) {
+            isDragging = true;
+            dragStartClientX = e.touches[0].clientX;
+            dragStartClientY = e.touches[0].clientY;
+            dragStartPanX = state.panX;
+            dragStartPanY = state.panY;
+          } else if (e.touches.length === 2) {
+            isDragging = false;
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            initialPinchDist = Math.hypot(dx, dy);
+            initialPinchScale = state.scale;
+          }
+        },
+        { passive: false }
+      );
+
+      viewport.addEventListener(
+        'touchmove',
+        (e) => {
+          e.preventDefault();
+          if (e.touches.length === 1 && isDragging) {
+            const dx = e.touches[0].clientX - dragStartClientX;
+            const dy = e.touches[0].clientY - dragStartClientY;
+            const { svgDx, svgDy } = clientDeltaToSvgDelta(dx, dy);
+            state.panX = dragStartPanX + svgDx;
+            state.panY = dragStartPanY + svgDy;
+            applyCameraTransform();
+          } else if (e.touches.length === 2 && initialPinchDist) {
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            const currentDist = Math.hypot(dx, dy);
+            const targetScale = Math.min(
+              Math.max(initialPinchScale * (currentDist / initialPinchDist), MIN_SCALE),
+              MAX_SCALE
+            );
+            const ratio = targetScale / state.scale;
+            state.panX = VIEW_CX - (VIEW_CX - state.panX) * ratio;
+            state.panY = VIEW_CY - (VIEW_CY - state.panY) * ratio;
+            state.scale = targetScale;
+            applyCameraTransform();
+          }
+        },
+        { passive: false }
+      );
+
+      viewport.addEventListener('touchend', (e) => {
+        const wasDragging = isDragging;
+        isDragging = false;
+        initialPinchDist = null;
+        if (wasDragging && state.isPlacingCustom && e.changedTouches && e.changedTouches.length === 1) {
+          const touch = e.changedTouches[0];
+          const moved = Math.hypot(touch.clientX - dragStartClientX, touch.clientY - dragStartClientY);
+          if (moved < 8 && !e.target.closest('.map-pin-group')) {
+            const cam = document.getElementById('map-camera-group');
+            const pt = svg.createSVGPoint();
+            pt.x = touch.clientX;
+            pt.y = touch.clientY;
+            const localPt = pt.matrixTransform(cam.getScreenCTM().inverse());
+            const mx = Math.max(0, Math.min(MAP_WIDTH, Math.round(localPt.x)));
+            const my = Math.max(0, Math.min(MAP_HEIGHT, Math.round(localPt.y)));
+            setPlacingMode(false);
+            openCustomModalForCreate(mx, my);
+          }
+        }
+      });
+
+      document.getElementById('btn-zoom-in').addEventListener('click', () => zoomByFactor(1.3));
+      document.getElementById('btn-zoom-out').addEventListener('click', () => zoomByFactor(0.76));
+      document.getElementById('btn-zoom-reset').addEventListener('click', () => focusSector(DEFAULT_CAM.x, DEFAULT_CAM.y, DEFAULT_CAM.scale));
+    }
+
+    let editingCustomId = null;
+    let selectedCustomPreset = { icon: '📍', color: '#22c55e' };
+
+    function setPlacingMode(enabled) {
+      state.isPlacingCustom = enabled;
+      const vp = document.getElementById('map-viewport');
+      const banner = document.getElementById('placing-banner');
+      const btn = document.getElementById('btn-add-custom-pin');
+      if (vp) vp.classList.toggle('is-placing', enabled);
+      if (banner) banner.classList.toggle('hidden', !enabled);
+      if (btn) {
+        btn.setAttribute('aria-pressed', String(enabled));
+        btn.innerHTML = enabled ? '<span>📍 지도 클릭 대기 중 (취소)</span>' : '<span>📍 커스텀 핀 추가</span>';
+        btn.className = enabled
+          ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition border border-lime-300 bg-lime-600/40 text-white shadow-md flex items-center justify-center gap-1.5 shrink-0'
+          : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-lime-500/40 bg-lime-500/10 text-lime-200 hover:bg-lime-500/20 flex items-center justify-center gap-1.5 shrink-0';
+      }
+    }
+
+    function applyCustomPresetUI(icon, color) {
+      selectedCustomPreset = { icon, color };
+      document.querySelectorAll('.custom-preset-btn').forEach((b) => {
+        const match = b.dataset.icon === icon && b.dataset.color === color;
+        b.className = match
+          ? 'custom-preset-btn px-2.5 py-1.5 rounded-lg border border-emerald-400 bg-emerald-500/25 text-white font-bold'
+          : 'custom-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800/70 text-slate-300 font-semibold hover:border-slate-500';
+      });
+    }
+
+    function openCustomModalForCreate(x, y) {
+      editingCustomId = null;
+      document.getElementById('custom-modal-title').textContent = '📍 커스텀 마커 추가';
+      document.getElementById('custom-pin-name').value = '';
+      document.getElementById('custom-pin-note').value = '';
+      document.getElementById('custom-pin-x').value = x;
+      document.getElementById('custom-pin-y').value = y;
+      document.getElementById('btn-delete-custom-pin').classList.add('hidden');
+      applyCustomPresetUI('📍', '#22c55e');
+      document.getElementById('custom-pin-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('custom-pin-name').focus(), 40);
+    }
+
+    function openCustomModalForEdit(id) {
+      const item = findItemById(id);
+      if (!item || !item.isCustom) return;
+      editingCustomId = item.id;
+      document.getElementById('custom-modal-title').textContent = `✏️ 커스텀 마커 수정 (#${item.customNum})`;
+      document.getElementById('custom-pin-name').value = item.nameKo || '';
+      document.getElementById('custom-pin-note').value = item.note || item.summary || '';
+      document.getElementById('custom-pin-x').value = item.x;
+      document.getElementById('custom-pin-y').value = item.y;
+      document.getElementById('btn-delete-custom-pin').classList.remove('hidden');
+      applyCustomPresetUI(item.icon || '📍', item.color || '#22c55e');
+      document.getElementById('custom-pin-modal').classList.remove('hidden');
+    }
+
+    function deleteCustomMarker(id) {
+      state.customMarkers = state.customMarkers.filter((m) => String(m.id) !== String(id));
+      state.completedIds.delete(id);
+      if (String(state.selectedId) === String(id)) {
+        state.selectedId = null;
+      }
+      saveCustomMarkers();
+      document.getElementById('custom-pin-modal').classList.add('hidden');
+      renderInspector();
+      renderItemsList();
+      renderMapPins();
+      showToast('🗑️ 커스텀 마커가 삭제되었습니다.', 'rose');
+    }
+
+    function initCustomMarkerControls() {
+      const addBtn = document.getElementById('btn-add-custom-pin');
+      const cancelPlacingBtn = document.getElementById('btn-cancel-placing');
+      const modal = document.getElementById('custom-pin-modal');
+      if (addBtn) {
+        addBtn.addEventListener('click', () => setPlacingMode(!state.isPlacingCustom));
+      }
+      if (cancelPlacingBtn) {
+        cancelPlacingBtn.addEventListener('click', () => setPlacingMode(false));
+      }
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (state.isPlacingCustom) setPlacingMode(false);
+          if (modal && !modal.classList.contains('hidden')) modal.classList.add('hidden');
+          const tm = document.getElementById('trophy-modal');
+          if (tm && !tm.classList.contains('hidden')) tm.classList.add('hidden');
+        }
+      });
+      document.querySelectorAll('.custom-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyCustomPresetUI(btn.dataset.icon, btn.dataset.color));
+      });
+      document.getElementById('btn-close-custom-modal').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('btn-cancel-custom-pin').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('btn-delete-custom-pin').addEventListener('click', () => {
+        if (editingCustomId) deleteCustomMarker(editingCustomId);
+      });
+      document.getElementById('btn-save-custom-pin').addEventListener('click', () => {
+        const rawName = document.getElementById('custom-pin-name').value.trim();
+        const nameKo = rawName || `커스텀 핀 #${state.customMarkers.length + 1}`;
+        const note = document.getElementById('custom-pin-note').value.trim();
+        const x = Math.max(0, Math.min(MAP_WIDTH, Math.round(Number(document.getElementById('custom-pin-x').value) || 800)));
+        const y = Math.max(0, Math.min(MAP_HEIGHT, Math.round(Number(document.getElementById('custom-pin-y').value) || 1145)));
+        if (editingCustomId) {
+          const target = state.customMarkers.find((m) => String(m.id) === String(editingCustomId));
+          if (target) {
+            target.nameKo = nameKo;
+            target.note = note;
+            target.summary = note || '사용자가 직접 지도에 추가한 커스텀 메모 핀입니다.';
+            target.icon = selectedCustomPreset.icon;
+            target.color = selectedCustomPreset.color;
+            target.x = x;
+            target.y = y;
+            target.region = `사용자 지정 좌표 (${x}, ${y})`;
+          }
+          saveCustomMarkers();
+          modal.classList.add('hidden');
+          selectItem(editingCustomId, true, true);
+          showToast('✏️ 커스텀 마커가 수정되었습니다.', 'teal');
+        } else {
+          const newId = `c_${Date.now()}`;
+          const nextNum = state.customMarkers.length + 1;
+          const newMarker = {
+            id: newId,
+            category: 'custom',
+            isCustom: true,
+            customNum: nextNum,
+            ch: 0,
+            nameKo,
+            nameEn: `Custom Pin #${nextNum}`,
+            icon: selectedCustomPreset.icon,
+            color: selectedCustomPreset.color,
+            note,
+            x,
+            y,
+            region: `사용자 지정 좌표 (${x}, ${y})`,
+            mission: '사용자 커스텀 마커 (전 지도 공유)',
+            missable: false,
+            safeCode: null,
+            summary: note || '사용자가 직접 지도에 추가한 커스텀 메모 핀입니다.',
+            guide: '인스펙터의 [✏️ 수정] 또는 [🗑️ 삭제] 버튼으로 언제든 편집할 수 있으며 브라우저에 자동 저장됩니다.',
+            done: false
+          };
+          state.customMarkers.push(newMarker);
+          saveCustomMarkers();
+          modal.classList.add('hidden');
+          if (state.activeCategories.size > 0 && !state.activeCategories.has('custom')) {
+            state.activeCategories.add('custom');
+            if (window.__syncCategoryPillsUI) window.__syncCategoryPillsUI();
+          }
+          selectItem(newId, true, true);
+          showToast(`📍 커스텀 마커 [${nameKo}] 추가 완료!`, 'teal');
+        }
+      });
+    }
+
+    function initFilterControls() {
+      const filterButtons = document.querySelectorAll('.filter-pill');
+      const pillInactiveClass = 'filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-700/80 bg-slate-800/60 text-slate-300 hover:border-purple-400/50 hover:text-purple-200';
+      const pillActiveStyles = {
+        all: 'filter-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-teal-400/50 bg-teal-500/20 text-teal-200 shadow-sm',
+        stranger: 'filter-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-purple-400/60 bg-purple-500/25 text-purple-200 shadow-sm',
+        alien: 'filter-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-lime-400/60 bg-lime-500/25 text-lime-200 shadow-sm',
+        encounter: 'filter-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-emerald-400/60 bg-emerald-500/25 text-emerald-200 shadow-sm',
+        optional: 'filter-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-amber-400/60 bg-amber-500/25 text-amber-200 shadow-sm',
+        custom: 'filter-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-emerald-400 bg-emerald-500/30 text-white shadow-sm'
+      };
+
+      function syncCategoryPillsUI() {
+        const allSelected = state.activeCategories.size === 0;
+        filterButtons.forEach((b) => {
+          const c = b.dataset.category;
+          const isAct = c === 'all' ? allSelected : state.activeCategories.has(c);
+          b.className = isAct ? (pillActiveStyles[c] || pillActiveStyles.all) : pillInactiveClass;
+        });
+      }
+      window.__syncCategoryPillsUI = syncCategoryPillsUI;
+      window.__applyCategoryUI = (catStr) => {
+        state.activeCategories.clear();
+        String(catStr || '').split(',').map((s) => s.trim()).filter(Boolean).forEach((c) => {
+          if (c !== 'all' && (CATEGORY_META[c] || c === 'custom')) state.activeCategories.add(c);
+        });
+        syncCategoryPillsUI();
+      };
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cat = btn.dataset.category;
+          if (cat === 'all') {
+            state.activeCategories.clear();
+          } else {
+            if (state.activeCategories.has(cat)) state.activeCategories.delete(cat);
+            else state.activeCategories.add(cat);
+          }
+          syncCategoryPillsUI();
+          renderItemsList();
+          renderMapPins();
+        });
+      });
+
+      const chButtons = document.querySelectorAll('.ch-pill');
+      function syncChapterPillsUI() {
+        chButtons.forEach((b) => {
+          const isAct = b.dataset.ch === String(state.activeChapter);
+          b.className = isAct
+            ? 'ch-pill px-2.5 py-1.5 rounded-lg text-xs font-bold border border-teal-400/50 bg-teal-500/20 text-teal-200 shrink-0'
+            : 'ch-pill px-2 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/60 text-slate-300 hover:border-teal-400/40 shrink-0';
+        });
+      }
+      chButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeChapter = btn.dataset.ch;
+          syncChapterPillsUI();
+          renderItemsList();
+          renderMapPins();
+        });
+      });
+
+      const trophyBtn = document.getElementById('btn-trophy-only');
+      function syncTrophyBtnUI() {
+        trophyBtn.setAttribute('aria-pressed', String(state.trophyOnly));
+        trophyBtn.className = state.trophyOnly
+          ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition border border-purple-400 bg-purple-600/35 text-white shadow-md flex items-center justify-center gap-1.5 shrink-0'
+          : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-purple-500/35 bg-purple-500/10 text-purple-200 hover:bg-purple-500/20 flex items-center justify-center gap-1.5 shrink-0';
+      }
+      trophyBtn.addEventListener('click', () => {
+        state.trophyOnly = !state.trophyOnly;
+        syncTrophyBtnUI();
+        renderItemsList();
+        renderMapPins();
+      });
+
+      const missableBtn = document.getElementById('btn-missable-only');
+      function syncMissableBtnUI() {
+        missableBtn.setAttribute('aria-pressed', String(state.missableOnly));
+        missableBtn.className = state.missableOnly
+          ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition border border-rose-400 bg-rose-600/35 text-white shadow-md shadow-rose-950/50 flex items-center justify-center gap-1.5 shrink-0'
+          : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-rose-500/35 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20 flex items-center justify-center gap-1.5 shrink-0';
+      }
+      missableBtn.addEventListener('click', () => {
+        state.missableOnly = !state.missableOnly;
+        syncMissableBtnUI();
+        renderItemsList();
+        renderMapPins();
+      });
+
+      const protSelect = document.getElementById('protagonist-filter');
+      protSelect.addEventListener('change', (e) => {
+        state.protagonistFilter = e.target.value;
+        renderItemsList();
+        renderMapPins();
+      });
+
+      window.__resetAllFiltersUI = () => {
+        syncCategoryPillsUI();
+        syncChapterPillsUI();
+        syncTrophyBtnUI();
+        syncMissableBtnUI();
+        if (protSelect) protSelect.value = 'all';
+      };
+
+      const hideCompletedBtn = document.getElementById('btn-hide-completed');
+      function syncHideCompletedBtnUI() {
+        hideCompletedBtn.setAttribute('aria-pressed', String(state.hideCompleted));
+        hideCompletedBtn.innerHTML = state.hideCompleted ? '<span>🙈 완료 핀 제외 ON</span>' : '<span>🙈 완료 핀 제외</span>';
+        hideCompletedBtn.className = state.hideCompleted
+          ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition border border-emerald-400 bg-emerald-600/35 text-white shadow-md shadow-emerald-950/50 flex items-center justify-center gap-1.5 shrink-0'
+          : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-emerald-500/35 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20 flex items-center justify-center gap-1.5 shrink-0';
+      }
+      try {
+        if (localStorage.getItem(HIDE_PREF_KEY) === '1') state.hideCompleted = true;
+      } catch (_) {}
+      syncHideCompletedBtnUI();
+      hideCompletedBtn.addEventListener('click', () => {
+        state.hideCompleted = !state.hideCompleted;
+        try { localStorage.setItem(HIDE_PREF_KEY, state.hideCompleted ? '1' : '0'); } catch (_) {}
+        syncHideCompletedBtnUI();
+        renderItemsList();
+        renderMapPins();
+        showToast(state.hideCompleted ? '🙈 완료된 핀을 지도에서 숨깁니다.' : '👁️ 완료된 핀도 지도에 다시 표시합니다.', state.hideCompleted ? 'teal' : 'amber');
+      });
+
+      const searchInput = document.getElementById('search-input');
+      const clearBtn = document.getElementById('btn-clear-search');
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        clearBtn.classList.toggle('hidden', state.searchQuery.length === 0);
+        renderItemsList();
+        renderMapPins();
+      });
+      clearBtn.addEventListener('click', () => {
+        state.searchQuery = '';
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        renderItemsList();
+        renderMapPins();
+      });
+
+      const trophyModal = document.getElementById('trophy-modal');
+      document.getElementById('btn-trophy-guide').addEventListener('click', () => trophyModal.classList.remove('hidden'));
+      document.getElementById('btn-close-trophy-modal').addEventListener('click', () => trophyModal.classList.add('hidden'));
+      trophyModal.addEventListener('click', (e) => { if (e.target === trophyModal) trophyModal.classList.add('hidden'); });
+
+      const resetModal = document.getElementById('reset-modal');
+      document.getElementById('btn-reset-progress').addEventListener('click', () => resetModal.classList.remove('hidden'));
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => resetModal.classList.add('hidden'));
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        QUEST_ITEMS.forEach((item) => {
+          if (state.completedIds.has(item.id)) syncItemCompletion(item, false);
+          state.completedIds.delete(item.id);
+        });
+        updateProgressUI();
+        renderInspector();
+        renderItemsList();
+        renderMapPins();
+        resetModal.classList.add('hidden');
+        showToast('🔄 퀘스트 진행도가 초기화되었습니다.', 'rose');
+      });
+    }
+
+    function resolveDeepLinkTarget() {
+      const params = new URLSearchParams(window.location.search);
+      const idParam = parseInt(params.get('id'), 10);
+      if (!Number.isNaN(idParam)) return QUEST_ITEMS.find((i) => i.id === idParam) || null;
+      return null;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadCompletedState();
+      updateProgressUI();
+      initFilterControls();
+      initMapInteractions();
+      initCustomMarkerControls();
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const catParam = urlParams.get('cat');
+      const qParam = urlParams.get('q');
+      if (catParam && window.__applyCategoryUI) window.__applyCategoryUI(catParam);
+      if (qParam) {
+        state.searchQuery = qParam;
+        const si = document.getElementById('search-input');
+        const cb = document.getElementById('btn-clear-search');
+        if (si) si.value = qParam;
+        if (cb) cb.classList.remove('hidden');
+      }
+
+      const deepTarget = resolveDeepLinkTarget();
+      if (deepTarget) {
+        if (state.hideCompleted && state.completedIds.has(deepTarget.id)) {
+          document.getElementById('btn-hide-completed')?.click();
+        }
+        state.selectedId = deepTarget.id;
+      } else if (catParam || qParam) {
+        const filteredInitial = getFilteredItems();
+        if (filteredInitial.length > 0) state.selectedId = filteredInitial[0].id;
+      }
+
+      renderInspector();
+      renderItemsList();
+      if (deepTarget) {
+        scrollChecklistToItem(deepTarget.id);
+        setTimeout(() => scrollChecklistToItem(deepTarget.id), 120);
+        window.addEventListener('load', () => scrollChecklistToItem(deepTarget.id), { once: true });
+        state.scale = 4.0;
+        state.panX = VIEW_CX - deepTarget.x * state.scale;
+        state.panY = VIEW_CY - deepTarget.y * state.scale;
+      }
+      applyCameraTransform();
+    });
+  </script>
+</body>
+</html>
