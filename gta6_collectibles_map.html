@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GTA 6 전체 수집요소 통합 전술 지도 (Ch.1~Ch.5 무기 · 차량 · 금고 · 보물)</title>
+  <title>GTA 6 전체 수집요소 통합 전술 지도 (Ch.1~Ch.5 무기 · 차량 · 금고 · 보물 · 외모 매거진)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -47,6 +47,7 @@
       --cat-treasure: #06b6d4;
       --cat-missable: #f43f5e;
       --cat-outpost: #f97316;
+      --cat-style: #ec4899;
     }
 
     * {
@@ -129,7 +130,7 @@
               </h1>
             </div>
             <p class="text-xs text-slate-400 mt-0.5">
-              챕터 무관 리오나이다 전도 수집품 186종 (무기 57 · 차량 53 · 금고 29 · 보물/잡지 25 · 한정 32 · 보상 거점 29) · 챕터별 체크 상태 자동 동기화
+              챕터 무관 리오나이다 전도 수집품 231종 (무기 57 · 차량 53 · 금고 29 · 보물/잡지 25 · 한정 32 · 보상 거점 29 · 외모·타투 45) · 챕터/스타일 체크 상태 자동 동기화
             </p>
           </div>
         </div>
@@ -153,7 +154,7 @@
           <div class="flex items-center justify-between text-xs mb-1">
             <span class="font-semibold text-slate-300">통합 수집 진행률</span>
             <span class="font-mono font-bold text-amber-400">
-              <span id="progress-count">0</span> / 186 (<span id="progress-percent">0%</span>)
+              <span id="progress-count">0</span> / 231 (<span id="progress-percent">0%</span>)
             </span>
           </div>
           <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700/80">
@@ -174,7 +175,7 @@
       <div class="flex flex-wrap items-center gap-1.5" id="category-filters">
         <button type="button" data-category="all"
           class="filter-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-teal-400/50 bg-teal-500/20 text-teal-200 shadow-sm">
-          전체 (186)
+          전체 (231)
         </button>
         <button type="button" data-category="weapon"
           class="filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-700/80 bg-slate-800/60 text-slate-300 hover:border-amber-400/50 hover:text-amber-200">
@@ -200,6 +201,20 @@
           class="filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-700/80 bg-slate-800/60 text-slate-300 hover:border-orange-400/50 hover:text-orange-200">
           🏴‍☠️ 보상 거점 (29)
         </button>
+        <button type="button" data-category="style"
+          class="filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-pink-500/40 bg-pink-500/10 text-pink-200 hover:border-pink-400 hover:bg-pink-500/20">
+          💄 외모·타투 매거진 (45)
+        </button>
+      </div>
+
+      <!-- 외모·타투 매거진 전용 캐릭터/유형 서브필터 (외모·타투 탭 활성화 시 표시) -->
+      <div id="style-subfilters" class="hidden flex-wrap items-center gap-1.5 pt-0.5">
+        <span class="text-[11px] font-bold text-pink-300 mr-1">💄 캐릭터/유형:</span>
+        <button type="button" data-style-role="all" class="style-role-pill px-2.5 py-1 rounded-lg text-xs font-bold border border-pink-400/60 bg-pink-500/25 text-pink-100 shrink-0">전체 외모 (45)</button>
+        <button type="button" data-style-role="jason" class="style-role-pill px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-sky-400/50 hover:text-sky-200 shrink-0">👨 제이슨 헤어·수염 (13)</button>
+        <button type="button" data-style-role="lucia" class="style-role-pill px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-pink-400/50 hover:text-pink-200 shrink-0">👩 루시아 헤어·메이크업 (15)</button>
+        <button type="button" data-style-role="both" class="style-role-pill px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-purple-400/50 hover:text-purple-200 shrink-0">🖋️ 공용 타투 (17)</button>
+        <span class="text-[11px] text-slate-400 hidden md:inline ml-1">· 휴대폰 WAiNK(↑→R1) 스캔 후 미용실/타투샵 장착</span>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -283,6 +298,7 @@
         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#06b6d4] inline-block"></span>잡지·보물·라디오</span>
         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#f43f5e] inline-block"></span>놓치면 불가</span>
         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#f97316] inline-block"></span>보상 거점</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#ec4899] inline-block"></span>외모·타투</span>
         <span class="text-slate-500">|</span>
         <span class="text-slate-400">드래그: 이동 · 휠: 줌 · 핀: 상세</span>
       </div>
@@ -344,7 +360,7 @@
 
       <div class="px-4 py-2 bg-[#08111d] border-b border-slate-800/90 flex items-center justify-between text-xs shrink-0">
         <span class="font-bold text-slate-300">
-          필터링된 수집품 목록 (<span id="filtered-count" class="text-amber-400 font-mono">186</span>건)
+          필터링된 수집품 목록 (<span id="filtered-count" class="text-amber-400 font-mono">231</span>건)
         </span>
         <span class="text-slate-400 text-[11px]">항목 클릭 시 지도 자동 포커스</span>
       </div>
@@ -359,7 +375,7 @@
     <div class="bg-[#0d1c2e] border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
       <h3 class="text-base font-bold text-white mb-1.5">수집 진행도를 초기화할까요?</h3>
       <p class="text-xs text-slate-300 leading-relaxed mb-4">
-        브라우저에 저장된 챕터 1~5 통합 수집품(186개 항목)의 완료 체크 기록이 모두 미획득 상태로 되돌아갑니다.
+        브라우저에 저장된 챕터 1~5 통합 수집품 및 외모·타투 매거진(231개 항목)의 완료 체크 기록이 모두 미획득 상태로 되돌아갑니다.
       </p>
       <div class="flex items-center justify-end gap-2">
         <button id="btn-cancel-reset" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
@@ -3510,6 +3526,861 @@
             "guide": "엔딩 후 북부 100% 수집 투어 시 가장 먼저 타볼 만한 명물 차량들입니다.",
             "origId": 34,
             "ch": 5
+      },
+      {
+            "id": 187,
+            "category": "style",
+            "charRole": "jason",
+            "styleSlot": "수염",
+            "nameKo": "[제이슨·수염] 스퀘어 고티 (사각 턱수염)",
+            "nameEn": "Jason Facial Hair: Square Goatee",
+            "region": "키 렌토 북부 Peach Palm Dr · Egret Ln 교차점 (986, 1893)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨 전용 수염)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨 전용 수염 해금",
+            "x": 986,
+            "y": 1893,
+            "summary": "제이슨 전용 수염 'Square Goatee' 해금 매거진입니다. 미용실(Hair & Beauty Salon)에서 장착할 수 있습니다.",
+            "guide": "키 렌토 북부 Peach Palm Dr와 Egret Ln 코너(The Rusty Anchor 동쪽)의 낡은 이동식 주택(모바일 홈) 침실 침대 위에서 휴대폰 WAiNK 앱(십자키 위 ↑ → R1)으로 스캔하세요.",
+            "origId": 1,
+            "ch": 1
+      },
+      {
+            "id": 188,
+            "category": "style",
+            "charRole": "jason",
+            "styleSlot": "헤어",
+            "nameKo": "[제이슨·헤어] 레드 브레이디드 콘로우 탑 노트",
+            "nameEn": "Jason Hair: Red Braided Cornrows Top Knot",
+            "region": "키 렌토 북서부 Dolphin Dr 해안 팔각형 호텔 옥상 (1024, 1910)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨 전용 헤어)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨 전용 헤어 해금",
+            "x": 1024,
+            "y": 1910,
+            "summary": "제이슨 전용 헤어 'Red Braided Cornrows Top Knot' 해금 매거진입니다.",
+            "guide": "키 렌토 북서부 해안 Dolphin Dr(247 동쪽)의 팔각형(옥타곤) 호텔 옥상으로 올라가 야외 의자와 사이드 테이블 사이 바닥을 WAiNK 앱으로 스캔하세요.",
+            "origId": 2,
+            "ch": 1
+      },
+      {
+            "id": 189,
+            "category": "style",
+            "charRole": "jason",
+            "styleSlot": "수염",
+            "nameKo": "[제이슨·수염] 카우보이 호스슈 콧수염",
+            "nameEn": "Jason Facial Hair: Cowboy Horseshoe Mustache",
+            "region": "왓슨 베이 북부 Kingston Rd 해안가 주택 2층 (646, 1610)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨 전용 수염)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨 전용 수염 해금",
+            "x": 646,
+            "y": 1610,
+            "summary": "제이슨 전용 콧수염 'Cowboy Horseshoe Mustache' 해금 매거진입니다.",
+            "guide": "왓슨 베이 북쪽 해안 도로 Kingston Rd에 있는 해안 주택 2층 침실 구석 의자 위에서 WAiNK 앱으로 스캔하세요.",
+            "origId": 3,
+            "ch": 1
+      },
+      {
+            "id": 190,
+            "category": "style",
+            "charRole": "jason",
+            "styleSlot": "수염",
+            "nameKo": "[제이슨·수염] 머튼 찹스 (구레나룻 수염)",
+            "nameEn": "Jason Facial Hair: Mutton Chops",
+            "region": "왓슨 베이 서부 Sweetbay Rd 플라자 아일랜드 접수처 (620, 1627)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨 전용 수염)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨 전용 수염 해금",
+            "x": 620,
+            "y": 1627,
+            "summary": "제이슨 전용 수염 'Mutton Chops' 해금 매거진입니다.",
+            "guide": "왓슨 베이 서부 Sweetbay Rd의 Plaza Island 모텔 리셉션 데스크를 지나 복도 테이블 위에서 WAiNK 앱으로 스캔하세요.",
+            "origId": 4,
+            "ch": 1
+      },
+      {
+            "id": 191,
+            "category": "style",
+            "charRole": "jason",
+            "styleSlot": "헤어",
+            "nameKo": "[제이슨·헤어] 플래티넘 언더컷 멀릿",
+            "nameEn": "Jason Hair: Platinum Undercut Mullet",
+            "region": "서부 포트 겔혼 Ignatius Rd · Gellhorn Ave 교차점 (394, 780)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨 전용 헤어)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨 전용 헤어 해금",
+            "x": 394,
+            "y": 780,
+            "summary": "제이슨 전용 헤어 'Platinum Undercut Mullet' 해금 매거진입니다.",
+            "guide": "서부 포트 겔혼 Ignatius Rd와 Gellhorn Ave가 만나는 사각형 황갈색 주택 2층 발코니 끝(아이스박스 옆 야외 의자 아래)에서 WAiNK 앱으로 스캔하세요.",
+            "origId": 5,
+            "ch": 2
+      },
+      {
+            "id": 192,
+            "category": "style",
+            "charRole": "jason",
+            "styleSlot": "헤어",
+            "nameKo": "[제이슨·헤어] 그린·레드 트라이앵글 버즈컷",
+            "nameEn": "Jason Hair: Green & Red Triangle Buzz Cut",
+            "region": "사우스사이드 남부 El Joven Blvd (Mrs B's ~ 필 아뮤네이션 골목) (1029, 1543)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨 전용 헤어)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨 전용 헤어 해금",
+            "x": 1029,
+            "y": 1543,
+            "summary": "제이슨 전용 헤어 'Green & Red Triangle(Shards) Buzz Cut' 해금 매거진입니다.",
+            "guide": "사우스사이드 남부 El Joven Blvd의 Mrs B's와 Phil's Ammu-Nation 사이 골목 끝 기계실(Maintenance room) 문 앞 바닥에서 WAiNK로 스캔하세요.",
+            "origId": 6,
+            "ch": 3
+      },
+      {
+            "id": 193,
+            "category": "style",
+            "charRole": "jason",
+            "styleSlot": "헤어",
+            "nameKo": "[제이슨·헤어] 레인보우 레오파드 버즈컷",
+            "nameEn": "Jason Hair: Rainbow Leopard Buzz Cut",
+            "region": "베이사이드 Delphino Cir 해변 공원 초록 차양 아래 (1220, 1106)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨 전용 헤어)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨 전용 헤어 해금",
+            "x": 1220,
+            "y": 1106,
+            "summary": "제이슨 전용 헤어 'Rainbow Leopard Buzz Cut' 해금 매거진입니다.",
+            "guide": "베이사이드 Delphino Cir 인근 해변 공원의 초록색 천막(어닝) 아래 놓인 체스 테이블 위에서 WAiNK 앱으로 스캔하세요.",
+            "origId": 7,
+            "ch": 3
+      },
+      {
+            "id": 194,
+            "category": "style",
+            "charRole": "jason",
+            "styleSlot": "수염",
+            "nameKo": "[제이슨·수염] 월러스 콧수염 (바다코끼리 수염)",
+            "nameEn": "Jason Facial Hair: Walrus Mustache",
+            "region": "테퀘스타 남부 SW 5th Ave 이터니티 아파트 최저층 옥상 (1104, 1420)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨 전용 수염)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨 전용 수염 해금",
+            "x": 1104,
+            "y": 1420,
+            "summary": "제이슨 전용 수염 'Walrus Mustache'(일부 가이드 Hipster Mustache 표기) 해금 매거진입니다.",
+            "guide": "테퀘스타 남부 SW 5th Ave의 Eternity Apartments 가장 낮은 옥상 테라스 중앙 데크 앞 벤치 위에서 WAiNK 앱으로 스캔하세요.",
+            "origId": 8,
+            "ch": 3
+      },
+      {
+            "id": 195,
+            "category": "style",
+            "charRole": "jason",
+            "styleSlot": "헤어",
+            "nameKo": "[제이슨·헤어] 라이트 블론드 웨이비 스파이크",
+            "nameEn": "Jason Hair: Light Blonde Wavy Spikes",
+            "region": "카탈란 키 남부 Ocean Sound Rd 해안 대저택 수영장 (1213, 1560)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨 전용 헤어)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨 전용 헤어 해금",
+            "x": 1213,
+            "y": 1560,
+            "summary": "제이슨 전용 헤어 'Light Blonde Wavy Spikes' 해금 매거진입니다.",
+            "guide": "카탈란 키 남쪽 Ocean Sound Rd 해안가 대형 저택 뒤편 수영장 선베드 위에서 WAiNK 앱으로 스캔하세요.",
+            "origId": 9,
+            "ch": 3
+      },
+      {
+            "id": 196,
+            "category": "style",
+            "charRole": "jason",
+            "styleSlot": "수염",
+            "nameKo": "[제이슨·수염] 럼버잭 (풍성한 턱수염)",
+            "nameEn": "Jason Facial Hair: Lumberjack",
+            "region": "발세로 남서부 NW 22nd Pl 쓰레기 마당 흰 이동식 주택 (932, 1160)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨 전용 수염)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨 전용 수염 해금",
+            "x": 932,
+            "y": 1160,
+            "summary": "제이슨 전용 수염 'Lumberjack' 해금 매거진입니다.",
+            "guide": "발세로 남서부 NW 22nd Pl에 있는 마당이 어지러운 하얀 이동식 주택 내부 소파 위에서 WAiNK 앱으로 스캔하세요.",
+            "origId": 10,
+            "ch": 3
+      },
+      {
+            "id": 197,
+            "category": "style",
+            "charRole": "jason",
+            "styleSlot": "헤어",
+            "nameKo": "[제이슨·헤어] 로즈 버즈컷",
+            "nameEn": "Jason Hair: Rose Buzz Cut",
+            "region": "발세로 남서부 NW 25th Pl · NW 26th St 파란 주택 (928, 1185)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨 전용 헤어)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨 전용 헤어 해금",
+            "x": 928,
+            "y": 1185,
+            "summary": "제이슨 전용 헤어 'Rose Buzz Cut' 해금 매거진입니다.",
+            "guide": "발세로 남서부 NW 25th Pl과 NW 26th St 교차로 파란색 집 거실 테이블 위에서 WAiNK 앱으로 스캔하세요.",
+            "origId": 11,
+            "ch": 3
+      },
+      {
+            "id": 198,
+            "category": "style",
+            "charRole": "jason",
+            "styleSlot": "수염",
+            "nameKo": "[제이슨·수염] 반 다이크 (뾰족 턱수염)",
+            "nameEn": "Jason Facial Hair: Van Dyke",
+            "region": "데코 디스트릭트 중앙 NE 18th St 쇼핑몰 나선형 계단 (1225, 972)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨 전용 수염)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨 전용 수염 해금",
+            "x": 1225,
+            "y": 972,
+            "summary": "제이슨 전용 수염 'Van Dyke' 해금 매거진입니다.",
+            "guide": "데코 디스트릭트 NE 18th St 쇼핑몰 내부의 나선형 계단을 끝까지 올라가 구체 조형물 옆 대리석 난간 위에서 WAiNK로 스캔하세요.",
+            "origId": 12,
+            "ch": 3
+      },
+      {
+            "id": 199,
+            "category": "style",
+            "charRole": "jason",
+            "styleSlot": "헤어",
+            "nameKo": "[제이슨·헤어] 블론드-브라운 사이드 파트 커튼",
+            "nameEn": "Jason Hair: Blonde-Brown Side Part Curtains",
+            "region": "오션 비치 북부 Thompson Ave 디 에메랄드 호텔 옥상 (1465, 1113)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨 전용 헤어)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨 전용 헤어 해금",
+            "x": 1465,
+            "y": 1113,
+            "summary": "제이슨 전용 헤어 'Blonde-Brown Side Part Curtains' 해금 매거진입니다.",
+            "guide": "북부 오션 비치 Thompson Ave의 The Emerald 호텔 엘리베이터를 타고 옥상 수영장으로 올라간 뒤 서쪽 끝 야외 의자 아래를 WAiNK로 스캔하세요.",
+            "origId": 13,
+            "ch": 4
+      },
+      {
+            "id": 200,
+            "category": "style",
+            "charRole": "lucia",
+            "styleSlot": "메이크업",
+            "nameKo": "[루시아·메이크업] 팝 스타 ($80)",
+            "nameEn": "Lucia Makeup: Pop Star",
+            "region": "아비스모 키 서부 Cascade Dr 주립공원 인명구조대 사무소 (612, 2152)",
+            "mission": "자유 탐색 · WAiNK 스캔 (루시아 전용 메이크업)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 루시아 전용 메이크업 해금",
+            "x": 612,
+            "y": 2152,
+            "summary": "루시아 전용 메이크업 'Pop Star'(미용실 $80 / GTA+ $72) 해금 매거진입니다.",
+            "guide": "아비스모 키 서부 Cascade Dr 주차장 동쪽 'Staff Only' 문 앞(인명구조대 사무소 뒷문 옆 의자 아래 바닥)에서 WAiNK로 스캔하세요.",
+            "origId": 14,
+            "ch": 1
+      },
+      {
+            "id": 201,
+            "category": "style",
+            "charRole": "lucia",
+            "styleSlot": "메이크업",
+            "nameKo": "[루시아·메이크업] 선셋 블러시 ($60)",
+            "nameEn": "Lucia Makeup: Sunset Blush",
+            "region": "키 렌토 서부 해안 Sunset Dr 파란 주택 (크리스마스 하우스 북쪽) (916, 1991)",
+            "mission": "자유 탐색 · WAiNK 스캔 (루시아 전용 메이크업)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 루시아 전용 메이크업 해금",
+            "x": 916,
+            "y": 1991,
+            "summary": "루시아 전용 메이크업 'Sunset Blush'(미용실 $60 / GTA+ $54) 해금 매거진입니다.",
+            "guide": "키 렌토 서부 해안 Sunset Dr의 크리스마스 하우스 바로 북쪽 민트/파란색 주택으로 들어가 오른쪽 침실 침대 위를 WAiNK로 스캔하세요.",
+            "origId": 15,
+            "ch": 1
+      },
+      {
+            "id": 202,
+            "category": "style",
+            "charRole": "lucia",
+            "styleSlot": "헤어",
+            "nameKo": "[루시아·헤어] 하이 번 & 마이마이 클립",
+            "nameEn": "Lucia Hair: High Bun & MyMy Clip",
+            "region": "카프리 서부 Coconut Cove Ct 저택 2층 창가 구석 (368, 1188)",
+            "mission": "자유 탐색 · WAiNK 스캔 (루시아 전용 헤어)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 루시아 전용 헤어 해금",
+            "x": 368,
+            "y": 1188,
+            "summary": "루시아 전용 헤어 'High Bun & MyMy Clip' 해금 매거진입니다.",
+            "guide": "카프리 서부 해안 Coconut Cove Ct 저택(인근 차고에 SFB 1000 스폰) 2층 창문이 있는 작은 코너 스툴 위에서 WAiNK로 스캔하세요.",
+            "origId": 16,
+            "ch": 2
+      },
+      {
+            "id": 203,
+            "category": "style",
+            "charRole": "lucia",
+            "styleSlot": "메이크업",
+            "nameKo": "[루시아·메이크업] 고딕 가넷",
+            "nameEn": "Lucia Makeup: Gothic Garnet",
+            "region": "햄릿 Palmetto Ave · Cicada Ave 세쿼이아 극장 뒤 복도 (931, 1670)",
+            "mission": "자유 탐색 · WAiNK 스캔 (루시아 전용 메이크업)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 루시아 전용 메이크업 해금",
+            "x": 931,
+            "y": 1670,
+            "summary": "루시아 전용 메이크업 'Gothic Garnet' 해금 매거진입니다.",
+            "guide": "햄릿 경찰서 맞은편 Palmetto Ave와 Cicada Ave 교차로의 Sequoia Theater 뒤쪽 창고로 이어지는 복도 바닥에서 WAiNK로 스캔하세요.",
+            "origId": 17,
+            "ch": 1
+      },
+      {
+            "id": 204,
+            "category": "style",
+            "charRole": "lucia",
+            "styleSlot": "헤어",
+            "nameKo": "[루시아·헤어] 이어 웹 버즈컷",
+            "nameEn": "Lucia Hair: Ear Web Buzz Cut",
+            "region": "햄릿 중앙 Grisette Ave 크림색 벽돌 주택 거실 (909, 1652)",
+            "mission": "자유 탐색 · WAiNK 스캔 (루시아 전용 헤어)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 루시아 전용 헤어 해금",
+            "x": 909,
+            "y": 1652,
+            "summary": "루시아 전용 헤어 'Ear Web Buzz Cut' 해금 매거진입니다. 레슬링 링 주택(타투 매거진) 바로 옆집입니다.",
+            "guide": "햄릿 중앙 Grisette Ave의 크림색 벽돌 주택 거실 유리 테이블 위에서 WAiNK 앱으로 스캔하세요.",
+            "origId": 18,
+            "ch": 1
+      },
+      {
+            "id": 205,
+            "category": "style",
+            "charRole": "lucia",
+            "styleSlot": "메이크업",
+            "nameKo": "[루시아·메이크업] 80s 팝 쉬머",
+            "nameEn": "Lucia Makeup: 80s Pop Shimmer",
+            "region": "발세로 남동부 NW 17th St 낡은 창고(Worn Out Warehouse) 뒷사무실 (1055, 1185)",
+            "mission": "자유 탐색 · WAiNK 스캔 (루시아 전용 메이크업)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 루시아 전용 메이크업 해금",
+            "x": 1055,
+            "y": 1185,
+            "summary": "루시아 전용 메이크업 '80s Pop Shimmer' 해금 매거진입니다.",
+            "guide": "발세로 남동부 NW 17th St(Vice Auto Customs 바로 북쪽)의 Worn Out Warehouse 뒷사무실 책상 위에서 WAiNK로 스캔하세요.",
+            "origId": 19,
+            "ch": 3
+      },
+      {
+            "id": 206,
+            "category": "style",
+            "charRole": "lucia",
+            "styleSlot": "헤어",
+            "nameKo": "[루시아·헤어] 로즈 하이 트윈 번",
+            "nameEn": "Lucia Hair: Rose High Twin Buns",
+            "region": "라 페를 Mirimar Dr 노란색 아파트 05호 침대 (1135, 1056)",
+            "mission": "자유 탐색 · WAiNK 스캔 (루시아 전용 헤어)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 루시아 전용 헤어 해금",
+            "x": 1135,
+            "y": 1056,
+            "summary": "루시아 전용 헤어 'Rose High Twin Buns' 해금 매거진입니다.",
+            "guide": "라 페를 Mirimar Dr의 노란색 아파트 단지 05호실(Room 05) 침실 침대 위에서 WAiNK 앱으로 스캔하세요.",
+            "origId": 20,
+            "ch": 3
+      },
+      {
+            "id": 207,
+            "category": "style",
+            "charRole": "lucia",
+            "styleSlot": "헤어",
+            "nameKo": "[루시아·헤어] 플로럴 번 & 웨이비 프레이밍",
+            "nameEn": "Lucia Hair: Floral Bun & Wavy Framing",
+            "region": "데코 디스트릭트 남부 NE 17th St 인하우스 스튜디오 창고 (1227, 991)",
+            "mission": "자유 탐색 · WAiNK 스캔 (루시아 전용 헤어)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 루시아 전용 헤어 해금",
+            "x": 1227,
+            "y": 991,
+            "summary": "루시아 전용 헤어 'Floral Bun & Wavy Framing' 해금 매거진입니다.",
+            "guide": "데코 디스트릭트 남부 NE 17th St의 'In House' 스튜디오 창고 안쪽 스튜디오 조명 아래 바닥에서 WAiNK로 스캔하세요.",
+            "origId": 21,
+            "ch": 3
+      },
+      {
+            "id": 208,
+            "category": "style",
+            "charRole": "lucia",
+            "styleSlot": "메이크업",
+            "nameKo": "[루시아·메이크업] 타이거 아이즈",
+            "nameEn": "Lucia Makeup: Tiger Eyes",
+            "region": "스톡야드 서부 NE 15th St Lot 6 빌딩 2층 사무실 (1199, 1018)",
+            "mission": "자유 탐색 · WAiNK 스캔 (루시아 전용 메이크업)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 루시아 전용 메이크업 해금",
+            "x": 1199,
+            "y": 1018,
+            "summary": "루시아 전용 메이크업 'Tiger Eyes' 해금 매거진입니다.",
+            "guide": "스톡야드 서부 NE 15th St의 Lot 6 빌딩 2층 옥상 출입문 옆 사무실 서류 캐비닛 위에서 WAiNK 앱으로 스캔하세요.",
+            "origId": 22,
+            "ch": 3
+      },
+      {
+            "id": 209,
+            "category": "style",
+            "charRole": "lucia",
+            "styleSlot": "헤어",
+            "nameKo": "[루시아·헤어] 픽시 컷",
+            "nameEn": "Lucia Hair: Pixie Cut",
+            "region": "워싱턴 비치 Shorebeach Rd 알바니 호텔 하층 스파 테라스 (1496, 1016)",
+            "mission": "자유 탐색 · WAiNK 스캔 (루시아 전용 헤어)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 루시아 전용 헤어 해금",
+            "x": 1496,
+            "y": 1016,
+            "summary": "루시아 전용 헤어 'Pixie Cut' 해금 매거진입니다.",
+            "guide": "워싱턴 비치 Shorebeach Rd 알바니(Albany) 호텔 남서쪽 측면 입구로 들어가 옥상으로 올라간 뒤 사다리 2개를 타고 작은 스파(온수 욕조)가 있는 아래층 테라스로 내려가 바닥을 스캔하세요.",
+            "origId": 23,
+            "ch": 4
+      },
+      {
+            "id": 210,
+            "category": "style",
+            "charRole": "lucia",
+            "styleSlot": "메이크업",
+            "nameKo": "[루시아·메이크업] 오렌지-퍼플 네온 캣아이",
+            "nameEn": "Lucia Makeup: Orange-Purple Neon Cat Eye",
+            "region": "오션 비치 남서부 Koko Blvd 럭스 아폴로/아르테미스 하이츠 펜트하우스 (1439, 1232)",
+            "mission": "자유 탐색 · WAiNK 스캔 (루시아 전용 메이크업)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 루시아 전용 메이크업 해금",
+            "x": 1439,
+            "y": 1232,
+            "summary": "루시아 전용 메이크업 'Orange-Purple Neon Cat Eye' 해금 매거진입니다.",
+            "guide": "남서부 오션 비치 Koko Blvd의 Luxx(Lux) Apollo/Artemis Heights 동쪽 엘리베이터를 타고 펜트하우스(하층 옥상)로 올라가 나무 테이블 모서리에서 WAiNK로 스캔하세요.",
+            "origId": 24,
+            "ch": 4
+      },
+      {
+            "id": 211,
+            "category": "style",
+            "charRole": "lucia",
+            "styleSlot": "헤어",
+            "nameKo": "[루시아·헤어] 스파이키 번 & 프레이밍",
+            "nameEn": "Lucia Hair: Spiky Bun & Framing",
+            "region": "오션 비치 남부 Thompson Ave 애나벨 호텔 & 스위트 옥상 (1471, 1267)",
+            "mission": "자유 탐색 · WAiNK 스캔 (루시아 전용 헤어)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 루시아 전용 헤어 해금",
+            "x": 1471,
+            "y": 1267,
+            "summary": "루시아 전용 헤어 'Spiky Bun & Framing' 해금 매거진입니다.",
+            "guide": "남부 오션 비치 Thompson Ave의 Annabelle Hotel & Suites 상인(Vendor) 출입구 엘리베이터를 타고 옥상으로 나가 벽 쪽 두 벤치 사이 나무 테이블을 WAiNK로 스캔하세요.",
+            "origId": 25,
+            "ch": 4
+      },
+      {
+            "id": 212,
+            "category": "style",
+            "charRole": "lucia",
+            "styleSlot": "메이크업",
+            "nameKo": "[루시아·메이크업] 다이아몬드 핑크 캣아이",
+            "nameEn": "Lucia Makeup: Diamond Adorned Pink Cat Eye",
+            "region": "벨빌 서부 Prosperity St · Grace Ave 마네킹 노란 집 (1061, 878)",
+            "mission": "자유 탐색 · WAiNK 스캔 (루시아 전용 메이크업)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 루시아 전용 메이크업 해금",
+            "x": 1061,
+            "y": 878,
+            "summary": "루시아 전용 메이크업 'Diamond Adorned Pink Cat Eye' 해금 매거진입니다.",
+            "guide": "레너드 카운티 벨빌 서부 Prosperity St와 Grace Ave 교차로의 마네킹이 가득한 노란색 집 식탁 위에서 WAiNK 앱으로 스캔하세요.",
+            "origId": 26,
+            "ch": 4
+      },
+      {
+            "id": 213,
+            "category": "style",
+            "charRole": "lucia",
+            "styleSlot": "메이크업",
+            "nameKo": "[루시아·메이크업] 블루 스모키 ($130)",
+            "nameEn": "Lucia Makeup: Blue Smoky (Smoky Blue)",
+            "region": "북동부 포트 겔혼 I-404 이지 인(Easy Inn) 수영장 (498, 702)",
+            "mission": "자유 탐색 · WAiNK 스캔 (루시아 전용 메이크업)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 루시아 전용 메이크업 해금",
+            "x": 498,
+            "y": 702,
+            "summary": "루시아 전용 메이크업 'Blue Smoky'(미용실 $130 / GTA+ $117) 해금 매거진입니다.",
+            "guide": "포트 겔혼 I-404 도로변 이지 인(Easy Inn) 앞 야외 수영장 선베드 옆 의자 아래 포스터/매거진을 WAiNK로 스캔하세요.",
+            "origId": 27,
+            "ch": 2
+      },
+      {
+            "id": 214,
+            "category": "style",
+            "charRole": "lucia",
+            "styleSlot": "헤어",
+            "nameKo": "[루시아·헤어] 라일락-브라운 90s 비치 웨이브",
+            "nameEn": "Lucia Hair: Lilac-Brown 90s Beachy Waves",
+            "region": "북동부 겔혼 US-183 스타렛 모텔 앞 수영장 (599, 814)",
+            "mission": "자유 탐색 · WAiNK 스캔 (루시아 전용 헤어)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 루시아 전용 헤어 해금",
+            "x": 599,
+            "y": 814,
+            "summary": "루시아 전용 헤어 'Lilac-Brown 90s Beachy Waves' 해금 매거진입니다. 챕터 2 초반 거점 바로 앞입니다!",
+            "guide": "US-183 도로변 스타렛 모텔(Starlet Motel) 앞 탁한 수영장 옆 야외 의자 아래에서 WAiNK 앱으로 스캔하세요.",
+            "origId": 28,
+            "ch": 2
+      },
+      {
+            "id": 215,
+            "category": "style",
+            "charRole": "both",
+            "styleSlot": "타투",
+            "nameKo": "[공용·타투] 자유의 뗏목 ($565 · 왼팔)",
+            "nameEn": "Tattoo: The Freedom Raft",
+            "region": "퍼밋 키스 중앙 섬 북쪽 해변 나무 데크 (524, 2010)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨·루시아 공용 타투)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨·루시아 공용 타투 해금",
+            "x": 524,
+            "y": 2010,
+            "summary": "제이슨·루시아 공용 왼팔 타투($565 / GTA+ $508) 해금 매거진입니다. 보트 접근이 가장 편합니다.",
+            "guide": "지도 최남단 퍼밋 키스(Permit Keys) 중앙 섬 북쪽 해변의 나무 플랫폼(뗏목) 위에서 WAiNK 앱으로 스캔 후 타투샵에서 구매하세요.",
+            "origId": 29,
+            "ch": 1
+      },
+      {
+            "id": 216,
+            "category": "style",
+            "charRole": "both",
+            "styleSlot": "타투",
+            "nameKo": "[공용·타투] 뒷마당 레슬러 벨트 & 루차도라",
+            "nameEn": "Tattoo: Backyard Wrestler Belt & Luchadora",
+            "region": "햄릿 Grisette Ave 뒷마당 레슬링 링(B.A.M.) (907, 1655)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨·루시아 공용 타투)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨·루시아 공용 타투 해금",
+            "x": 907,
+            "y": 1655,
+            "summary": "루시아(루차도라/왼팔 $1,580) · 제이슨(벨트/상반신 $2,270) 동시 해금 타투 매거진입니다.",
+            "guide": "햄릿 Grisette Ave의 캠핑카가 세워진 흰색+초록색 주택 뒷마당 레슬링 링(B.A.M.)을 마주 보는 소파 위에서 WAiNK로 스캔하세요.",
+            "origId": 30,
+            "ch": 1
+      },
+      {
+            "id": 217,
+            "category": "style",
+            "charRole": "both",
+            "styleSlot": "타투",
+            "nameKo": "[공용·타투] 휴머너티 & 매혹의 인어",
+            "nameEn": "Tattoo: Humanatee & Seductive Mermaid",
+            "region": "카탈란 키 북동부 오션아리움 인근 해안 창고 (1279, 1445)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨·루시아 공용 타투)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨·루시아 공용 타투 해금",
+            "x": 1279,
+            "y": 1445,
+            "summary": "제이슨(매혹의 인어/왼뒷다리 $2,130) · 루시아(휴머너티/오른뒷다리 $2,135) 동시 해금 타투 매거진입니다.",
+            "guide": "카탈란 키 오션아리움 근처 노란 해변 창고 앞쪽 측면 문으로 들어가 맨 뒤쪽 창고실 의자 옆 바닥을 WAiNK로 스캔하세요.",
+            "origId": 31,
+            "ch": 3
+      },
+      {
+            "id": 218,
+            "category": "style",
+            "charRole": "both",
+            "styleSlot": "타투",
+            "nameKo": "[공용·타투] 바이스 시티 몬스터 조각상 ($2,360 · 오른팔)",
+            "nameEn": "Tattoo: Vice City Monster Sculpture",
+            "region": "워싱턴 비치 북부 Dominoe St 플라밍고 파크웨이 다리 밑 (1415, 905)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨·루시아 공용 타투)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨·루시아 공용 타투 해금",
+            "x": 1415,
+            "y": 905,
+            "summary": "제이슨·루시아 공용 오른팔 타투($2,360 / GTA+ $2,124) 해금 매거진입니다.",
+            "guide": "북부 워싱턴 비치 Dominoe St의 'Neptune Rises(넵튠)' 동상 발치 플라밍고 파크웨이 다리 아래 부서진 의자 옆을 WAiNK로 스캔하세요.",
+            "origId": 32,
+            "ch": 4
+      },
+      {
+            "id": 219,
+            "category": "style",
+            "charRole": "both",
+            "styleSlot": "타투",
+            "nameKo": "[공용·타투] 타워 타로 & 여사제 타로 ($1,350)",
+            "nameEn": "Tattoo: The Tower Tarot & The High Priestess Tarot",
+            "region": "북부 켈리 카운티 서쪽 Moonstone Hwy 호프만 천문대 (708, 580)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨·루시아 공용 타투)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨·루시아 공용 타투 해금",
+            "x": 708,
+            "y": 580,
+            "summary": "제이슨(타워/오른뒷다리) · 루시아(여사제/왼뒷다리) 각 $1,350 동시 해금 타투 매거진입니다.",
+            "guide": "북부 켈리 카운티 서부 Moonstone Hwy 옆 폐쇄된 호프만 천문대(Hoffman Observatory) 1층 매트리스 위에서 WAiNK로 스캔하세요.",
+            "origId": 33,
+            "ch": 2
+      },
+      {
+            "id": 220,
+            "category": "style",
+            "charRole": "both",
+            "styleSlot": "타투",
+            "nameKo": "[공용·타투] 화성 남자 & 금성 여자 ($1,270)",
+            "nameEn": "Tattoo: Men Are From Mars & Women Are From Venus",
+            "region": "앰브로시아 서부 Cedar St 우주선 지붕 주택 앞마당 (860, 737)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨·루시아 공용 타투)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨·루시아 공용 타투 해금",
+            "x": 860,
+            "y": 737,
+            "summary": "제이슨(오른팔) · 루시아(왼팔) 각 $1,270 동시 해금 타투 매거진입니다.",
+            "guide": "앰브로시아 서부 Cedar St의 지붕 위에 우주선(UFO) 조형물이 얹힌 집 앞마당 야외 의자 옆을 WAiNK로 스캔하세요.",
+            "origId": 34,
+            "ch": 2
+      },
+      {
+            "id": 221,
+            "category": "style",
+            "charRole": "both",
+            "styleSlot": "타투",
+            "nameKo": "[공용·타투] 티드 오프 디노 ($1,190 · 상반신)",
+            "nameEn": "Tattoo: Tee'd Off Dino",
+            "region": "프로그스워터 남부 SR 32 폐쇄된 디노 골프장 (700, 768)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨·루시아 공용 타투)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨·루시아 공용 타투 해금",
+            "x": 700,
+            "y": 768,
+            "summary": "제이슨·루시아 공용 상반신 타투($1,190 / GTA+ $1,071) 해금 매거진입니다.",
+            "guide": "프로그스워터 남쪽 SR 32 도로변 폐쇄된 디노 골프(Dino Golf) 미니골프장 입구 뒤쪽 테라스 가운데 돌 테이블 위를 WAiNK로 스캔하세요.",
+            "origId": 35,
+            "ch": 2
+      },
+      {
+            "id": 222,
+            "category": "style",
+            "charRole": "both",
+            "styleSlot": "타투",
+            "nameKo": "[공용·타투] 깨달음의 다리 ($1,315 · 왼팔)",
+            "nameEn": "Tattoo: The Bridge to Enlightenment",
+            "region": "프로그스워터 ~ 겔혼 사이 강 다리 아래 야영지 (627, 762)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨·루시아 공용 타투)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨·루시아 공용 타투 해금",
+            "x": 627,
+            "y": 762,
+            "summary": "제이슨·루시아 공용 왼팔 타투($1,315 / GTA+ $1,183) 해금 매거진입니다.",
+            "guide": "프로그스워터와 포트 겔혼 사이 강을 건너는 다리 밑 모래톱 캠프의 두 텐트 사이에서 WAiNK 앱으로 스캔하세요.",
+            "origId": 36,
+            "ch": 2
+      },
+      {
+            "id": 223,
+            "category": "style",
+            "charRole": "both",
+            "styleSlot": "타투",
+            "nameKo": "[공용·타투] 지옥의 고리 해골 ($410 · 머리/목)",
+            "nameEn": "Tattoo: Circles of Hell Skull",
+            "region": "포트 겔혼 북부 Gellhorn Ave 'Welcome to the Hellhole' 주택 (473, 703)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨·루시아 공용 타투)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨·루시아 공용 타투 해금",
+            "x": 473,
+            "y": 703,
+            "summary": "제이슨·루시아 공용 머리/목 타투($410 / GTA+ $369) 해금 매거진입니다.",
+            "guide": "북부 포트 겔혼 Gellhorn Ave의 'Welcome to the Hellhole' 노란 집 측면 출입문 옆 붉은 턱(또는 파란 쿨러 옆 나무 계단) 모서리를 WAiNK로 스캔하세요.",
+            "origId": 37,
+            "ch": 2
+      },
+      {
+            "id": 224,
+            "category": "style",
+            "charRole": "both",
+            "styleSlot": "타투",
+            "nameKo": "[공용·타투] 홈 스트리트 홈 ($1,710 · 오른팔)",
+            "nameEn": "Tattoo: Home Street Home",
+            "region": "겔혼 Butternut Rd 숲속 노숙자 캠프 (514, 832)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨·루시아 공용 타투)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨·루시아 공용 타투 해금",
+            "x": 514,
+            "y": 832,
+            "summary": "제이슨·루시아 공용 오른팔 타투($1,710 / GTA+ $1,539) 해금 매거진입니다.",
+            "guide": "겔혼 Butternut Rd 인근 숲속 야영지(노숙자 캠프)의 낡은 캠핑카 출입문 앞(쌓인 플라스틱 테이블 옆 깔개 위)에서 WAiNK로 스캔하세요.",
+            "origId": 38,
+            "ch": 2
+      },
+      {
+            "id": 225,
+            "category": "style",
+            "charRole": "both",
+            "styleSlot": "타투",
+            "nameKo": "[공용·타투] 글라이드 오어 다이 호버크래프트 ($780 · 상반신)",
+            "nameEn": "Tattoo: Glide or Die Hovercraft",
+            "region": "샌드바스(The Sandbars) 최남단 섬 호버크래프트 추락지 (123, 1020)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨·루시아 공용 타투)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨·루시아 공용 타투 해금",
+            "x": 123,
+            "y": 1020,
+            "summary": "제이슨·루시아 공용 상반신 타투($780 / GTA+ $702) 해금 매거진입니다.",
+            "guide": "서해안 바깥쪽 샌드바스(The Sandbars) 최남단 섬의 호버크래프트 추락 현장 해변에 놓인 두 야외 의자 사이를 WAiNK로 스캔하세요.",
+            "origId": 39,
+            "ch": 2
+      },
+      {
+            "id": 226,
+            "category": "style",
+            "charRole": "both",
+            "styleSlot": "타투",
+            "nameKo": "[공용·타투] 좌초된 화물 ($1,540 · 오른다리)",
+            "nameEn": "Tattoo: Beached Cargo",
+            "region": "루목스 북동부 페더스톤 제도 중앙 섬 침몰 화물선(Meerwunder) (600, 243)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨·루시아 공용 타투)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨·루시아 공용 타투 해금",
+            "x": 600,
+            "y": 243,
+            "summary": "제이슨·루시아 공용 오른다리 타투($1,540 / GTA+ $1,386) 해금 매거진입니다.",
+            "guide": "북동부 페더스톤 제도(Featherstone Islands) 중앙 섬 해변의 전복된 화물선(Wreck of the Meerwunder) 옆 열린 파란색 컨테이너 안쪽에서 WAiNK로 스캔하세요.",
+            "origId": 40,
+            "ch": 5
+      },
+      {
+            "id": 227,
+            "category": "style",
+            "charRole": "both",
+            "styleSlot": "타투",
+            "nameKo": "[공용·타투] 방랑하는 카우보이 & 카우걸 ($1,110 · 오른팔)",
+            "nameEn": "Tattoo: Wandering Cowboy & Wandering Cowgirl",
+            "region": "루목스 최북단 본안자(Bonanza) 중앙 폐교회 (764, 199)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨·루시아 공용 타투)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨·루시아 공용 타투 해금",
+            "x": 764,
+            "y": 199,
+            "summary": "제이슨(카우보이) · 루시아(카우걸) 공용 오른팔 타투($1,110 / GTA+ $999) 해금 매거진입니다.",
+            "guide": "루목스 카운티 최북단 본안자 마을 한가운데 버려진 교회 안쪽 벽에 붙은 긴 의자(신도석) 위에서 WAiNK 앱으로 스캔하세요.",
+            "origId": 41,
+            "ch": 5
+      },
+      {
+            "id": 228,
+            "category": "style",
+            "charRole": "both",
+            "styleSlot": "타투",
+            "nameKo": "[공용·타투] 좀비 사슴 ($2,410 · 상반신)",
+            "nameEn": "Tattoo: Zombie Deer",
+            "region": "그레이슨 서부 SR 45 벤슨 렌탈스(Benson Rentals) 사무소 (550, 404)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨·루시아 공용 타투)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨·루시아 공용 타투 해금",
+            "x": 550,
+            "y": 404,
+            "summary": "제이슨·루시아 공용 상반신 타투($2,410 / GTA+ $2,169) 해금 매거진입니다. 펫 세메터리 선행 조건에 유의하세요.",
+            "guide": "그레이슨 서부 SR 45 도로변의 파손·낙서된 Benson Rentals 사무소 책상 아래에서 스캔하세요. (PowerPyx 기준 'Pet Semetary' 이스터에그를 먼저 완료해야 건물 내부가 열립니다)",
+            "origId": 42,
+            "ch": 5
+      },
+      {
+            "id": 229,
+            "category": "style",
+            "charRole": "both",
+            "styleSlot": "타투",
+            "nameKo": "[공용·타투] 요정숲 노움 ($1,480 · 오른뒷다리)",
+            "nameEn": "Tattoo: Fairyland Forest Gnome",
+            "region": "루목스 남서부 SR 37 인근 철로 옆 폐캠핑카 지붕 (584, 439)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨·루시아 공용 타투)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨·루시아 공용 타투 해금",
+            "x": 584,
+            "y": 439,
+            "summary": "제이슨·루시아 공용 오른뒷다리 타투($1,480 / GTA+ $1,332) 해금 매거진입니다.",
+            "guide": "루목스 카운티 남서부 SR 37 철길 옆, 지붕 위에 파란 의자가 올려진 버려진 캠핑카 꼭대기에서 WAiNK 앱으로 스캔하세요.",
+            "origId": 43,
+            "ch": 5
+      },
+      {
+            "id": 230,
+            "category": "style",
+            "charRole": "both",
+            "styleSlot": "타투",
+            "nameKo": "[공용·타투] 그래피티 포인트 ($1,655 · 오른팔)",
+            "nameEn": "Tattoo: Graffiti Point",
+            "region": "마운트 칼라가 국립공원 산불 감시탑 꼭대기 (730, 434)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨·루시아 공용 타투)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨·루시아 공용 타투 해금",
+            "x": 730,
+            "y": 434,
+            "summary": "제이슨·루시아 공용 오른팔 타투($1,655 / GTA+ $1,489) 해금 매거진입니다.",
+            "guide": "마운트 칼라가 국립공원 산 정상의 산불 감시탑(Fire Watchtower) 꼭대기 구석 작업대(주방 카운터) 위에서 WAiNK 앱으로 스캔하세요.",
+            "origId": 44,
+            "ch": 5
+      },
+      {
+            "id": 231,
+            "category": "style",
+            "charRole": "both",
+            "styleSlot": "타투",
+            "nameKo": "[공용·타투] 죽음도 갈라놓지 못해 & 원 라이프 원 러브 ($1,710)",
+            "nameEn": "Tattoo: Even Death Can't Part Us & One Life, One Love",
+            "region": "마운트 칼라가 동부 Forest Mill Rd 인근 숲속 캠프 (924, 435)",
+            "mission": "자유 탐색 · WAiNK 스캔 (제이슨·루시아 공용 타투)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 스타일 79종 포함 · 제이슨·루시아 공용 타투 해금",
+            "x": 924,
+            "y": 435,
+            "summary": "제이슨(Even Death) · 루시아(One Life, One Love) 공용 오른뒷다리 타투($1,710) 동시 해금 매거진입니다.",
+            "guide": "마운트 칼라가 국립공원 동쪽 Forest Mill Rd 숲속의 작은 연인 야영지 매트리스 옆 담요 위에서 WAiNK 앱으로 스캔하세요.",
+            "origId": 45,
+            "ch": 5
       }
 ];
 
@@ -3520,6 +4391,7 @@
       4: "gta6_ch4_tactical_map_completed_v1",
       5: "gta6_ch5_tactical_map_completed_v1"
     };
+    const STYLE_STORAGE_KEY = "gta6_style_magazines_completed_v1";
 
     const CATEGORY_META = {
       weapon: {
@@ -3563,6 +4435,13 @@
         color: "#f97316",
         bgClass: "bg-orange-500/15 text-orange-300 border-orange-500/35",
         icon: "🏴‍☠️"
+      },
+      style: {
+        label: "외모·타투 매거진",
+        badgeText: "💄 외모·타투",
+        color: "#ec4899",
+        bgClass: "bg-pink-500/15 text-pink-300 border-pink-500/35",
+        icon: "💄"
       }
     };
 
@@ -3570,6 +4449,7 @@
       completedIds: new Set(),
       selectedId: 1,
       activeCategory: 'all',
+      styleRole: 'all',
       activeChapter: 'all',
       missableOnly: false,
       hideCompleted: false,
@@ -3589,10 +4469,22 @@
           if (!Array.isArray(parsed)) continue;
           const origSet = new Set(parsed);
           COLLECTIBLES.forEach((item) => {
-            if (item.ch === ch && origSet.has(item.origId)) {
+            if (item.category !== 'style' && item.ch === ch && origSet.has(item.origId)) {
               state.completedIds.add(item.id);
             }
           });
+        }
+        const styleRaw = localStorage.getItem(STYLE_STORAGE_KEY);
+        if (styleRaw) {
+          const styleParsed = JSON.parse(styleRaw);
+          if (Array.isArray(styleParsed)) {
+            const styleOrigSet = new Set(styleParsed);
+            COLLECTIBLES.forEach((item) => {
+              if (item.category === 'style' && styleOrigSet.has(item.origId)) {
+                state.completedIds.add(item.id);
+              }
+            });
+          }
         }
       } catch (e) {
         console.warn('localStorage 읽기 제한 환경:', e);
@@ -3601,7 +4493,7 @@
 
     function syncItemCompletionToChapter(item, isDone) {
       try {
-        const key = CHAPTER_STORAGE_KEYS[item.ch];
+        const key = item.category === 'style' ? STYLE_STORAGE_KEY : CHAPTER_STORAGE_KEYS[item.ch];
         const raw = localStorage.getItem(key);
         const arr = raw ? JSON.parse(raw) : [];
         const s = new Set(Array.isArray(arr) ? arr : []);
@@ -3672,6 +4564,9 @@
             return false;
           }
         }
+        if (state.activeCategory === 'style' && state.styleRole !== 'all' && item.charRole !== state.styleRole) {
+          return false;
+        }
         if (state.missableOnly && !item.missable) {
           return false;
         }
@@ -3694,6 +4589,8 @@
             item.weaponReward || '',
             item.vehicleReward || '',
             item.payout || '',
+            item.styleSlot || '',
+            item.charRole === 'jason' ? '제이슨 jason' : item.charRole === 'lucia' ? '루시아 lucia' : item.charRole === 'both' ? '공용 타투 both' : '',
             item.triggerTime || ''
           ]
             .join(' ')
@@ -3840,7 +4737,7 @@
       const isDone = state.completedIds.has(item.id);
 
       document.getElementById('tooltip-cat-dot').style.backgroundColor = meta.color;
-      document.getElementById('tooltip-cat-text').textContent = `Ch.${item.ch} #${item.origId} · ${meta.label}`;
+      document.getElementById('tooltip-cat-text').textContent = item.category === 'style' ? `외모 #${item.origId} (Ch.${item.ch} 구역) · ${meta.label}` : `Ch.${item.ch} #${item.origId} · ${meta.label}`;
       document.getElementById('tooltip-cat-text').style.color = meta.color;
 
       document.getElementById('tooltip-missable').classList.toggle('hidden', !item.missable);
@@ -3897,10 +4794,16 @@
       panel.innerHTML = `
         <div class="flex items-center justify-between gap-2 mb-2.5">
           <div class="flex flex-wrap items-center gap-1.5">
-            <a href="gta6_ch${item.ch}_map.html" title="챕터 ${item.ch} 지도에서 보기"
-              class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-teal-500/20 hover:bg-teal-500/35 text-teal-200 border border-teal-400/40 transition">
-              Ch.${item.ch} #${item.origId} ↗
-            </a>
+            ${
+              item.category === 'style'
+                ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-pink-500/20 text-pink-200 border border-pink-400/40">
+                    💄 스타일 #${item.origId} · Ch.${item.ch} 구역
+                  </span>`
+                : `<a href="gta6_ch${item.ch}_map.html" title="챕터 ${item.ch} 지도에서 보기"
+                    class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-teal-500/20 hover:bg-teal-500/35 text-teal-200 border border-teal-400/40 transition">
+                    Ch.${item.ch} #${item.origId} ↗
+                  </a>`
+            }
             <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${meta.bgClass}">
               #${item.id} ${meta.badgeText}
             </span>
@@ -4336,17 +5239,54 @@
     }
 
     function initFilterControls() {
+      const styleSubBar = document.getElementById('style-subfilters');
+      function syncStyleSubBar() {
+        if (!styleSubBar) return;
+        const show = state.activeCategory === 'style';
+        styleSubBar.classList.toggle('hidden', !show);
+        styleSubBar.classList.toggle('flex', show);
+      }
+
+      const styleRoleButtons = document.querySelectorAll('.style-role-pill');
+      function applyStyleRoleUI(role) {
+        state.styleRole = role;
+        styleRoleButtons.forEach((b) => {
+          const active = b.dataset.styleRole === role;
+          b.className = active
+            ? 'style-role-pill px-2.5 py-1 rounded-lg text-xs font-bold border border-pink-400/60 bg-pink-500/25 text-pink-100 shrink-0'
+            : 'style-role-pill px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-pink-400/50 hover:text-pink-200 shrink-0';
+        });
+      }
+      styleRoleButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyStyleRoleUI(btn.dataset.styleRole);
+          renderItemsList();
+          renderMapPins();
+        });
+      });
+
       const filterButtons = document.querySelectorAll('.filter-pill');
+      function applyCategoryUI(cat) {
+        state.activeCategory = cat;
+        filterButtons.forEach((b) => {
+          if (b.dataset.category === cat) {
+            b.className = cat === 'style'
+              ? 'filter-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-pink-400 bg-pink-500/25 text-pink-100 shadow-sm'
+              : 'filter-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-teal-400/50 bg-teal-500/20 text-teal-200 shadow-sm';
+          } else {
+            b.className = b.dataset.category === 'style'
+              ? 'filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-pink-500/40 bg-pink-500/10 text-pink-200 hover:border-pink-400 hover:bg-pink-500/20'
+              : 'filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-700/80 bg-slate-800/60 text-slate-300 hover:border-teal-400/50 hover:text-teal-200';
+          }
+        });
+        syncStyleSubBar();
+      }
+      window.__applyCategoryUI = applyCategoryUI;
+      window.__applyStyleRoleUI = applyStyleRoleUI;
+
       filterButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
-          state.activeCategory = btn.dataset.category;
-          filterButtons.forEach((b) => {
-            b.className =
-              'filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-700/80 bg-slate-800/60 text-slate-300 hover:border-teal-400/50 hover:text-teal-200';
-          });
-          btn.className =
-            'filter-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-teal-400/50 bg-teal-500/20 text-teal-200 shadow-sm';
-
+          applyCategoryUI(btn.dataset.category);
           renderItemsList();
           renderMapPins();
         });
@@ -4463,12 +5403,35 @@
       updateProgressUI();
       initFilterControls();
       initMapInteractions();
+      const urlParams = new URLSearchParams(window.location.search);
+      const catParam = urlParams.get('cat');
+      const subParam = urlParams.get('sub');
+      const qParam = urlParams.get('q');
+      if (catParam && CATEGORY_META[catParam] && window.__applyCategoryUI) {
+        window.__applyCategoryUI(catParam);
+      }
+      if (subParam && ['all', 'jason', 'lucia', 'both'].includes(subParam) && window.__applyStyleRoleUI) {
+        window.__applyStyleRoleUI(subParam);
+      }
+      if (qParam) {
+        state.searchQuery = qParam;
+        const si = document.getElementById('search-input');
+        const cb = document.getElementById('btn-clear-search');
+        if (si) si.value = qParam;
+        if (cb) cb.classList.remove('hidden');
+      }
+
       const deepTarget = resolveDeepLinkTarget();
       if (deepTarget) {
         if (state.hideCompleted && state.completedIds.has(deepTarget.id)) {
           document.getElementById('btn-hide-completed')?.click();
         }
         state.selectedId = deepTarget.id;
+      } else if (catParam || subParam || qParam) {
+        const filteredInitial = getFilteredItems();
+        if (filteredInitial.length > 0) {
+          state.selectedId = filteredInitial[0].id;
+        }
       }
       renderInspector();
       renderItemsList();
