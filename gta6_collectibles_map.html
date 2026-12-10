@@ -133,7 +133,7 @@
               </h1>
             </div>
             <p class="text-xs text-slate-400 mt-0.5">
-              챕터 무관 리오나이다 전도 수집품 231종 (무기 57 · 차량 53 · 금고 29 · 보물/잡지 25 · 한정 32 · 보상 거점 29 · 외모·타투 45) · 챕터/스타일 체크 상태 자동 동기화
+              챕터 무관 리오나이다 전도 수집품 255종 (무기 57 · 차량 53 · 금고 29 · 보물/잡지 25 · 한정 32 · 보상 거점 29 · 외모·타투 45 · 운석·카드·기타 24) · 챕터/스타일 체크 상태 자동 동기화
             </p>
           </div>
         </div>
@@ -158,7 +158,7 @@
           <div class="flex items-center justify-between text-xs mb-1">
             <span class="font-semibold text-slate-300">통합 수집 진행률</span>
             <span class="font-mono font-bold text-amber-400">
-              <span id="progress-count">0</span> / 231 (<span id="progress-percent">0%</span>)
+              <span id="progress-count">0</span> / 255 (<span id="progress-percent">0%</span>)
             </span>
           </div>
           <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700/80">
@@ -179,7 +179,7 @@
       <div class="flex flex-wrap items-center gap-1.5" id="category-filters">
         <button type="button" data-category="all" title="모든 카테고리 표시 (개별 카테고리는 중복 선택 가능)"
           class="filter-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-teal-400/50 bg-teal-500/20 text-teal-200 shadow-sm">
-          전체 (231)
+          전체 (255)
         </button>
         <button type="button" data-category="weapon"
           class="filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-slate-700/80 bg-slate-800/60 text-slate-300 hover:border-amber-400/50 hover:text-amber-200">
@@ -209,6 +209,10 @@
           class="filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-pink-500/40 bg-pink-500/10 text-pink-200 hover:border-pink-400 hover:bg-pink-500/20">
           💄 외모·타투 매거진 (45)
         </button>
+        <button type="button" data-category="other"
+          class="filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-lime-500/40 bg-lime-500/10 text-lime-200 hover:border-lime-400 hover:bg-lime-500/20">
+          🌌 운석·카드·기타 (24)
+        </button>
       
         <button type="button" data-category="custom"
           class="filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 hover:border-emerald-400 hover:bg-emerald-500/20">
@@ -226,6 +230,16 @@
         <span class="text-[11px] text-slate-400 hidden md:inline ml-1">· 휴대폰 WAiNK(↑→R1) 스캔 후 미용실/타투샵 장착</span>
       </div>
 
+      <!-- 운석·카드·기타 수집품 전용 서브필터 (운석·카드·기타 탭 활성화 시 표시) -->
+      <div id="other-subfilters" class="hidden flex-wrap items-center gap-1.5 pt-0.5">
+        <span class="text-[11px] font-bold text-lime-300 mr-1">🌌 기타 분류:</span>
+        <button type="button" data-other-type="all" class="other-type-pill px-2.5 py-1 rounded-lg text-xs font-bold border border-lime-400/60 bg-lime-500/25 text-lime-100 shrink-0">전체 기타 (24)</button>
+        <button type="button" data-other-type="meteorite" class="other-type-pill px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-lime-400/50 hover:text-lime-200 shrink-0">☄️ 운석 파편 (7)</button>
+        <button type="button" data-other-type="card" class="other-type-pill px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-amber-400/50 hover:text-amber-200 shrink-0">🃏 수집용 카드 18세트 (7)</button>
+        <button type="button" data-other-type="waink" class="other-type-pill px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-cyan-400/50 hover:text-cyan-200 shrink-0">📸 WAiNK 스캔 108 (4)</button>
+        <button type="button" data-other-type="misc" class="other-type-pill px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-pink-400/50 hover:text-pink-200 shrink-0">🦩 플라밍고·아트·명상·스턴트 (6)</button>
+      </div>
+
       <div class="flex flex-wrap items-center gap-2">
         <!-- 챕터 빠른 필터 -->
         <div class="flex flex-wrap items-center gap-1" id="chapter-filters">
@@ -240,7 +254,7 @@
         <button id="btn-missable-only" type="button" aria-pressed="false"
           class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-rose-500/35 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20 flex items-center justify-center gap-1.5 shrink-0">
           <span>⚠️ 놓치면 불가만</span>
-          <span id="missable-badge-count" class="px-1.5 py-0.2 rounded-md text-[11px] bg-rose-500/25 text-rose-100 font-mono">27</span>
+          <span id="missable-badge-count" class="px-1.5 py-0.2 rounded-md text-[11px] bg-rose-500/25 text-rose-100 font-mono">30</span>
         </button>
         <button id="btn-hide-completed" type="button" aria-pressed="false"
           class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-emerald-500/35 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20 flex items-center justify-center gap-1.5 shrink-0">
@@ -255,7 +269,7 @@
           <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
-          <input id="search-input" type="text" placeholder="무기명, 차량, 코드, 지역 검색..."
+          <input id="search-input" type="text" placeholder="무기, 차량, 운석, 카드, WAiNK, 지역 검색..."
             class="w-full pl-9 pr-8 py-1.5 rounded-xl text-xs sm:text-sm bg-[#0f1f33] border border-slate-700 text-slate-100 placeholder-slate-400 focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-400 transition" />
           <button id="btn-clear-search" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
             ✕
@@ -317,6 +331,7 @@
         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#f43f5e] inline-block"></span>놓치면 불가</span>
         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#f97316] inline-block"></span>보상 거점</span>
         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#ec4899] inline-block"></span>외모·타투</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#84cc16] inline-block"></span>운석·카드·기타</span>
         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#22c55e] inline-block"></span>커스텀 핀</span>
         <span class="text-slate-500">|</span>
         <span class="text-slate-400">드래그: 이동 · 휠: 줌 · 핀: 상세</span>
@@ -442,7 +457,7 @@
     <div class="bg-[#0d1c2e] border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
       <h3 class="text-base font-bold text-white mb-1.5">수집 진행도를 초기화할까요?</h3>
       <p class="text-xs text-slate-300 leading-relaxed mb-4">
-        브라우저에 저장된 챕터 1~5 통합 수집품 및 외모·타투 매거진(231개 항목)의 완료 체크 기록이 모두 미획득 상태로 되돌아갑니다.
+        브라우저에 저장된 챕터 1~5 통합 수집품 및 외모·타투 매거진(255개 항목)의 완료 체크 기록이 모두 미획득 상태로 되돌아갑니다.
       </p>
       <div class="flex items-center justify-end gap-2">
         <button id="btn-cancel-reset" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
@@ -4448,6 +4463,438 @@
             "guide": "마운트 칼라가 국립공원 동쪽 Forest Mill Rd 숲속의 작은 연인 야영지 매트리스 옆 담요 위에서 WAiNK 앱으로 스캔하세요.",
             "origId": 45,
             "ch": 5
+      },
+      {
+            "id": 232,
+            "origId": 1,
+            "category": "other",
+            "otherType": "meteorite",
+            "ch": 1,
+            "nameKo": "[운석·키 렌토 해저] 난파선·유목·제트기 잔해 운석 군락 (15+)",
+            "nameEn": "Meteorites: Key Lento Seabed & Shipwrecks",
+            "region": "키 렌토 남부/동부 해저 · 아비스모 키 · 고래 사체 인근",
+            "mission": "운석 파편 수집 (총 139~329개 · 100% 미포함 / 판매용)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "전당포 $50+/개 · 켄튼(Island Dreams) & 라이프인베이더 매각 가능",
+            "summary": "밤에 보라색 또는 분홍색으로 발광하는 숨겨진 수집품 '운석 파편'의 키 렌토 군락입니다. 키 렌토 남쪽 여객기/제트기 잔해 조종석, 침몰 화물선 구멍 내부, 헬기 잔해(해골 아래), 오래된 유목 뿌리 아래 등 15개 이상이 밀집해 있습니다.",
+            "guide": "스쿠버 장비(켄튼에게 구매 또는 다이빙 보트)를 챙겨 키 렌토 동·남쪽 해저를 수색하세요. 유목 뿌리 아래(#40)가 스폰되지 않으면 멀리 이동해 저장 후 재로드하면 나타납니다. 모은 운석은 Ch.1 종료 후 키 렌토 켄튼(Island Dreams Boat Charters)이나 햄릿 전당포 등에 판매할 수 있습니다.",
+            "x": 905,
+            "y": 2073
+      },
+      {
+            "id": 233,
+            "origId": 2,
+            "category": "other",
+            "otherType": "meteorite",
+            "ch": 1,
+            "nameKo": "[운석·리퀘자스/구스 키] BURG 연구소 #1/#4/#5 & 해변 사체 운석",
+            "nameEn": "Meteorites: Riquezas Keys, Goose Key & BURG Labs",
+            "region": "마일 제로 공군기지 서·북쪽 해저 (BURG #1/#4/#5) & 구스 키",
+            "mission": "해저 BURG 연구소 & 마리아나 연안 운석",
+            "missable": false,
+            "safeCode": "80085",
+            "payout": "BURG #1 금고 운석 + 주변 해저 7개 이상",
+            "summary": "노란 부표로 표시되는 해저 BURG 연구 시설 5곳 내부(각 1개) 및 주변 암반·구스 키 사체 옆·더즈 아일랜드(Dudz Island) 금속 구조물 중앙 아래에 집중 배치된 운석 군락입니다.",
+            "guide": "BURG 시설 #1(금고 코드 80085/880585) 안팎과 북쪽·서쪽 해저에 금속 탐지기(켄튼 판매)를 들고 탐색해야 나오는 매립 운석 2개가 있습니다. 아비스모·구스 키 해변 사체 옆 모래와 뒤집힌 목조 보트 아래도 꼭 확인하세요.",
+            "x": 245,
+            "y": 2015
+      },
+      {
+            "id": 234,
+            "origId": 3,
+            "category": "other",
+            "otherType": "meteorite",
+            "ch": 2,
+            "nameKo": "[운석·벨포인트/카프리] 벨포인트 난파선 5종 & 카프리 해저 해구",
+            "nameEn": "Meteorites: Belpoint Strait & Capri Trench",
+            "region": "벨포인트 북쪽 부두·해협 & 카프리 해저 해구·강변 캠프",
+            "mission": "서부 마리아나 해안 운석 (금속 탐지기·야간 권장)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "벨포인트 난파선 5개 + 카프리 해구 3개 + 매립 3개",
+            "summary": "벨포인트 남동쪽 난파선 주변 5개, 북쪽 부두 아래(야간 시인성 최고), 벨포인트 해협 심해 2개 및 동쪽 모래사장 매립 1개(이상 3곳 금속 탐지기 필수), 그리고 카프리 해저 해구 3개(#5~#7)와 강변 뒤집힌 보트 아래 운석입니다.",
+            "guide": "벨포인트 일대는 보트와 스쿠버 장비, 켄튼의 금속 탐지기를 모두 지참해야 효율적입니다. 카프리 강변 폐캠프의 뒤집힌 보트 아래 운석은 강에서 배를 타고 보면 쉽게 보입니다.",
+            "x": 373,
+            "y": 1174
+      },
+      {
+            "id": 235,
+            "origId": 4,
+            "category": "other",
+            "otherType": "meteorite",
+            "ch": 2,
+            "nameKo": "[운석·셀키 홀] 에메랄드 스프링스 수중 동굴 '셀키 홀' 5종",
+            "nameEn": "Meteorites: Selkie Hole Underwater Caves (5 Chunks)",
+            "region": "에메랄드 스프링스 셀키 홀(Selkie Hole) 수중 동굴 · 드래퍼 섬",
+            "mission": "켈리 카운티 동부 수중 동굴 탐사 (스쿠버 무료 제공)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "셀키 홀 내부 5개 + 겔혼 해변 고래 사체 분홍 운석",
+            "summary": "에메랄드 스프링스 지하 수중 동굴 '셀키 홀' 터널 입구·공기 동굴·중앙 개구부 아래·하부 심층 터널까지 총 5개의 운석이 연속으로 배치되어 있습니다.",
+            "guide": "셀키 홀 입구에 스쿠버 장비가 놓여 있으니 바로 착용 후 잠수하세요. 추가로 포트 겔혼 와일드 호그 포인트 남쪽 해변에 좌초된 고래 사체에 다가가면 사체가 터지며 휠체어·코카인과 함께 분홍색으로 빛나는 운석이 튀어나옵니다.",
+            "x": 701,
+            "y": 902
+      },
+      {
+            "id": 236,
+            "origId": 5,
+            "category": "other",
+            "otherType": "meteorite",
+            "ch": 4,
+            "nameKo": "[운석·웨이닝 샌즈/레너드] 은퇴자 요양원 3곳 & 일광욕 여성 이벤트",
+            "nameEn": "Meteorites: Waning Sands Retirement Home & Belville",
+            "region": "웨이닝 샌즈 'Sands of Time' 요양원 · 벨빌 주택 차고 · BURG #2",
+            "mission": "레너드 카운티 육상·수영장 운석 (13개 권역)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "요양원 3개(책상·옥상·수영장) + 벨빌·밀포트 등 13개",
+            "summary": "웨이닝 샌즈의 'Sands of Time' 요양원에는 1층 사무실 책상, 옥상 크레이터 옆, 그리고 뒷마당 수영장(일광욕 여성 대화 시 운석 증정 또는 수영장 추락 운석)까지 무려 3개가 모여 있습니다.",
+            "guide": "벨빌 차고 침대 밑, 리틀 하딘 섬 남서쪽 나무와 해저(BURG #2 내부 탁자 위)에서도 운석을 회수할 수 있습니다. 웨이닝 샌즈 해변 공황 발작 여성 인카운터에서도 대화를 나누면 운석을 건네주고 급격히 노화하는 괴담이 발생합니다.",
+            "x": 1259,
+            "y": 683
+      },
+      {
+            "id": 237,
+            "origId": 6,
+            "category": "other",
+            "otherType": "meteorite",
+            "ch": 5,
+            "nameKo": "[운석·페더스톤/도슨 댐] C0-B8 우주선 잔해 & 댐 방수로·물레방아",
+            "nameEn": "Meteorites: Featherstone C0-B8 Debris & Dawson Dam",
+            "region": "페더스톤 제도 (C0-B8 크레이터 · 미어분더) · 도슨 댐 · 그레이슨",
+            "mission": "북부 루목스 카운티 대규모 운석 군락 (50개 권역)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "C0-B8 크레이터·미어분더·도슨 댐 수위 조절·물레방아 2개",
+            "summary": "페더스톤 섬의 C0-B8 우주선 파편/페어링/엔진 크레이터 금속 패널 아래, 난파선 미어분더(Meerwunder) 마스트 아래에 운석이 집중되어 있습니다. 도슨 댐 방수로는 언덕 위 소형 건물 제어판으로 수위를 낮춰야 보입니다.",
+            "guide": "마운트 칼라가 동쪽 등산로 폐허 캠프 연기 나는 크레이터, 북부 물레방아 물속 2개, 킬텔리전스 타워 기단 아래, 그리고 그레이슨 철교·터널 아래도 야간 포커스(Focus)를 켜고 훑으면 보라색 빛이 쉽게 보입니다.",
+            "x": 576,
+            "y": 269
+      },
+      {
+            "id": 238,
+            "origId": 7,
+            "category": "other",
+            "otherType": "meteorite",
+            "ch": 3,
+            "nameKo": "[운석·아타웨이/글로리아나] 상어 케이지 3종 & 바이스 시티 유일 운석",
+            "nameEn": "Meteorites: St. Attaway Shark Cage & Gloriana Kraken",
+            "region": "세인트 아타웨이 해구(상어 케이지) · 글로리아나 키 크라켄 조각상",
+            "mission": "심해 특수 운석 (금속 탐지기 권장)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "상어 케이지 해구 3개 + 바이스 시티 유일 운석 1개",
+            "summary": "루목스 북부 세인트 아타웨이 섬 인근 심해에는 상어 케이지(서쪽 Shark Knife 옆, 동쪽 운석, 깊은 해구 3개)가 있으며, 바이스 시티 권역 전체에서 유일한 운석은 글로리아나 키 남동쪽 심해 크라켄 조각상 옆에 있습니다.",
+            "guide": "글로리아나 키 크라켄 조각상(#157) 다이빙 시 금속 탐지기를 함께 쓰면 운석과 아서 모건 피규어를 동시에 회수할 수 있습니다. 보난자 항구 해저(26~56m)에도 다수 가라앉아 있습니다.",
+            "x": 985,
+            "y": 220
+      },
+      {
+            "id": 239,
+            "origId": 8,
+            "category": "other",
+            "otherType": "card",
+            "ch": 1,
+            "nameKo": "[카드 총정리·18세트] 전체 480장 규칙 & 노란 루트박스(950개) 파밍 가이드",
+            "nameEn": "Collectible Cards Master: 18 Sets (480 Cards) & Yellow Boxes",
+            "region": "마리아나 사우스윈드 전망탑 & 리오나이다 전역 고정 스폰 + 노란 상자",
+            "mission": "트로피 'Don't Touch My Deck' (3세트) · 100% (15세트 / 최소 372장)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "전당포 장당 $20~$1,000+ 매각 수익 (매각해도 도감 유지!)",
+            "summary": "GTA 6에는 총 18세트 480장의 트레이딩 카드가 있으며, RDR2와 달리 상점 구매가 불가능해 필드에서 직접 주워야 합니다. 3세트 완성 시 트로피 획득, 100% 달성을 위해서는 15세트(최소 372장) 완성이 필수입니다.",
+            "guide": "① 같은 카드라도 색상 버전(브론즈/실버/골드, 레드/블루/퍼플)은 별도 카드로 카운트됩니다. ② 중복 카드는 도감에 추가되지 않지만 전당포에서 $20~$1,000+에 팔 수 있으며, 한 번 얻은 카드를 팔아도 도감 기록은 절대 사라지지 않습니다! ③ 가장 쉬운 3세트 추천: 'Backyard Wrestling(12장)', 'Delights Dancers(18장)', 'America's Next Top Hooker(24장)'. ④ 야외 노란 전화박스·공구함(950개)에서도 랜덤으로 나오지만 고정 위치만 100% 확정 스폰입니다.",
+            "x": 407,
+            "y": 1494
+      },
+      {
+            "id": 240,
+            "origId": 9,
+            "category": "other",
+            "otherType": "card",
+            "ch": 1,
+            "nameKo": "[카드·키 렌토/마리아나] 지붕 둥지·전망탑·마리나 노란 박스 루트",
+            "nameEn": "Cards: Key Lento & Mariana County Route",
+            "region": "키 렌토 옥상·마리나 · 사우스윈드 관측탑 · 아뮤네이션 광고판",
+            "mission": "Ed Comics Universe · Corkers 등 남부 집중 회수",
+            "missable": false,
+            "safeCode": null,
+            "payout": "초반 Ch.1 부터 바로 파밍 가능한 남부 카드 군락",
+            "summary": "키 렌토 일대는 초반부터 헬기나 통 발판을 밟고 올라가는 옥상 카드(Ed Comics #2 Diagnosis 오렌지 둥지 등), 아뮤네이션 뒷편 광고판 타워 꼭대기(#4 Vaccerine 라이트블루), 주유소 컵 로고 지붕(#3 Rightwing) 등 밀집도가 높습니다.",
+            "guide": "사우스윈드 비행선(Blimp) 도로 첫 번째 전망탑(#1 Femi-Nemesis 브론즈)과 키 렌토 해안가 배럴 3개를 밟고 올라가는 옥상 둥지를 우선 회수하세요. 야외 벽면 노란 비상 전화박스와 공구함도 꼼꼼히 열어야 합니다.",
+            "x": 920,
+            "y": 1980
+      },
+      {
+            "id": 241,
+            "origId": 10,
+            "category": "other",
+            "otherType": "card",
+            "ch": 2,
+            "nameKo": "[카드·포트 겔혼/카프리] 스탈렛 모텔 냉장고 위(놓침 주의!) & 겔혼 루트",
+            "nameEn": "Cards: Port Gellhorn & Starlet Motel (Missable Alert)",
+            "region": "포트 겔혼 스탈렛 모텔 공용 주방 · 미용실/타투샵 사이 지붕 · 카프리",
+            "mission": "Los Santos Corkers #17 Victor Maravilla 등 + Ch.2 한정 주의",
+            "missable": true,
+            "safeCode": null,
+            "payout": "스탈렛 모텔 3종 + 겔혼 시내 15+ 카드",
+            "summary": "⚠️ 스탈렛 모텔 공용 주방 냉장고 위의 'Los Santos Corkers #17 Victor Maravilla' 및 모텔 내부 카드 3종은 Ch.2 모텔 습격 미션 이후 진입이 막힐 수 있어 반드시 초반에 회수해야 합니다! (동일 카드가 다른 스폰 지점에 있을 수도 있으나 안전 회수 권장)",
+            "guide": "포트 겔혼 시내 Sara's Unisex Salon과 Layin' Ink 타투샵 사이 지붕 의자 옆('Ratface Silver'), 정비소 뒤 사무실('General Surgeon Orange'), 카프리 깁슨 은행 및 상가 옥상 공구함들을 순회하세요.",
+            "x": 461,
+            "y": 765
+      },
+      {
+            "id": 242,
+            "origId": 11,
+            "category": "other",
+            "otherType": "card",
+            "ch": 3,
+            "nameKo": "[카드·다운타운/크로스타운] 댄서 2대 36장 세트 & 코믹스 고밀집 루트",
+            "nameEn": "Cards: Vice City Downtown & Crosstown Hub",
+            "region": "다운타운 · 크로스타운(Jack of Hearts / Nine1Nine) · Ch.3 잠긴 문 이후",
+            "mission": "Jack of Hearts Dancers(36) · Nine1Nine Dancers(36) · Ed Comics(36)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "Ch.3 '야스마니 보석 강도' 이후 건물 문 돌파 실내 카드 대거 해금",
+            "summary": "바이스 시티 다운타운과 크로스타운은 36장짜리 대형 세트('Jack of Hearts Dancers', 'Nine1Nine Dancers', 'Ed Comics Universe', 'Right Wing: America's Hero')가 가장 촘촘하게 몰려 있는 핵심 구역입니다.",
+            "guide": "⚠️ 건물 내부 문 부수기(Breach) 기능은 Ch.3 메인 미션 'Yasmani's Jewelry Jobs' 완료 후 해금됩니다. 그전에는 잠긴 건물 안 카드를 먹을 수 없으니 Ch.3 중반 이후 본격적으로 다운타운·크로스타운 실내 테이블과 벽면 카드를 쓸어 담으세요.",
+            "x": 1170,
+            "y": 1206
+      },
+      {
+            "id": 243,
+            "origId": 12,
+            "category": "other",
+            "otherType": "card",
+            "ch": 3,
+            "nameKo": "[카드·오션/워싱턴 비치] 풋볼 30장 · 딜라이츠 댄서 18장 · 해변 루트",
+            "nameEn": "Cards: Ocean Beach, Washington Beach & Vice Beach",
+            "region": "오션 비치 · 워싱턴 비치 · 스타피시 아일랜드 · 바이스 비치",
+            "mission": "Vice City Club De Fútbol(30) · Delights Dancers(18) · Top Hooker(24)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "Delights Dancers(18장·최단 완성 후보) & 스포츠 팀 3대 세트",
+            "summary": "오션 비치와 워싱턴 비치는 해변 호텔 옥상, 선베드 테이블, 마리나 부두 노란 박스, 아작스 짐 주변 등에 'Delights Dancers(18장)', 'Vice City Club De Fútbol(30장)', 'America's Next Top Hooker(24장)' 카드가 집중 분포합니다.",
+            "guide": "18장뿐인 'Delights Dancers' 세트는 'Backyard Wrestling(12장)' 다음으로 빠르게 완성할 수 있어 트로피('Don't Touch My Deck') 공략에 매우 유리합니다. 해변 호텔 엘리베이터로 올라가는 옥상들을 모두 체크하세요.",
+            "x": 1465,
+            "y": 1113
+      },
+      {
+            "id": 244,
+            "origId": 13,
+            "category": "other",
+            "otherType": "card",
+            "ch": 3,
+            "nameKo": "[카드·리틀 쿠바/발세로] 나르코스 24장 · 랫페이스 36장 · 항만 루트",
+            "nameEn": "Cards: Little Cuba, Balsero, Rockridge & Southside",
+            "region": "리틀 쿠바 · 발세로 항만 야적장 · 록리지 · 라 페를 · 사우스사이드",
+            "mission": "Vice City Narcos(24) · Legends of Ratface(36) · Liberty City 3세트(24×3)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "Pawn Stash(라 페를) 등 전당포 고가 매각 가능",
+            "summary": "리틀 쿠바와 발세로 창고·컨테이너 야적장, 사우스사이드 공장 지대는 'Vice City Narcos(24장)'와 'The Legends of Ratface(36장)', 'Liberty City(Swingers/Penetrators/Wrath 각 24장)' 카드가 주로 출현하는 구역입니다.",
+            "guide": "라 페를의 'Pawn Stash'는 카드 전용 매입처 중 하나입니다. 발세로 창고 지붕이나 사다리 위 노란 전화박스, 록리지 골목 공구함들을 순회하며 세트를 채우세요.",
+            "x": 1072,
+            "y": 1213
+      },
+      {
+            "id": 245,
+            "origId": 14,
+            "category": "other",
+            "otherType": "card",
+            "ch": 2,
+            "nameKo": "[카드·북부/왓슨 베이] 백야드 레슬링(12장 최소 세트) · 코커스 라디오탑",
+            "nameEn": "Cards: Watson Bay, Grayson, Leonard & Mount Kalaga",
+            "region": "왓슨 베이 · 블루그래스 라디오탑 · 그레이슨 · 웨이닝 샌즈 · 칼라가",
+            "mission": "Backyard Wrestling(12장 최단) · Los Santos Corkers/Panic/Pounders(각 24)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "12장 최단 완성 세트 'Backyard Wrestling' 집중 분포",
+            "summary": "전 세트 중 카드 수가 가장 적은 'Backyard Wrestling(12장)'과 'Los Santos Corkers/Panic/Pounders(각 24장)' 계열은 왓슨 베이, 블루그래스 대형 라디오 송신탑 꼭대기(#3 Samuel Buono Silver), 기차역, 북부 칼라가 산장 등에 다수 배치되어 있습니다.",
+            "guide": "헬기를 이용하면 라디오 송신탑 꼭대기나 레너드·루목스 외딴 오두막 옥상의 카드를 훨씬 빠르게 회수할 수 있습니다. 15세트 달성 시 18세트 중 가장 어려운 3개 세트(예: 36장 댄서/코믹스)는 건너뛰어도 됩니다.",
+            "x": 642,
+            "y": 1640
+      },
+      {
+            "id": 246,
+            "origId": 15,
+            "category": "other",
+            "otherType": "waink",
+            "ch": 1,
+            "nameKo": "[WAiNK 기이한 현상 ①] 키스 사체 3종 · 스파이 난파선 · 인어 전시관",
+            "nameEn": "WAiNK Curiosities (South & Keys): Carcasses, Spy Vessel & Mermaid",
+            "region": "아비스모/구스/웻맨 베이 · 마리아나 남부 해안 · 키스 일대",
+            "mission": "트로피 'You WAiNKer!' & 100% 필수 (총 108개 중 100스캔)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "WAiNK 스캔 100개 달성 (트로피 + 100%)",
+            "summary": "WAiNK 앱(도보 상태에서 십자키 위 → R1 스캔)으로 찍는 '기이한 현상(Curiosities) 35종' 중 남부 핵심 스팟입니다. 아비스모/구스/웻맨 베이 괴사체, 루소 비밀 메모와 특수 총기가 숨겨진 'Derelict Spy Vessel' 난파선, 비닐 커튼 뒤 'Mermaid Display(지붕 트랩도어 진입)' 등이 포함됩니다.",
+            "guide": "⚠️ 반드시 차에서 내려 '도보' 상태여야 근접 시 진동과 함께 WAiNK 스캔 팝업이 뜹니다. 108개 중 100개만 찍으면 트로피와 100% 조건이 모두 달성되며, 1010 벽화 5개는 스캔 숫자에 포함되지 않습니다.",
+            "x": 848,
+            "y": 2146
+      },
+      {
+            "id": 247,
+            "origId": 16,
+            "category": "other",
+            "otherType": "waink",
+            "ch": 5,
+            "nameKo": "[WAiNK 기이한 현상 ②] 우주선 집(외계인 프렌치) · C0-B8 잔해 · 펫 세메터리",
+            "nameEn": "WAiNK Curiosities (North): Spaceship House, C0-B8 & Pet Cemetery",
+            "region": "페더스톤 제도(C0-B8 3종 · 미어분더) · 그레이슨(펫 세메터리) · 우주선 집",
+            "mission": "기이한 현상(Curiosities) 35종 북부 핵심 스팟",
+            "missable": false,
+            "safeCode": null,
+            "payout": "WAiNK 기이한 현상 북부 클러스터 일괄 스캔",
+            "summary": "북부 루목스·레너드 카운티의 기이한 현상 스팟 모음입니다. 외계인 프렌치 불독이 있는 'Spaceship House', 페더스톤 섬의 'C0-B8 잔해/페어링/엔진' 3종 및 'Wreck of the Meerwunder', 검은 유령 고양이가 안내하는 'Pet Cemetery', 샐키 홀, 크리스마스/할로윈 하우스 등이 대표적입니다.",
+            "guide": "페더스톤 섬 C0-B8 파편 3종 옆에는 운석 파편도 함께 놓여 있어 한 번의 보트/헬기 원정으로 운석과 WAiNK 스캔을 동시에 끝낼 수 있습니다.",
+            "x": 600,
+            "y": 243
+      },
+      {
+            "id": 248,
+            "origId": 17,
+            "category": "other",
+            "otherType": "waink",
+            "ch": 3,
+            "nameKo": "[WAiNK 랜드마크 31 & 조각상 23] 다운타운 · 바이스 비치 스캔 밀집 루트",
+            "nameEn": "WAiNK Landmarks (31) & Sculptures (23) Hub",
+            "region": "다운타운(Friends of Freedom · The Vault) · 달튼 섬 · 바이스 시티 전역",
+            "mission": "WAiNK 108스캔 중 가장 찾기 쉬운 54종 (랜드마크 31 + 조각상 23)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "스캔 100개 목표의 절반 이상을 도심 도보 탐방만으로 해결",
+            "summary": "WAiNK 전체 108스캔 중 가장 많은 비중을 차지하는 랜드마크(31종)와 조각상(23종)은 대부분 바이스 시티 다운타운, 달튼 섬(Big Entrance 등), 오션 비치, 겔혼 펀 페어, 키 렌토 마리나 등 유명 건물·조형물에 위치해 있습니다.",
+            "guide": "'THE VAULT' 클럽 입구 포스터처럼 건물 벽면이나 기념비 명판에 별표(Starburst) 마크가 뜹니다. 'Friends of Freedom' 기념비나 샤크투스 섬 벙커 건물, 매니페스트 캐년 4인의 기사 조각상은 히든 퀘스트와도 겹치니 함께 스캔하세요.",
+            "x": 1165,
+            "y": 1258
+      },
+      {
+            "id": 249,
+            "origId": 18,
+            "category": "other",
+            "otherType": "waink",
+            "ch": 1,
+            "nameKo": "[WAiNK 태그·빌보드] Peewees 빌보드 4종 & No Flusher 태그 15종",
+            "nameEn": "WAiNK Peewees Billboards (4) & No Flusher Tags (15)",
+            "region": "테퀘스타 · 코르세어 키 · 왓슨 베이 · 포트 겔혼 공중화장실/변전소",
+            "mission": "WAiNK 나머지 19스캔 (Dr. 멀 'The Final Flush' 연동)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "19스캔 추가 확보 + Dr. 멀 히든 퀘스트 해금",
+            "summary": "WAiNK 카테고리의 나머지 두 항목인 'Peewees Billboards(4종)'와 'No Flusher Tags(15종)'입니다. 특히 'Stop, Don't Flush!' 태그/포스터를 스캔하고 문자에 'TRUTH'로 답하면 S&F 트로피 카운트 퀘스트 'The Final Flush'가 열립니다.",
+            "guide": "공중화장실(코르세어 키, 왓슨 베이 동쪽 캠핑장 등)과 포트 겔혼 게시판 주변에서 No Flusher 태그를 집중적으로 스캔하세요.",
+            "x": 1218,
+            "y": 1365
+      },
+      {
+            "id": 250,
+            "origId": 19,
+            "category": "other",
+            "otherType": "misc",
+            "ch": 1,
+            "nameKo": "[코카인 플라밍고 ①] 남부·마리아나(37개)·겔혼 파괴 (검은/흰 부리 구별!)",
+            "nameEn": "Cocaine Flamingos (South & West · 100/125 Required)",
+            "region": "리퀘자스 키 · 마일 제로 · 키 렌토 · 포트 겔혼 · 카프리 정원",
+            "mission": "100% 달성 필수 (125개 중 100개 파괴) + 장물 마약 $200k 달성",
+            "missable": false,
+            "safeCode": null,
+            "payout": "파괴 시 숨겨진 코카인 드롭 (장물아비 매각 시 $200k 과제 기여)",
+            "summary": "리오나이다 전역에 숨겨진 125개의 분홍 플라밍고 조형물 중 100개를 총으로 쏴 파괴해야 100% 달성이 가능합니다. ⚠️ 반드시 '검은색+흰색 부리(Black & White beak)'만 수집품이며, 검은색+노란색 부리는 일반 장식품이라 깨지지 않습니다!",
+            "guide": "인게임 지도나 Progress 메뉴에 개별 위치가 표시되지 않으므로 한 번 깬 구역은 바로 이 지도에서 체크하는 것이 좋습니다. 마리아나 카운티에만 37개가 있으며, 특히 리퀘자스 키 레이더 구조물 동쪽 건물 내부(#1)와 가정집 앞마당 화단을 주의 깊게 보세요.",
+            "x": 685,
+            "y": 1758
+      },
+      {
+            "id": 251,
+            "origId": 20,
+            "category": "other",
+            "otherType": "misc",
+            "ch": 5,
+            "nameKo": "[코카인 플라밍고 ②] 바이스 시티 · 레너드 · 루목스(17개) 동굴 스팟",
+            "nameEn": "Cocaine Flamingos (Vice City, Leonard & Kalaga · 17 in Lummox)",
+            "region": "바이스 시티 주택가 · 벨빌 · 마운트 칼라가 북서부 동굴(#109) 등",
+            "mission": "100% 달성 필수 (125개 중 100개 파괴 · 여유분 25개)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100개 달성 시 추가 25개 생략 가능 + 코카인 다량 획득",
+            "summary": "중·북부 바이스 시티, 레너드 카운티, 루목스 카운티(17개)에 분포한 코카인 플라밍고 군락입니다. 마운트 칼라가 국립공원 북서쪽 사이클링 트레일 다리 남쪽 아래 수중 동굴 북동쪽 구석(#109)처럼 은밀한 곳도 있습니다.",
+            "guide": "125개 중 100개만 깨면 100% 조건을 충족하므로, 찾기 까다로운 심해·동굴 25개는 건너뛰고 바이스 시티와 마리아나 카운티 위주로 100개를 채우는 것을 추천합니다.",
+            "x": 1067,
+            "y": 366
+      },
+      {
+            "id": 252,
+            "origId": 21,
+            "category": "other",
+            "otherType": "misc",
+            "ch": 4,
+            "nameKo": "[스트리트 아트] 놓치면 불가 '1010 벽화' 5종 & 아홀(Ahol) 오브젝트 112개",
+            "nameEn": "1010 Murals (5 Missable) & Ahol Street Art (112 Geographies of Trash)",
+            "region": "사우스사이드 스토리지(#153 연계) · 바이스 시티 전역 골목/폐품",
+            "mission": "1010 벽화(놓치면 불가!) + 아홀 스트리트 아트 12종(매트리스·TV·타이어 등)",
+            "missable": true,
+            "safeCode": null,
+            "payout": "1010 벽화 5종 완료 시 Ch.4 스토리지 차고 '1010 치타' 해금",
+            "summary": "⚠️ '1010 벽화(Murals)' 5종은 스토리 진행/엔딩에 따라 놓칠 수 있는 한정 수집품(WAiNK 100스캔 카운트엔 미포함)으로, Ch.4 사우스사이드 스토리지 차고(#153) 보상인 커스텀 '1010 치타'와 연결됩니다. 함께 있는 '아홀(Ahol) 스트리트 아트' 112개는 바이스 시티 거리의 폐품 12종(매트리스 10·타이어 8·바퀴 9·냉장고 9·안락의자 7·TV 8·컨테이너 15·콘 13·양동이 11·팔레트 13·의자 9)에 그려져 있습니다.",
+            "guide": "아홀 스트리트 아트는 WAiNK 카메라로 근접 스캔하며, 도보 이동 시 1010 대형 3D 착시 벽화 5곳을 스토리 엔딩 진입 전에 우선 스캔해 두세요.",
+            "x": 1074,
+            "y": 1373
+      },
+      {
+            "id": 253,
+            "origId": 22,
+            "category": "other",
+            "otherType": "misc",
+            "ch": 2,
+            "nameKo": "[명상·도서·잡지] 명상 스팟 18곳 · 서적/잡지 27권 · 도서 교환 7곳",
+            "nameEn": "Meditation Spots (18), Magazines/Books (27) & Book Swaps (7)",
+            "region": "매니페스트 레드 록스 · 칼라가 4곳 · 웨이닝 샌즈 · 리오나이다 전역",
+            "mission": "탐험 도감(Exploration): 명상 18 + 잡지·서적 27 + 도서 교환 7",
+            "missable": true,
+            "safeCode": null,
+            "payout": "명상 포커스/체력 회복 연출 + 놓침 주의 서적 도감 채우기",
+            "summary": "Exploration 항목에 속한 명상 스팟 18곳, 잡지·서적·코믹스 27권(스탈렛 모텔·베이사이드 아파트·제이슨 집 등 일부 챕터 한정 포함!), 그리고 7곳의 작은 무료 도서관 '도서 교환(Book Swaps)' 총괄입니다.",
+            "guide": "명상은 매니페스트 캐년 레드 록스(#54)와 마운트 칼라가 정상·절벽·폭포·물레방아(#182) 등이 대표적이며, 미스어블 잡지 4종(스탈렛 모텔 2종·베이사이드 아파트 2종)은 Ch.2~3에 미리 읽어야 합니다.",
+            "x": 831,
+            "y": 456
+      },
+      {
+            "id": 254,
+            "origId": 23,
+            "category": "other",
+            "otherType": "misc",
+            "ch": 1,
+            "nameKo": "[럭셔리·해저] 럭셔리 워치 34개 · 해저 보물 33곳 · 더블룬 99개",
+            "nameEn": "Luxury Watches (34), Underwater Discoveries (33) & Doubloons (99)",
+            "region": "스타피시/오션 비치 맨션 · 불법 거점(워치) & 리오나이다 연안 해저 33곳",
+            "mission": "100% 필수: 해저 발견물 33곳 & 켄튼 난파선(7세트 중 5세트)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "고급 시계·더블룬 켄튼/전당포 고가 매각 + 100% 해저 발견물",
+            "summary": "고급 맨션 침실과 39개 갱단 불법 거점(Illegal Operations)에서 주로 루팅하는 '럭셔리 워치(34종)', 100% 체크리스트 필수인 '해저 발견물(33곳)', 그리고 켄튼 난파선 및 바다 밑에 흩어진 스페인 금화 '더블룬(99개)' 정보입니다.",
+            "guide": "더블룬과 운석은 Ch.1 이후 켄튼(Island Dreams Boat Charters)이나 전당포에서 매각할 수 있습니다. 100% 달성을 위해 켄튼 난파선 다이빙 7세트 중 최소 5세트와 해저 발견물 33곳을 스쿠버로 탐사하세요.",
+            "x": 1003,
+            "y": 1929
+      },
+      {
+            "id": 255,
+            "origId": 24,
+            "category": "other",
+            "otherType": "misc",
+            "ch": 3,
+            "nameKo": "[스턴트 397종] 다리 밑 202 · 스턴트 점프 130 · 나이프 40 · 베이스 점프 25",
+            "nameEn": "397 Stunts (250 Trophy / 300 for 100% Completion)",
+            "region": "바이스 시티 고가도로/다리 · 초고층 빌딩(베이스 25) · 전 지역 점프대 130",
+            "mission": "트로피 'Cunning Stunts'(250개) · 100% 필수(397개 중 300개)",
+            "missable": false,
+            "safeCode": null,
+            "payout": "100% 가장 빠른 루트: 다리 밑 비행(202) + 베이스(25) + 점프/나이프(73)",
+            "summary": "총 397개 스턴트(다리 밑 비행 202 · 스턴트 점프 130 · 나이프 플라이트 40 · 베이스 점프 25) 중 아무 종류나 섞어서 250개 완료 시 'Cunning Stunts' 트로피, 300개 완료 시 100% 체크리스트 조건이 달성됩니다(여유분 97개!).",
+            "guide": "⭐ 100% 최고 효율 꿀팁: ① 스턴트 점프/베이스 점프의 세부 챌린지 조건(예: 특정 시간 내 통과)은 100% 달성에 전혀 필요 없으며 '성공/완료'만 뜨면 카운트됩니다. ② 소형 헬기(Buzzard 등)나 소형 비행기로 '다리 밑 비행(Under the Bridges) 202곳'을 먼저 싹 쓸어 담은 뒤 베이스 점프 25곳 + 바이스 시티 쉬운 스턴트 점프를 섞으면 최단 시간에 300개를 채울 수 있습니다! (인게임 지도 > Exploration > Stunt Spots에서 완료 여부 흰색/보라색 확인 가능)",
+            "x": 1177,
+            "y": 1271
       }
 ];
 
@@ -4459,6 +4906,7 @@
       5: "gta6_ch5_tactical_map_completed_v1"
     };
     const STYLE_STORAGE_KEY = "gta6_style_magazines_completed_v1";
+    const EXTRA_STORAGE_KEY = "gta6_extra_collectibles_completed_v1";
 
     const CATEGORY_META = {
       weapon: {
@@ -4509,6 +4957,13 @@
         color: "#ec4899",
         bgClass: "bg-pink-500/15 text-pink-300 border-pink-500/35",
         icon: "💄"
+      },
+      other: {
+        label: "운석·카드·기타 수집품",
+        badgeText: "🌌 운석·카드·기타",
+        color: "#84cc16",
+        bgClass: "bg-lime-500/15 text-lime-300 border-lime-500/35",
+        icon: "🌌"
       }
     };
 
@@ -4608,6 +5063,7 @@
       customMarkers: [],
       isPlacingCustom: false,
       styleRole: 'all',
+      otherType: 'all',
       activeChapter: 'all',
       missableOnly: false,
       hideCompleted: false,
@@ -4631,7 +5087,7 @@
           if (!Array.isArray(parsed)) continue;
           const origSet = new Set(parsed);
           COLLECTIBLES.forEach((item) => {
-            if (item.category !== 'style' && item.ch === ch && origSet.has(item.origId)) {
+            if (item.category !== 'style' && item.category !== 'other' && item.ch === ch && origSet.has(item.origId)) {
               state.completedIds.add(item.id);
             }
           });
@@ -4648,14 +5104,25 @@
             });
           }
         }
+        const extraRaw = localStorage.getItem(EXTRA_STORAGE_KEY);
+        if (extraRaw) {
+          const extraParsed = JSON.parse(extraRaw);
+          if (Array.isArray(extraParsed)) {
+            const extraOrigSet = new Set(extraParsed);
+            COLLECTIBLES.forEach((item) => {
+              if (item.category === 'other' && extraOrigSet.has(item.origId)) {
+                state.completedIds.add(item.id);
+              }
+            });
+          }
+        }
       } catch (e) {
-        console.warn('localStorage 읽기 제한 환경:', e);
       }
     }
 
     function syncItemCompletionToChapter(item, isDone) {
       try {
-        const key = item.category === 'style' ? STYLE_STORAGE_KEY : CHAPTER_STORAGE_KEYS[item.ch];
+        const key = item.category === 'style' ? STYLE_STORAGE_KEY : (item.category === 'other' ? EXTRA_STORAGE_KEY : CHAPTER_STORAGE_KEYS[item.ch]);
         const raw = localStorage.getItem(key);
         const arr = raw ? JSON.parse(raw) : [];
         const s = new Set(Array.isArray(arr) ? arr : []);
@@ -4732,6 +5199,9 @@
           if (!matched) return false;
         }
         if (item.category === 'style' && state.activeCategories.has('style') && state.styleRole !== 'all' && item.charRole !== state.styleRole) {
+          return false;
+        }
+        if (item.category === 'other' && state.activeCategories.has('other') && state.otherType !== 'all' && item.otherType !== state.otherType) {
           return false;
         }
         if (state.missableOnly && !item.missable) {
@@ -4922,7 +5392,7 @@
       const isDone = state.completedIds.has(item.id);
 
       document.getElementById('tooltip-cat-dot').style.backgroundColor = meta.color;
-      document.getElementById('tooltip-cat-text').textContent = item.isCustom ? `커스텀 #${item.customNum}` : (item.category === 'style' ? `외모 #${item.origId} (Ch.${item.ch} 구역) · ${meta.label}` : `Ch.${item.ch} #${item.origId} · ${meta.label}`);
+      document.getElementById('tooltip-cat-text').textContent = item.isCustom ? `커스텀 #${item.customNum}` : (item.category === 'style' ? `외모 #${item.origId} (Ch.${item.ch} 구역) · ${meta.label}` : (item.category === 'other' ? `기타수집 #${item.origId} (Ch.${item.ch}+) · ${meta.label}` : `Ch.${item.ch} #${item.origId} · ${meta.label}`));
       document.getElementById('tooltip-cat-text').style.color = meta.color;
 
       document.getElementById('tooltip-missable').classList.toggle('hidden', !item.missable);
@@ -4987,6 +5457,10 @@
                 : item.category === 'style'
                 ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-pink-500/20 text-pink-200 border border-pink-400/40">
                     💄 스타일 #${item.origId} · Ch.${item.ch} 구역
+                  </span>`
+                : item.category === 'other'
+                ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-lime-500/20 text-lime-200 border border-lime-400/40">
+                    🌌 기타수집 #${item.origId} · Ch.${item.ch}+ 구역
                   </span>`
                 : `<a href="gta6_ch${item.ch}_map.html" title="챕터 ${item.ch} 지도에서 보기"
                     class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-teal-500/20 hover:bg-teal-500/35 text-teal-200 border border-teal-400/40 transition">
@@ -5650,6 +6124,26 @@
         });
       });
 
+            const otherSubBar = document.getElementById('other-subfilters');
+      const otherTypeButtons = document.querySelectorAll('.other-type-pill');
+      function applyOtherTypeUI(t) {
+        state.otherType = t;
+        otherTypeButtons.forEach((b) => {
+          const active = b.dataset.otherType === t;
+          b.className = active
+            ? 'other-type-pill px-2.5 py-1 rounded-lg text-xs font-bold border border-lime-400/60 bg-lime-500/25 text-lime-100 shrink-0'
+            : 'other-type-pill px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-lime-400/50 hover:text-lime-200 shrink-0';
+        });
+      }
+      otherTypeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyOtherTypeUI(btn.dataset.otherType);
+          renderItemsList();
+          renderMapPins();
+        });
+      });
+      window.__applyOtherTypeUI = applyOtherTypeUI;
+
       const filterButtons = document.querySelectorAll('.filter-pill');
       function syncCategoryPillsUI() {
         const isAll = state.activeCategories.size === 0;
@@ -5660,6 +6154,8 @@
           if (active) {
             if (cat === 'style') {
               b.className = 'filter-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-pink-400 bg-pink-500/25 text-pink-100 shadow-sm';
+            } else if (cat === 'other') {
+              b.className = 'filter-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-lime-400 bg-lime-500/25 text-lime-100 shadow-sm';
             } else if (cat === 'custom') {
               b.className = 'filter-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border border-emerald-400 bg-emerald-500/25 text-emerald-100 shadow-sm';
             } else {
@@ -5668,6 +6164,8 @@
           } else {
             if (cat === 'style') {
               b.className = 'filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-pink-500/40 bg-pink-500/10 text-pink-200 hover:border-pink-400 hover:bg-pink-500/20';
+            } else if (cat === 'other') {
+              b.className = 'filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-lime-500/40 bg-lime-500/10 text-lime-200 hover:border-lime-400 hover:bg-lime-500/20';
             } else if (cat === 'custom') {
               b.className = 'filter-pill shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 hover:border-emerald-400 hover:bg-emerald-500/20';
             } else {
@@ -5679,6 +6177,11 @@
           const showStyle = state.activeCategories.has('style');
           styleSubBar.classList.toggle('hidden', !showStyle);
           styleSubBar.classList.toggle('flex', showStyle);
+        }
+        if (otherSubBar) {
+          const showOther = state.activeCategories.has('other');
+          otherSubBar.classList.toggle('hidden', !showOther);
+          otherSubBar.classList.toggle('flex', showOther);
         }
       }
       window.__syncCategoryPillsUI = syncCategoryPillsUI;
@@ -5827,6 +6330,9 @@
       }
       if (subParam && ['all', 'jason', 'lucia', 'both'].includes(subParam) && window.__applyStyleRoleUI) {
         window.__applyStyleRoleUI(subParam);
+      }
+      if (subParam && ['all', 'meteorite', 'card', 'waink', 'misc'].includes(subParam) && window.__applyOtherTypeUI) {
+        window.__applyOtherTypeUI(subParam);
       }
       if (qParam) {
         state.searchQuery = qParam;
